@@ -1,0 +1,419 @@
+import { PRIORITY_MAP, STATUS_MAP } from "@/lib/issue-meta";
+import type { IssuePriority, IssueStatus } from "@/types/issue";
+
+interface IconProps {
+  className?: string;
+}
+
+export function StatusIcon({
+  status,
+  className = "h-4 w-4 shrink-0",
+}: {
+  status: IssueStatus;
+  className?: string;
+}) {
+  const color = STATUS_MAP[status]?.colorClass ?? "text-zinc-400";
+
+  switch (status) {
+    case "backlog":
+      return (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`${className} ${color}`}
+          aria-hidden="true"
+        >
+          <circle
+            cx="8"
+            cy="8"
+            r="5.75"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray="2.5 2.5"
+          />
+        </svg>
+      );
+    case "todo":
+      return (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`${className} ${color}`}
+          aria-hidden="true"
+        >
+          <circle
+            cx="8"
+            cy="8"
+            r="5.75"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+        </svg>
+      );
+    case "in_progress":
+      return (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`${className} ${color}`}
+          aria-hidden="true"
+        >
+          <circle
+            cx="8"
+            cy="8"
+            r="5.75"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path d="M8 4.25A3.75 3.75 0 0 1 8 11.75V4.25Z" fill="currentColor" />
+        </svg>
+      );
+    case "in_review":
+      return (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`${className} ${color}`}
+          aria-hidden="true"
+        >
+          <circle
+            cx="8"
+            cy="8"
+            r="5.75"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle cx="8" cy="8" r="2.75" fill="currentColor" />
+        </svg>
+      );
+    case "done":
+      return (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`${className} ${color}`}
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="6.5" fill="currentColor" />
+          <path
+            d="M5.25 8.15 7.1 10l3.75-4"
+            stroke="white"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "canceled":
+      return (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`${className} ${color}`}
+          aria-hidden="true"
+        >
+          <circle
+            cx="8"
+            cy="8"
+            r="5.75"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M5.75 5.75 10.25 10.25M10.25 5.75 5.75 10.25"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+  }
+}
+
+export function PriorityIcon({
+  priority,
+  className = "h-4 w-4 shrink-0",
+}: {
+  priority: IssuePriority;
+  className?: string;
+}) {
+  const color = PRIORITY_MAP[priority]?.colorClass ?? "text-zinc-400";
+
+  if (priority === "urgent") {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        className={`${className} ${color}`}
+        aria-hidden="true"
+      >
+        <rect x="2" y="2" width="12" height="12" rx="2.5" fill="currentColor" />
+        <path
+          d="M8 4.75v3.75M8 10.85h.01"
+          stroke="white"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  if (priority === "none") {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        className={`${className} ${color}`}
+        aria-hidden="true"
+      >
+        <path
+          d="M3.5 8h2M7 8h2M10.5 8h2"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  const filledBars = priority === "high" ? 3 : priority === "medium" ? 2 : 1;
+
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className={`${className} ${color}`}
+      aria-hidden="true"
+    >
+      <rect
+        x="2.5"
+        y="9.5"
+        width="2.5"
+        height="4"
+        rx="0.75"
+        fill="currentColor"
+        opacity={filledBars >= 1 ? 1 : 0.25}
+      />
+      <rect
+        x="6.75"
+        y="6.5"
+        width="2.5"
+        height="7"
+        rx="0.75"
+        fill="currentColor"
+        opacity={filledBars >= 2 ? 1 : 0.25}
+      />
+      <rect
+        x="11"
+        y="3.5"
+        width="2.5"
+        height="10"
+        rx="0.75"
+        fill="currentColor"
+        opacity={filledBars >= 3 ? 1 : 0.25}
+      />
+    </svg>
+  );
+}
+
+export function SpinnerIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={`${className} animate-spin`}
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        className="opacity-25"
+      />
+      <path
+        d="M21 12a9 9 0 0 0-9-9"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function PlusIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8 3.25v9.5M3.25 8h9.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function XIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4.25 4.25 11.75 11.75M11.75 4.25 4.25 11.75"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SearchIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="7.25" cy="7.25" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="m10.75 10.75 2.75 2.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function RefreshIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M13 8a5 5 0 1 1-1.35-3.43M13 3.25V6h-2.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function TagIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M2.5 8.2V3.5a1 1 0 0 1 1-1h4.7a1 1 0 0 1 .7.3l4.6 4.6a1 1 0 0 1 0 1.4l-4.7 4.7a1 1 0 0 1-1.4 0L2.8 8.9a1 1 0 0 1-.3-.7Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <circle cx="5.75" cy="5.75" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function SubIssueIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4 3v6a2 2 0 0 0 2 2h6M9.5 8.5 12 11l-2.5 2.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function LinkIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M6.75 9.25 9.25 6.75M5.5 11.75l-1 1a2.12 2.12 0 0 1-3-3l1.75-1.75a2.12 2.12 0 0 1 3 0M10.5 4.25l1-1a2.12 2.12 0 0 1 3 3l-1.75 1.75a2.12 2.12 0 0 1-3 0"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function CommentIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3 4.5A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5v5a1.5 1.5 0 0 1-1.5 1.5H7l-2.75 2.25V11H4.5A1.5 1.5 0 0 1 3 9.5v-5Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function EditIcon({ className = "h-3.5 w-3.5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M11.2 2.8a1.4 1.4 0 0 1 2 2L5.6 12.4l-2.85.85.85-2.85 7.6-7.6Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function TrashIcon({ className = "h-3.5 w-3.5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3 4.5h10M6 4.5V3.25A.75.75 0 0 1 6.75 2.5h2.5a.75.75 0 0 1 .75.75V4.5m1.5 0-.6 8.1a1 1 0 0 1-1 .9H6.1a1 1 0 0 1-1-.9L4.5 4.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function AlertCircleIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M8 5.25v3.25M8 10.85h.01"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({ className = "h-3.5 w-3.5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="m6 3.75 4.25 4.25L6 12.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className = "h-3.5 w-3.5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="m3.5 8.25 3 3 6-6.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
