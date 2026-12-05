@@ -87,4 +87,4 @@ Run from `frontend/`:
 | `npm run build` | Build production bundle with Turbopack |
 | `npm run start` | Start production server from `.next/` output |
 | `npm run lint` | Run ESLint across TypeScript/TSX files |
-| `npx tsc --noEmit` | Verify TypeScript types without emitting files |
+| `npm run typecheck` | Generate Next.js route types (`next typegen`) and verify TypeScript types |

@@ -15,7 +15,7 @@
 ## Verification Checklist
 
 ### Frontend (if modified)
-- [ ] `npx tsc --noEmit` passes
+- [ ] `npm run typecheck` passes
 - [ ] `npm run lint` passes
 - [ ] `npm run build` succeeds
 

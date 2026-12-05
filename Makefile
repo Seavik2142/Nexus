@@ -29,7 +29,7 @@ backend-dev: ## Start Laravel development server (http://localhost:8000)
 	cd backend && php artisan serve
 
 lint: ## Run TypeScript, ESLint, and Laravel Pint checks
-	cd frontend && npx tsc --noEmit && npm run lint
+	cd frontend && npm run typecheck && npm run lint
 	cd backend && ./vendor/bin/pint --test
 
 format: ## Auto-format PHP code using Laravel Pint
