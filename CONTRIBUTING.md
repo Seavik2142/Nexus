@@ -25,7 +25,7 @@ Follow the [Quick Start](README.md#quick-start) in `README.md` to set up both `f
 
    **Frontend (`cd frontend`):**
    ```bash
-   npx tsc --noEmit
+   npm run typecheck
    npm run lint
    npm run build
    ```

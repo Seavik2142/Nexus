@@ -209,7 +209,7 @@ See [docs/setup.md](docs/setup.md) for `.env` configuration and troubleshooting.
 | **Root** | `make test` | Run backend PHPUnit test suite |
 | **Frontend** | `cd frontend && npm run dev` | Start Next.js Turbopack dev server |
 | **Frontend** | `cd frontend && npm run build` | Build production Next.js bundle |
-| **Frontend** | `cd frontend && npx tsc --noEmit` | Run strict TypeScript type-checking |
+| **Frontend** | `cd frontend && npm run typecheck` | Generate Next.js route types & run strict TypeScript checks |
 | **Backend** | `cd backend && php artisan test` | Run PHPUnit Unit & Feature tests (`:memory:` SQLite) |
 | **Backend** | `cd backend && ./vendor/bin/pint` | Auto-format PHP code to Laravel conventions |
 | **Backend** | `cd backend && php artisan route:list` | List all registered Laravel routes |

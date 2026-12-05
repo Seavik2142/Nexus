@@ -56,7 +56,7 @@ frontend/
 | `npm run build` | Build production output with Turbopack |
 | `npm run start` | Serve the built production app |
 | `npm run lint` | Run ESLint |
-| `npx tsc --noEmit` | Run strict TypeScript type-checking |
+| `npm run typecheck` | Generate Next.js route types (`next typegen`) and run strict TypeScript checks |
 
 ---
 
