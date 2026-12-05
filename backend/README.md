@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Nexus Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+The server, persistence, and API layer of **Nexus**, built with **PHP 8.3+** and **Laravel 13**.
 
-## About Laravel
+> Looking for the full-stack overview? See the [root README](../README.md) and [Backend Engineering Guide](../docs/backend.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack Highlights
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Package / Tool | Version | Role |
+| :--- | :--- | :--- |
+| `php` | `^8.3` | Server runtime |
+| `laravel/framework` | `^13.17` | HTTP routing, Eloquent ORM, migrations, queues, cache & mail |
+| `phpunit/phpunit` | `^12.5` | Unit & Feature testing (`:memory:` SQLite in `phpunit.xml`) |
+| `laravel/pint` | `^1.27` | Automated PHP code style formatting |
+| `laravel/pail` & `laravel/tinker` | `^1.2` / `^3.0` | Real-time log viewer & interactive REPL |
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Quick Start
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+- Application URL: [http://localhost:8000](http://localhost:8000)
+- Built-in health check: [http://localhost:8000/up](http://localhost:8000/up)
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Directory Overview
 
-## Code of Conduct
+```text
+backend/
+├── app/                    # Controllers, Eloquent models & service providers
+├── bootstrap/
+│   ├── app.php             # Routing, middleware, /up health & JSON error handling
+│   └── providers.php       # Service provider registration
+├── config/                 # App, database, cache, queue, mail & session configs
+├── database/
+│   ├── factories/          # Model factories
+│   ├── migrations/         # Starter schema (users, cache, jobs)
+│   └── seeders/            # Database seeders
+├── routes/                 # HTTP (web.php) & Artisan (console.php) routes
+├── tests/                  # Unit & Feature test suites
+├── .env.example            # Environment variable template
+├── composer.json           # Dependencies & Composer scripts
+└── phpunit.xml             # Isolated test suite configuration
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Common Commands
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Command | Description |
+| :--- | :--- |
+| `php artisan serve` | Start local development server (`:8000`) |
+| `php artisan migrate` | Apply pending database migrations |
+| `php artisan test` | Run PHPUnit Unit & Feature tests |
+| `./vendor/bin/pint` | Format PHP files |
+| `./vendor/bin/pint --test` | Verify PHP formatting without edits |
+| `php artisan route:list` | Inspect registered routes |
+| `php artisan pail` | Tail live application logs |
+| `php artisan tinker` | Open interactive PHP/Laravel REPL |
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Enabling JSON API & Sanctum
+
+`bootstrap/app.php` already renders JSON exceptions for `api/*` routes. To scaffold `routes/api.php` and Laravel Sanctum authentication for the Next.js frontend:
+
+```bash
+php artisan install:api
+php artisan config:publish cors
+```
+
+See [docs/backend.md](../docs/backend.md) and [docs/setup.md](../docs/setup.md) for PostgreSQL/Redis Docker setup and architecture details.

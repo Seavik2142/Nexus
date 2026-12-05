@@ -1,0 +1,20 @@
+# OS generated files
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# Editors & IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local environment secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
