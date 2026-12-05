@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexus Frontend
 
-## Getting Started
+The web presentation layer of **Nexus**, built with **Next.js 16 (App Router + Turbopack)**, **React 19**, **TypeScript 5**, and **Tailwind CSS v4**.
 
-First, run the development server:
+> Looking for the full-stack overview? See the [root README](../README.md) and [Frontend Engineering Guide](../docs/frontend.md).
+
+---
+
+## Stack Highlights
+
+| Package / Tool | Version | Role |
+| :--- | :--- | :--- |
+| `next` | `16.5.0` | App Router, SSR/RSC, Turbopack, Cache Components & Partial Prefetching |
+| `react` / `react-dom` | `19.3.1` | Component runtime |
+| `typescript` | `^5` | Strict static typing (`@/*` -> `./src/*`) |
+| `tailwindcss` + `@tailwindcss/turbopack` | `4.3.3` | Utility-first styling with CSS-first `@theme` tokens |
+| `eslint` + `eslint-config-next` | `^10` / `16.5.0` | Code quality & Next.js lint rules |
+
+---
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Directory Overview
 
-## Learn More
+```text
+frontend/
+├── public/                 # Static assets served at "/"
+├── src/
+│   └── app/
+│       ├── favicon.ico     # Site icon
+│       ├── globals.css     # Tailwind v4 entrypoint & theme tokens
+│       ├── layout.tsx      # Root layout, metadata & Geist fonts
+│       └── page.tsx        # Landing page ("/")
+├── eslint.config.mjs       # ESLint flat configuration
+├── next.config.ts          # Next.js & Turbopack configuration
+├── package.json            # Dependencies & scripts
+└── tsconfig.json           # Strict TypeScript settings
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Script | Description |
+| :--- | :--- |
+| `npm run dev` | Start development server at `http://localhost:3000` |
+| `npm run build` | Build production output with Turbopack |
+| `npm run start` | Serve the built production app |
+| `npm run lint` | Run ESLint |
+| `npx tsc --noEmit` | Run strict TypeScript type-checking |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment Variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Create `frontend/.env.local` (git-ignored) when connecting to the Laravel backend:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+See [docs/frontend.md](../docs/frontend.md) for component conventions, styling tokens, and backend integration patterns.
