@@ -12,6 +12,7 @@ setup: ## Install dependencies and initialize both frontend and backend
 	cd backend && php artisan key:generate --ansi
 	cd backend && touch database/database.sqlite
 	cd backend && php artisan migrate --graceful --ansi
+	cd backend && php artisan db:seed --force --ansi
 	@echo "==> Setting up frontend (Next.js + TypeScript)..."
 	cd frontend && npm install
 	@echo "==> Setup complete! Run 'make backend-dev' and 'make frontend-dev' to start."

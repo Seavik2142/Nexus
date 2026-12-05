@@ -8,6 +8,10 @@ updates:
     labels:
       - "dependencies"
       - "frontend"
+    ignore:
+      # eslint-config-next@16.5.0 currently declares peerOptional typescript >=4.8.4 <6.1.0
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "composer"
     directory: "/backend"
