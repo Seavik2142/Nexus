@@ -849,3 +849,180 @@ export function ChevronLeftIcon({ className = "h-3.5 w-3.5" }: IconProps) {
     </svg>
   );
 }
+
+export function CheckCircleIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="8" cy="8" r="5.75" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="m5.5 8.15 1.7 1.75 3.45-3.65"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function UsersGroupIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="6" cy="5.25" r="2.25" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M2.25 13c.45-2 1.85-3.1 3.75-3.1s3.3 1.1 3.75 3.1"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <circle cx="11" cy="5.75" r="1.75" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M10.75 9.9c1.45.15 2.55 1.1 3 2.85"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function UserPlusIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="6.25" cy="5.25" r="2.25" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M2.25 13c.45-2 1.95-3.15 4-3.15 1.15 0 2.15.35 2.85 1"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12.25 7.25v4M10.25 9.25h4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function BuildingIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3 13.5V4.25a1 1 0 0 1 1-1h4.5a1 1 0 0 1 1 1V13.5M9.5 6.5h2.5a1 1 0 0 1 1 1v6M2 13.5h12"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5.25 5.75h1.5M5.25 8.25h1.5M5.25 10.75h1.5M11 9h.75M11 11.25h.75"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function VideoCameraIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2"
+        y="4.25"
+        width="8.25"
+        height="7.5"
+        rx="1.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path
+        d="m10.25 7 3.25-2v6l-3.25-2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function RocketIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M9.5 6.5 6.5 9.5m4.8-6.8c.9 0 1.95.2 2.2.45.25.25.45 1.3.45 2.2 0 2.5-1.5 4.9-3.95 6.4L7.7 9.45 6.55 8.3 4.25 6c1.5-2.45 3.9-3.3 7.05-3.3Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5.2 9.8 3 12l.75.75L6 10.55"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function FolderIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M2.25 4.75a1.25 1.25 0 0 1 1.25-1.25h2.8l1.3 1.4h4.9a1.25 1.25 0 0 1 1.25 1.25v5.35a1.25 1.25 0 0 1-1.25 1.25h-9A1.25 1.25 0 0 1 2.25 11.5V4.75Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ProjectProgressPie({
+  percent,
+  className = "h-4 w-4 shrink-0",
+}: {
+  percent: number;
+  className?: string;
+}) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const pieRadius = 2.2;
+  const circumference = 2 * Math.PI * pieRadius;
+  const dashOffset = circumference * (1 - clamped / 100);
+
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        opacity="0.5"
+      />
+      {clamped > 0 && (
+        <circle
+          cx="8"
+          cy="8"
+          r={pieRadius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={pieRadius * 2}
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          transform="rotate(-90 8 8)"
+          opacity="0.72"
+        />
+      )}
+    </svg>
+  );
+}

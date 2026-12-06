@@ -38,9 +38,10 @@ import type {
 } from "@/types/auth";
 import type { IssueLabel, TeamMember } from "@/types/issue";
 
-type SettingsTab = "general" | "members" | "labels" | "security";
+export type SettingsTab = "general" | "members" | "labels" | "security";
 
 interface ProjectSettingsViewProps {
+  defaultTab?: SettingsTab;
   theme: PlaneTheme;
   onSetTheme: (theme: PlaneTheme) => void;
   authState: AuthMeResponse | null;
@@ -54,6 +55,7 @@ interface ProjectSettingsViewProps {
 const ROLES: WorkspaceRole[] = ["owner", "admin", "member", "viewer"];
 
 export function ProjectSettingsView({
+  defaultTab = "general",
   theme,
   onSetTheme,
   authState,
@@ -63,7 +65,7 @@ export function ProjectSettingsView({
   onAuthChanged,
   onOpenAuth,
 }: ProjectSettingsViewProps) {
-  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
+  const [activeTab, setActiveTab] = useState<SettingsTab>(defaultTab);
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<number | null>(
     null,
   );

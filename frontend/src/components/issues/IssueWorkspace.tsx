@@ -3,11 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  AnalyticsIcon,
   BoardViewIcon,
   CalendarIcon,
   CommentIcon,
+  CycleIcon,
+  FilterSlidersIcon,
+  LayersIcon,
   ListViewIcon,
   MenuIcon,
+  ModuleIcon,
+  PageDocIcon,
   PlusIcon,
   PriorityIcon,
   RefreshIcon,
@@ -44,6 +50,12 @@ import {
 } from "@/components/plane/IntakeAnalyticsPagesViews";
 import { KanbanBoardView } from "@/components/plane/KanbanBoardView";
 import { ProjectSettingsView } from "@/components/plane/ProjectSettingsView";
+import {
+  CreateProjectModal,
+  DEFAULT_PROJECTS,
+  InvitePeopleModal,
+  type WorkspaceProject,
+} from "@/components/plane/SidebarActionModals";
 import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
 import {
   EmptyState,
@@ -78,6 +90,8 @@ import type {
 
 type WorkLayoutMode = CommandViewMode;
 
+const PROJECTS_STORAGE_KEY = "nexus-workspace-projects-v1";
+
 const GROUP_ORDER: IssueStatus[] = [
   "in_progress",
   "in_review",
@@ -89,16 +103,71 @@ const GROUP_ORDER: IssueStatus[] = [
 
 const SECTION_TITLES: Record<PlaneSection, string> = {
   home: "Home",
-  your_work: "Your Work",
-  analytics: "Analytics",
+  inbox: "Inbox",
+  my_tasks: "My tasks",
+  members: "Members",
   work_items: "Work Items",
   cycles: "Cycles",
   modules: "Modules",
   views: "Views",
   pages: "Pages",
-  intake: "Intake",
+  analytics: "Analytics",
   settings: "Settings",
 };
+
+const PROJECT_SUB_TABS: Array<{
+  id: PlaneSection;
+  label: string;
+  icon: React.ReactNode;
+}> = [
+  {
+    id: "work_items",
+    label: "Work Items",
+    icon: <LayersIcon className="h-3.5 w-3.5" />,
+  },
+  {
+    id: "cycles",
+    label: "Cycles",
+    icon: <CycleIcon className="h-3.5 w-3.5" />,
+  },
+  {
+    id: "modules",
+    label: "Modules",
+    icon: <ModuleIcon className="h-3.5 w-3.5" />,
+  },
+  {
+    id: "views",
+    label: "Views",
+    icon: <FilterSlidersIcon className="h-3.5 w-3.5" />,
+  },
+  {
+    id: "pages",
+    label: "Pages",
+    icon: <PageDocIcon className="h-3.5 w-3.5" />,
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    icon: <AnalyticsIcon className="h-3.5 w-3.5" />,
+  },
+];
+
+const PROJECT_SECTION_SET = new Set<PlaneSection>(
+  PROJECT_SUB_TABS.map((t) => t.id),
+);
+
+function filterIssuesForProject(
+  issues: IssueSummary[],
+  project: WorkspaceProject,
+): IssueSummary[] {
+  if (!project.labelName) return issues;
+  const target = project.labelName.toLowerCase();
+  const byLabel = issues.filter((item) =>
+    item.labels.some((l) => l.name.toLowerCase() === target),
+  );
+  if (byLabel.length > 0) return byLabel;
+  return issues.filter((item) => item.title.toLowerCase().includes(target));
+}
 
 export function IssueWorkspace() {
   const router = useRouter();
@@ -113,7 +182,14 @@ export function IssueWorkspace() {
   const [labelsLoading, setLabelsLoading] = useState(true);
   const [labelsError, setLabelsError] = useState<string | null>(null);
 
-  // Plane Navigation & Multi-layout Controls
+  // Projects state (persisted in localStorage)
+  const [projects, setProjects] =
+    useState<WorkspaceProject[]>(DEFAULT_PROJECTS);
+  const [activeProjectId, setActiveProjectId] = useState<string>(
+    DEFAULT_PROJECTS[0].id,
+  );
+
+  // Navigation & Multi-layout Controls
   const [activeSection, setActiveSection] =
     useState<PlaneSection>("work_items");
   const [layoutMode, setLayoutMode] = useState<WorkLayoutMode>("list");
@@ -126,9 +202,11 @@ export function IssueWorkspace() {
   // Selected Work Item
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
-  // Command Palette & Auth/Session Modal
+  // Modals: Command Palette, Auth, Create Project, Invite People
   const [commandOpen, setCommandOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [createProjectOpen, setCreateProjectOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [authState, setAuthState] = useState<AuthMeResponse | null>(null);
 
   // Create Work Item Modal
@@ -185,9 +263,21 @@ export function IssueWorkspace() {
     [],
   );
 
-  // Mount: load issues, labels, users, auth session, and check query params
+  // Mount: load issues, labels, users, auth session, projects, and URL params
   useEffect(() => {
     const controller = new AbortController();
+
+    try {
+      const saved = window.localStorage.getItem(PROJECTS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as WorkspaceProject[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setTimeout(() => setProjects(parsed), 0);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
 
     issuesApi
       .list({}, controller.signal)
@@ -292,7 +382,11 @@ export function IssueWorkspace() {
         e.preventDefault();
         setSidebarCollapsed((prev) => !prev);
       } else if (e.key === "Escape") {
-        if (createOpen) {
+        if (createProjectOpen) {
+          setCreateProjectOpen(false);
+        } else if (inviteOpen) {
+          setInviteOpen(false);
+        } else if (createOpen) {
           setCreateOpen(false);
         } else if (authModalOpen) {
           setAuthModalOpen(false);
@@ -306,28 +400,66 @@ export function IssueWorkspace() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [createOpen, authModalOpen, commandOpen, selectedKey]);
+  }, [
+    createProjectOpen,
+    inviteOpen,
+    createOpen,
+    authModalOpen,
+    commandOpen,
+    selectedKey,
+  ]);
 
   const currentUserId = authState?.user.id ?? users[0]?.id ?? null;
 
+  const activeProject = useMemo(
+    () => projects.find((p) => p.id === activeProjectId) ?? projects[0],
+    [projects, activeProjectId],
+  );
+
+  const isInProjectView = PROJECT_SECTION_SET.has(activeSection);
+
+  const projectProgressMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const proj of projects) {
+      const scoped = filterIssuesForProject(issues, proj);
+      const total = scoped.length;
+      const done = scoped.filter((i) => i.status === "done").length;
+      map[proj.id] = total > 0 ? Math.round((done / total) * 100) : 0;
+    }
+    return map;
+  }, [projects, issues]);
+
+  const activeProjectIssues = useMemo(
+    () =>
+      isInProjectView && activeProject
+        ? filterIssuesForProject(issues, activeProject)
+        : issues,
+    [issues, isInProjectView, activeProject],
+  );
+
   const sidebarCounts = useMemo(
     () => ({
-      all: issues.length,
-      intake: issues.filter((i) => i.status === "backlog" || !i.assignee_id)
+      inbox: issues.filter((i) => i.status === "backlog" || !i.assignee_id)
         .length,
-      modules:
-        issues.filter((i) => i.sub_issues_count > 0).length +
-        workspaceLabels.length,
-      yourWork: currentUserId
-        ? issues.filter((i) => i.assignee_id === currentUserId).length
+      myTasks: currentUserId
+        ? issues.filter(
+            (i) =>
+              i.assignee_id === currentUserId &&
+              i.status !== "done" &&
+              i.status !== "canceled",
+          ).length
         : 0,
+      members: users.length,
     }),
-    [issues, workspaceLabels.length, currentUserId],
+    [issues, currentUserId, users.length],
   );
 
   const filteredIssues = useMemo(() => {
-    return issues.filter((item) => {
-      if (activeSection === "your_work" && currentUserId !== null) {
+    const source =
+      activeSection === "my_tasks" ? issues : activeProjectIssues;
+
+    return source.filter((item) => {
+      if (activeSection === "my_tasks" && currentUserId !== null) {
         if (item.assignee_id !== currentUserId) return false;
       }
       if (statusFilter !== "all" && item.status !== statusFilter) {
@@ -349,6 +481,7 @@ export function IssueWorkspace() {
     });
   }, [
     issues,
+    activeProjectIssues,
     activeSection,
     currentUserId,
     statusFilter,
@@ -395,6 +528,23 @@ export function IssueWorkspace() {
     }
   }
 
+  function handleCreateProject(project: WorkspaceProject) {
+    setProjects((prev) => {
+      const next = [...prev, project];
+      try {
+        window.localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+    setActiveProjectId(project.id);
+    setActiveSection("work_items");
+    setLabelFilter("");
+    setStatusFilter("all");
+    handleCloseDetail();
+  }
+
   async function handleCreateIssue(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = newTitle.trim();
@@ -438,19 +588,20 @@ export function IssueWorkspace() {
   }
 
   const showWorkItemControls =
-    activeSection === "work_items" || activeSection === "your_work";
+    activeSection === "work_items" || activeSection === "my_tasks";
   const hasActiveFilters =
     statusFilter !== "all" || labelFilter !== "" || searchQuery.trim() !== "";
 
   return (
     <div className="flex h-dvh overflow-hidden bg-[var(--plane-canvas)] text-[var(--plane-text)]">
-      {/* Plane Workspace + Project Sidebar */}
+      {/* Minimal Clean Workspace Sidebar */}
       <WorkspaceSidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileRailOpen}
         activeSection={activeSection}
-        labelFilter={labelFilter}
-        workspaceLabels={workspaceLabels}
+        projects={projects}
+        activeProjectId={activeProject.id}
+        projectProgressMap={projectProgressMap}
         authState={authState}
         apiOnline={!issuesError}
         theme={theme}
@@ -460,21 +611,36 @@ export function IssueWorkspace() {
         onCloseMobile={() => setMobileRailOpen(false)}
         onSelectSection={(section) => {
           setActiveSection(section);
+          setLabelFilter("");
           if (section !== "work_items") {
             setStatusFilter("all");
           }
-          if (section === "settings") {
+          if (section === "settings" || section === "members") {
             handleCloseDetail();
           }
           setMobileRailOpen(false);
         }}
-        onSelectLabelFilter={(id) => {
-          setLabelFilter(id);
+        onSelectProject={(projectId) => {
+          setActiveProjectId(projectId);
+          setLabelFilter("");
+          setStatusFilter("all");
+          if (!PROJECT_SECTION_SET.has(activeSection)) {
+            setActiveSection("work_items");
+          }
+          handleCloseDetail();
           setMobileRailOpen(false);
         }}
-        onOpenCreate={() => {
+        onOpenCreateProject={() => {
+          setCreateProjectOpen(true);
+          setMobileRailOpen(false);
+        }}
+        onOpenCreateWorkItem={() => {
           setCreateOpen(true);
           setCreateError(null);
+          setMobileRailOpen(false);
+        }}
+        onOpenInvitePeople={() => {
+          setInviteOpen(true);
           setMobileRailOpen(false);
         }}
         onOpenCommand={() => {
@@ -489,8 +655,8 @@ export function IssueWorkspace() {
 
       {/* Right Workspace Area */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Plane Top Breadcrumb & Controls Header (52px aligned with sidebar) */}
-        <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4">
+        {/* Top Breadcrumb & Controls Header (54px aligned with sidebar) */}
+        <header className="flex h-[54px] shrink-0 items-center justify-between gap-3 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -502,12 +668,19 @@ export function IssueWorkspace() {
             </button>
 
             <div className="flex min-w-0 items-center gap-2">
-              <span className="hidden rounded bg-[var(--plane-accent-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--plane-accent-text)] sm:inline-block">
-                NEX
-              </span>
-              <span className="hidden text-[var(--plane-text-muted)] sm:inline">
-                /
-              </span>
+              {isInProjectView ? (
+                <>
+                  <span className="hidden rounded bg-[var(--plane-accent-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--plane-accent-text)] sm:inline-block">
+                    {activeProject.key}
+                  </span>
+                  <span className="hidden truncate text-[13.5px] font-medium text-[var(--plane-text-secondary)] sm:inline">
+                    {activeProject.name}
+                  </span>
+                  <span className="hidden text-[var(--plane-text-muted)] sm:inline">
+                    /
+                  </span>
+                </>
+              ) : null}
               <h1 className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--plane-text)]">
                 {SECTION_TITLES[activeSection]}
               </h1>
@@ -560,7 +733,7 @@ export function IssueWorkspace() {
                   )}
                 </div>
 
-                {/* Plane 5-Way Layout Switcher: List | Kanban | Table | Calendar | Timeline */}
+                {/* 5-Way Layout Switcher: List | Kanban | Table | Calendar | Timeline */}
                 <div
                   role="tablist"
                   aria-label="Work items layout"
@@ -645,6 +818,49 @@ export function IssueWorkspace() {
           </div>
         </header>
 
+        {/* Sleek Project Sub-Navigation Bar when viewing any Project */}
+        {isInProjectView && (
+          <div
+            role="tablist"
+            aria-label={`${activeProject.name} views`}
+            className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4 py-1.5"
+          >
+            {PROJECT_SUB_TABS.map((tab) => {
+              const active = activeSection === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setActiveSection(tab.id);
+                    if (tab.id !== "work_items") {
+                      handleCloseDetail();
+                    }
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    active
+                      ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
+                      : "text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                  }`}
+                >
+                  <span
+                    className={
+                      active
+                        ? "text-[var(--plane-accent-text)]"
+                        : "text-[var(--plane-text-muted)]"
+                    }
+                  >
+                    {tab.icon}
+                  </span>
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Main Content + Optional Right Work Item Detail Drawer */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <section
@@ -680,11 +896,33 @@ export function IssueWorkspace() {
                 }}
                 onOpenWorkItems={() => setActiveSection("work_items")}
               />
+            ) : activeSection === "inbox" ? (
+              <IntakeView
+                issues={issues}
+                onSelectIssue={handleSelectIssue}
+                onMutated={() => loadIssues(undefined, true)}
+              />
+            ) : activeSection === "members" ? (
+              <ProjectSettingsView
+                key="members-tab"
+                defaultTab="members"
+                theme={theme}
+                onSetTheme={setTheme}
+                authState={authState}
+                users={users}
+                workspaceLabels={workspaceLabels}
+                onLabelsChanged={() => loadWorkspaceLabels()}
+                onAuthChanged={(next) => setAuthState(next)}
+                onOpenAuth={() => setAuthModalOpen(true)}
+              />
             ) : activeSection === "cycles" ? (
-              <CyclesView issues={issues} onSelectIssue={handleSelectIssue} />
+              <CyclesView
+                issues={activeProjectIssues}
+                onSelectIssue={handleSelectIssue}
+              />
             ) : activeSection === "modules" ? (
               <ModulesView
-                issues={issues}
+                issues={activeProjectIssues}
                 labels={workspaceLabels}
                 onSelectIssue={handleSelectIssue}
                 onSelectLabel={(labelId) => {
@@ -692,17 +930,11 @@ export function IssueWorkspace() {
                   setActiveSection("work_items");
                 }}
               />
-            ) : activeSection === "intake" ? (
-              <IntakeView
-                issues={issues}
-                onSelectIssue={handleSelectIssue}
-                onMutated={() => loadIssues(undefined, true)}
-              />
             ) : activeSection === "analytics" ? (
-              <AnalyticsView issues={issues} users={users} />
+              <AnalyticsView issues={activeProjectIssues} users={users} />
             ) : activeSection === "views" ? (
               <SavedViewsView
-                issues={issues}
+                issues={activeProjectIssues}
                 onApplyPreset={(preset) => {
                   setStatusFilter(preset.status ?? "all");
                   if (preset.search !== undefined)
@@ -715,6 +947,8 @@ export function IssueWorkspace() {
               <PagesView />
             ) : activeSection === "settings" ? (
               <ProjectSettingsView
+                key="general-tab"
+                defaultTab="general"
                 theme={theme}
                 onSetTheme={setTheme}
                 authState={authState}
@@ -796,9 +1030,8 @@ export function IssueWorkspace() {
                 onMutated={() => loadIssues(undefined, true)}
               />
             ) : (
-              /* Plane Grouped List View */
+              /* Grouped List View */
               <div className="animate-fade-up pb-6">
-                {/* Quick State Filter Pills Strip */}
                 <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4 py-2">
                   <button
                     type="button"
@@ -988,7 +1221,7 @@ export function IssueWorkspace() {
             <div className="flex items-center justify-between border-b border-[var(--plane-border)] px-4 py-3">
               <div className="flex items-center gap-2 text-xs text-[var(--plane-text-secondary)]">
                 <span className="rounded bg-[var(--plane-accent-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--plane-accent-text)]">
-                  NEX
+                  {activeProject.key}
                 </span>
                 <span className="font-medium text-[var(--plane-text)]">
                   Create Work Item
@@ -1097,6 +1330,22 @@ export function IssueWorkspace() {
         </div>
       )}
 
+      {/* Create Project Modal */}
+      <CreateProjectModal
+        open={createProjectOpen}
+        workspaceLabels={workspaceLabels}
+        onClose={() => setCreateProjectOpen(false)}
+        onCreateProject={handleCreateProject}
+      />
+
+      {/* Invite People Modal */}
+      <InvitePeopleModal
+        open={inviteOpen}
+        authState={authState}
+        onClose={() => setInviteOpen(false)}
+        onOpenAuth={() => setAuthModalOpen(true)}
+      />
+
       {/* Command Palette (⌘K) */}
       <CommandPalette
         open={commandOpen}
@@ -1111,6 +1360,8 @@ export function IssueWorkspace() {
           setCreateOpen(true);
           setCreateError(null);
         }}
+        onOpenCreateProject={() => setCreateProjectOpen(true)}
+        onOpenInvitePeople={() => setInviteOpen(true)}
         onSetViewMode={(mode) => {
           setActiveSection("work_items");
           setLayoutMode(mode);
