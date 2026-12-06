@@ -1,4 +1,16 @@
 import type {
+  AuthMeResponse,
+  AuthSessionResponse,
+  CreateWorkspacePayload,
+  LoginPayload,
+  RegisterPayload,
+  UpdateWorkspacePayload,
+  UserSessionInfo,
+  WorkspaceMemberInfo,
+  WorkspaceRole,
+  WorkspaceSummary,
+} from "@/types/auth";
+import type {
   CreateIssuePayload,
   CreateLabelPayload,
   CreateSubIssuePayload,
@@ -21,6 +33,7 @@ export const API_BASE_URL = (
 
 export class ApiError extends Error {
   public readonly status: number;
+  public readonly code: string | null;
   public readonly fieldErrors: Record<string, string[]>;
   public readonly isNetworkError: boolean;
 
@@ -28,6 +41,7 @@ export class ApiError extends Error {
     message: string,
     options: {
       status?: number;
+      code?: string | null;
       fieldErrors?: Record<string, string[]>;
       isNetworkError?: boolean;
     } = {},
@@ -35,9 +49,36 @@ export class ApiError extends Error {
     super(message);
     this.name = "ApiError";
     this.status = options.status ?? 0;
+    this.code = options.code ?? null;
     this.fieldErrors = options.fieldErrors ?? {};
     this.isNetworkError = options.isNetworkError ?? false;
   }
+}
+
+let runtimeApiBaseUrl = API_BASE_URL;
+let runtimeAuthToken: string | null = null;
+let unauthorizedHandler: ((error: ApiError) => void) | null = null;
+
+export function setApiBaseUrl(url: string): void {
+  runtimeApiBaseUrl = url.replace(/\/+$/, "");
+}
+
+export function resetApiBaseUrl(): void {
+  runtimeApiBaseUrl = API_BASE_URL;
+}
+
+export function setAuthToken(token: string | null): void {
+  runtimeAuthToken = token && token.trim().length > 0 ? token.trim() : null;
+}
+
+export function getAuthToken(): string | null {
+  return runtimeAuthToken;
+}
+
+export function setUnauthorizedHandler(
+  handler: ((error: ApiError) => void) | null,
+): void {
+  unauthorizedHandler = handler;
 }
 
 export function getErrorMessage(error: unknown): string {
@@ -64,6 +105,7 @@ interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
+  token?: string | null;
 }
 
 async function request<T>(
@@ -71,15 +113,19 @@ async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const { method = "GET", body, signal } = options;
-  const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const effectiveToken =
+    options.token !== undefined ? options.token : runtimeAuthToken;
+  const url = `${runtimeApiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`;
 
   let response: Response;
   try {
     response = await fetch(url, {
       method,
+      credentials: "include",
       headers: {
         Accept: "application/json",
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(effectiveToken ? { Authorization: `Bearer ${effectiveToken}` } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
@@ -90,7 +136,7 @@ async function request<T>(
       throw err;
     }
     throw new ApiError(
-      `Cannot connect to Nexus API (${API_BASE_URL}). Verify the Laravel backend is running.`,
+      `Cannot connect to Nexus API (${runtimeApiBaseUrl}). Verify the Laravel backend is running.`,
       { status: 0, isNetworkError: true },
     );
   }
@@ -107,15 +153,27 @@ async function request<T>(
     const message =
       (payload && typeof payload.message === "string" && payload.message) ||
       `Request failed with status ${response.status}.`;
+    const code =
+      payload && typeof payload.code === "string" ? payload.code : null;
     const fieldErrors =
       payload && typeof payload.errors === "object" && payload.errors !== null
         ? (payload.errors as Record<string, string[]>)
         : {};
 
-    throw new ApiError(message, {
+    const apiError = new ApiError(message, {
       status: response.status,
+      code,
       fieldErrors,
     });
+
+    if (response.status === 401) {
+      if (effectiveToken && effectiveToken === runtimeAuthToken) {
+        runtimeAuthToken = null;
+      }
+      unauthorizedHandler?.(apiError);
+    }
+
+    throw apiError;
   }
 
   return payload as T;
@@ -131,6 +189,224 @@ export interface IssueListFilters {
   label?: string;
   search?: string;
 }
+
+export const authApi = {
+  async register(payload: RegisterPayload): Promise<AuthSessionResponse> {
+    const res = await request<DataEnvelope<AuthSessionResponse>>(
+      "/auth/register",
+      {
+        method: "POST",
+        body: payload,
+        token: null,
+      },
+    );
+    setAuthToken(res.data.token);
+    return res.data;
+  },
+
+  async login(payload: LoginPayload): Promise<AuthSessionResponse> {
+    const res = await request<DataEnvelope<AuthSessionResponse>>(
+      "/auth/login",
+      {
+        method: "POST",
+        body: payload,
+        token: null,
+      },
+    );
+    setAuthToken(res.data.token);
+    return res.data;
+  },
+
+  async me(signal?: AbortSignal): Promise<AuthMeResponse> {
+    const res = await request<DataEnvelope<AuthMeResponse>>("/auth/me", {
+      signal,
+    });
+    return res.data;
+  },
+
+  async refresh(): Promise<AuthSessionResponse> {
+    const res = await request<DataEnvelope<AuthSessionResponse>>(
+      "/auth/refresh",
+      {
+        method: "POST",
+      },
+    );
+    setAuthToken(res.data.token);
+    return res.data;
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await request<void>("/auth/logout", { method: "POST" });
+    } finally {
+      setAuthToken(null);
+    }
+  },
+
+  async logoutAll(): Promise<{ revoked_count: number }> {
+    try {
+      const res = await request<DataEnvelope<{ revoked_count: number }>>(
+        "/auth/logout-all",
+        { method: "POST" },
+      );
+      return res.data;
+    } finally {
+      setAuthToken(null);
+    }
+  },
+
+  async listSessions(
+    includeRevoked = false,
+    signal?: AbortSignal,
+  ): Promise<UserSessionInfo[]> {
+    const qs = includeRevoked ? "?include_revoked=1" : "";
+    const res = await request<DataEnvelope<UserSessionInfo[]>>(
+      `/auth/sessions${qs}`,
+      { signal },
+    );
+    return res.data;
+  },
+
+  async revokeSession(sessionId: number): Promise<void> {
+    await request<void>(`/auth/sessions/${sessionId}`, { method: "DELETE" });
+  },
+};
+
+export const workspacesApi = {
+  async list(signal?: AbortSignal): Promise<WorkspaceSummary[]> {
+    const res = await request<DataEnvelope<WorkspaceSummary[]>>("/workspaces", {
+      signal,
+    });
+    return res.data;
+  },
+
+  async create(payload: CreateWorkspacePayload): Promise<WorkspaceSummary> {
+    const res = await request<DataEnvelope<WorkspaceSummary>>("/workspaces", {
+      method: "POST",
+      body: payload,
+    });
+    return res.data;
+  },
+
+  async get(
+    idOrSlug: number | string,
+    signal?: AbortSignal,
+  ): Promise<WorkspaceSummary> {
+    const res = await request<DataEnvelope<WorkspaceSummary>>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}`,
+      { signal },
+    );
+    return res.data;
+  },
+
+  async update(
+    idOrSlug: number | string,
+    payload: UpdateWorkspacePayload,
+  ): Promise<WorkspaceSummary> {
+    const res = await request<DataEnvelope<WorkspaceSummary>>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}`,
+      {
+        method: "PATCH",
+        body: payload,
+      },
+    );
+    return res.data;
+  },
+
+  async remove(idOrSlug: number | string): Promise<void> {
+    await request<void>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}`,
+      { method: "DELETE" },
+    );
+  },
+
+  async listMembers(
+    idOrSlug: number | string,
+    signal?: AbortSignal,
+  ): Promise<WorkspaceMemberInfo[]> {
+    const res = await request<DataEnvelope<WorkspaceMemberInfo[]>>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}/members`,
+      { signal },
+    );
+    return res.data;
+  },
+
+  async addMember(
+    idOrSlug: number | string,
+    payload: { email: string; role?: WorkspaceRole },
+  ): Promise<WorkspaceMemberInfo> {
+    const res = await request<DataEnvelope<WorkspaceMemberInfo>>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}/members`,
+      {
+        method: "POST",
+        body: payload,
+      },
+    );
+    return res.data;
+  },
+
+  async updateMemberRole(
+    idOrSlug: number | string,
+    memberId: number,
+    role: WorkspaceRole,
+  ): Promise<WorkspaceMemberInfo> {
+    const res = await request<DataEnvelope<WorkspaceMemberInfo>>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}/members/${memberId}`,
+      {
+        method: "PATCH",
+        body: { role },
+      },
+    );
+    return res.data;
+  },
+
+  async removeMember(
+    idOrSlug: number | string,
+    memberId: number,
+  ): Promise<void> {
+    await request<void>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}/members/${memberId}`,
+      { method: "DELETE" },
+    );
+  },
+
+  async listIssues(
+    idOrSlug: number | string,
+    filters: IssueListFilters = {},
+    signal?: AbortSignal,
+  ): Promise<IssueSummary[]> {
+    const params = new URLSearchParams();
+    if (filters.status && filters.status !== "all") {
+      params.set("status", filters.status);
+    }
+    if (filters.priority && filters.priority !== "all") {
+      params.set("priority", filters.priority);
+    }
+    if (filters.search && filters.search.trim().length > 0) {
+      params.set("search", filters.search.trim());
+    }
+    const qs = params.toString();
+    const res = await request<DataEnvelope<IssueSummary[]>>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}/issues${qs ? `?${qs}` : ""}`,
+      { signal },
+    );
+    return res.data;
+  },
+
+  async createIssue(
+    idOrSlug: number | string,
+    payload: CreateIssuePayload,
+  ): Promise<IssueDetail> {
+    const res = await request<DataEnvelope<IssueDetail>>(
+      `/workspaces/${encodeURIComponent(String(idOrSlug))}/issues`,
+      {
+        method: "POST",
+        body: payload,
+      },
+    );
+    return res.data;
+  },
+};
 
 export const usersApi = {
   async list(signal?: AbortSignal): Promise<TeamMember[]> {

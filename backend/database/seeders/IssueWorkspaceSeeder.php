@@ -5,11 +5,14 @@ namespace Database\Seeders;
 use App\Enums\IssuePriority;
 use App\Enums\IssueRelationType;
 use App\Enums\IssueStatus;
+use App\Enums\WorkspaceRole;
 use App\Models\Issue;
 use App\Models\IssueComment;
 use App\Models\IssueRelation;
 use App\Models\Label;
 use App\Models\User;
+use App\Models\Workspace;
+use App\Models\WorkspaceMember;
 use Illuminate\Database\Seeder;
 
 class IssueWorkspaceSeeder extends Seeder
@@ -35,6 +38,27 @@ class IssueWorkspaceSeeder extends Seeder
             ['email' => 'priya@nexus.dev'],
             ['name' => 'Priya Patel', 'password' => bcrypt('password')]
         );
+
+        $workspace = Workspace::query()->firstOrCreate(
+            ['slug' => 'nexus-engineering'],
+            [
+                'name' => 'Nexus Engineering',
+                'description' => 'Core product engineering workspace for Nexus.',
+                'owner_id' => $mao->id,
+            ]
+        );
+
+        foreach ([
+            [$mao, WorkspaceRole::Owner],
+            [$elena, WorkspaceRole::Admin],
+            [$marcus, WorkspaceRole::Member],
+            [$priya, WorkspaceRole::Member],
+        ] as [$memberUser, $role]) {
+            WorkspaceMember::query()->firstOrCreate(
+                ['workspace_id' => $workspace->id, 'user_id' => $memberUser->id],
+                ['role' => $role]
+            );
+        }
 
         $labelDefinitions = [
             ['name' => 'Frontend', 'color' => '#6366f1', 'description' => 'Next.js, React, TypeScript, and UI components'],
@@ -214,5 +238,7 @@ class IssueWorkspaceSeeder extends Seeder
                 'updated_at' => now()->subHour(),
             ]);
         }
+
+        Issue::query()->whereNull('workspace_id')->update(['workspace_id' => $workspace->id]);
     }
 }

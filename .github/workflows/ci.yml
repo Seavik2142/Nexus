@@ -38,6 +38,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Run auth & workspace client integration tests
+        run: npm test
+
       - name: Production build
         run: npm run build
 
@@ -72,5 +75,8 @@ jobs:
       - name: Code style check (Pint)
         run: ./vendor/bin/pint --test
 
-      - name: Run PHPUnit test suite
+      - name: Run auth & workspace integration tests
+        run: php artisan test --testsuite=Integration
+
+      - name: Run full PHPUnit test suite
         run: php artisan test
