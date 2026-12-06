@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Nexus — Issue Tracking & Collaboration",
+  title: "Nexus — Plan and build products",
   description:
-    "Full-stack issue detail workspace with comments, labels, relations, and sub-issues powered by Next.js and Laravel.",
+    "Purpose-built issue tracking, cycles, roadmaps, and real-time collaboration crafted with Next.js, TypeScript, and Laravel.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,9 +23,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body suppressHydrationWarning className="min-h-full flex flex-col">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[#08090A] text-[#F7F8F8] selection:bg-[#5E6AD2]/35 selection:text-white"
+      >
         {children}
       </body>
     </html>

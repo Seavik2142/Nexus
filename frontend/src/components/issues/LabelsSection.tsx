@@ -43,7 +43,6 @@ export function LabelsSection({
     null,
   );
 
-  // Inline create label state
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState(LABEL_COLOR_PRESETS[0]);
   const [newDescription, setNewDescription] = useState("");
@@ -73,10 +72,7 @@ export function LabelsSection({
         : await issuesApi.attachLabel(issueId, label.id);
       onLabelsChange(updated);
     } catch (err) {
-      setError({
-        message: getErrorMessage(err),
-        details: getFieldErrors(err),
-      });
+      setError({ message: getErrorMessage(err), details: getFieldErrors(err) });
     } finally {
       setBusyLabelId(null);
     }
@@ -105,10 +101,7 @@ export function LabelsSection({
       setNewDescription("");
       setCreating(false);
     } catch (err) {
-      setError({
-        message: getErrorMessage(err),
-        details: getFieldErrors(err),
-      });
+      setError({ message: getErrorMessage(err), details: getFieldErrors(err) });
     } finally {
       setSubmittingCreate(false);
     }
@@ -117,7 +110,7 @@ export function LabelsSection({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#8A8F98]">
           <TagIcon className="h-3.5 w-3.5" />
           Labels
         </span>
@@ -127,7 +120,7 @@ export function LabelsSection({
             setPickerOpen((prev) => !prev);
             setError(null);
           }}
-          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white"
         >
           <PlusIcon className="h-3.5 w-3.5" />
           {pickerOpen ? "Done" : "Edit"}
@@ -147,10 +140,10 @@ export function LabelsSection({
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="flex w-full items-center justify-between rounded-md border border-dashed border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-500 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-700 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+          className="flex w-full items-center justify-between rounded-md border border-dashed border-white/[0.09] px-2.5 py-1.5 text-xs text-[#62666D] transition hover:border-white/[0.18] hover:bg-white/[0.03] hover:text-[#D0D6E0]"
         >
           <span>No labels applied</span>
-          <span className="text-indigo-600 dark:text-indigo-400">+ Add</span>
+          <span className="text-[#8E9BFF]">+ Add</span>
         </button>
       ) : (
         <div className="flex flex-wrap gap-1.5">
@@ -159,10 +152,10 @@ export function LabelsSection({
             return (
               <span
                 key={label.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-[#D0D6E0]"
               >
                 <span
-                  className="h-2 w-2 rounded-full shrink-0"
+                  className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: label.color }}
                   aria-hidden="true"
                 />
@@ -172,7 +165,7 @@ export function LabelsSection({
                   disabled={isBusy}
                   onClick={() => handleToggleLabel(label)}
                   aria-label={`Remove label ${label.name}`}
-                  className="ml-0.5 rounded-full p-0.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-50 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                  className="ml-0.5 rounded-full p-0.5 text-[#62666D] transition hover:bg-white/[0.08] hover:text-white disabled:opacity-50"
                 >
                   {isBusy ? (
                     <SpinnerIcon className="h-3 w-3" />
@@ -187,7 +180,7 @@ export function LabelsSection({
       )}
 
       {pickerOpen && (
-        <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-800 dark:bg-zinc-900/70">
+        <div className="rounded-lg border border-white/[0.09] bg-[#121316] p-2.5">
           {workspaceLabelsError ? (
             <ErrorBanner
               compact
@@ -195,26 +188,26 @@ export function LabelsSection({
               onRetry={onRetryWorkspaceLabels}
             />
           ) : workspaceLabelsLoading ? (
-            <div className="flex items-center gap-2 py-3 text-xs text-zinc-500">
+            <div className="flex items-center gap-2 py-3 text-xs text-[#62666D]">
               <SpinnerIcon className="h-3.5 w-3.5" />
               Loading workspace labels...
             </div>
           ) : (
             <>
               <div className="relative">
-                <SearchIcon className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-400" />
+                <SearchIcon className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#62666D]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filter labels..."
-                  className="w-full rounded-md border border-zinc-200 bg-white py-1.5 pl-8 pr-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="w-full rounded-md border border-white/[0.09] bg-[#0B0C0E] py-1.5 pl-8 pr-2.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
                 />
               </div>
 
               <div className="mt-2 max-h-44 space-y-0.5 overflow-y-auto">
                 {filteredLabels.length === 0 ? (
-                  <p className="px-2 py-2.5 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="px-2 py-2.5 text-center text-xs text-[#62666D]">
                     {workspaceLabels.length === 0
                       ? "No workspace labels yet."
                       : "No matching labels found."}
@@ -229,18 +222,18 @@ export function LabelsSection({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleToggleLabel(label)}
-                        className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs transition hover:bg-zinc-200/60 disabled:opacity-60 dark:hover:bg-zinc-800"
+                        className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs transition hover:bg-white/[0.06] disabled:opacity-60"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: label.color }}
                           />
-                          <span className="truncate font-medium text-zinc-800 dark:text-zinc-200">
+                          <span className="truncate font-medium text-[#D0D6E0]">
                             {label.name}
                           </span>
                         </span>
-                        <span className="ml-2 shrink-0 text-indigo-600 dark:text-indigo-400">
+                        <span className="ml-2 shrink-0 text-[#8E9BFF]">
                           {isBusy ? (
                             <SpinnerIcon className="h-3.5 w-3.5" />
                           ) : selected ? (
@@ -253,7 +246,7 @@ export function LabelsSection({
                 )}
               </div>
 
-              <div className="mt-2 border-t border-zinc-200 pt-2 dark:border-zinc-800">
+              <div className="mt-2 border-t border-white/[0.07] pt-2">
                 {!creating ? (
                   <button
                     type="button"
@@ -261,7 +254,7 @@ export function LabelsSection({
                       setCreating(true);
                       if (search.trim()) setNewName(search.trim());
                     }}
-                    className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10"
+                    className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[#8E9BFF] transition hover:bg-[#5E6AD2]/15"
                   >
                     <PlusIcon className="h-3.5 w-3.5" />
                     Create new label
@@ -275,7 +268,7 @@ export function LabelsSection({
                       placeholder="Label name (e.g. Security)"
                       maxLength={64}
                       autoFocus
-                      className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="w-full rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
                     />
                     <input
                       type="text"
@@ -283,7 +276,7 @@ export function LabelsSection({
                       onChange={(e) => setNewDescription(e.target.value)}
                       placeholder="Short description (optional)"
                       maxLength={255}
-                      className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="w-full rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
                     />
                     <div className="flex flex-wrap items-center gap-1.5">
                       {LABEL_COLOR_PRESETS.map((preset) => (
@@ -294,7 +287,7 @@ export function LabelsSection({
                           aria-label={`Select color ${preset}`}
                           className={`h-5 w-5 rounded-full transition ${
                             newColor === preset
-                              ? "ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-zinc-900"
+                              ? "ring-2 ring-[#5E6AD2] ring-offset-2 ring-offset-[#121316]"
                               : "opacity-80 hover:opacity-100"
                           }`}
                           style={{ backgroundColor: preset }}
@@ -308,17 +301,17 @@ export function LabelsSection({
                           setCreating(false);
                           setError(null);
                         }}
-                        className="rounded-md px-2 py-1 text-xs text-zinc-600 transition hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                        className="rounded-md px-2 py-1 text-xs text-[#8A8F98] transition hover:bg-white/[0.06]"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={submittingCreate}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-indigo-500 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
                       >
                         {submittingCreate && <SpinnerIcon className="h-3 w-3" />}
-                        Create & Attach
+                        Create &amp; Attach
                       </button>
                     </div>
                   </form>

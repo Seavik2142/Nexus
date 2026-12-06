@@ -11,44 +11,38 @@ export const ISSUE_STATUSES: StatusMeta[] = [
   {
     value: "backlog",
     label: "Backlog",
-    colorClass: "text-zinc-400",
-    badgeClass:
-      "bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800/80 dark:text-zinc-300 dark:border-zinc-700",
+    colorClass: "text-[#62666D]",
+    badgeClass: "bg-white/[0.04] text-[#9BA1A6] border-white/[0.08]",
   },
   {
     value: "todo",
     label: "Todo",
-    colorClass: "text-zinc-500 dark:text-zinc-400",
-    badgeClass:
-      "bg-zinc-100 text-zinc-800 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700",
+    colorClass: "text-[#8A8F98]",
+    badgeClass: "bg-white/[0.05] text-[#D0D6E0] border-white/[0.1]",
   },
   {
     value: "in_progress",
     label: "In Progress",
-    colorClass: "text-amber-500",
-    badgeClass:
-      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+    colorClass: "text-amber-400",
+    badgeClass: "bg-amber-500/12 text-amber-300 border-amber-500/25",
   },
   {
     value: "in_review",
     label: "In Review",
-    colorClass: "text-indigo-500",
-    badgeClass:
-      "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
+    colorClass: "text-[#7A86F5]",
+    badgeClass: "bg-[#5E6AD2]/15 text-[#9AA5FF] border-[#5E6AD2]/30",
   },
   {
     value: "done",
     label: "Done",
-    colorClass: "text-emerald-500",
-    badgeClass:
-      "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+    colorClass: "text-emerald-400",
+    badgeClass: "bg-emerald-500/12 text-emerald-300 border-emerald-500/25",
   },
   {
     value: "canceled",
     label: "Canceled",
-    colorClass: "text-rose-500",
-    badgeClass:
-      "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
+    colorClass: "text-rose-400",
+    badgeClass: "bg-rose-500/12 text-rose-300 border-rose-500/25",
   },
 ];
 
@@ -85,32 +79,27 @@ export const RELATION_TYPES: RelationMeta[] = [
   {
     value: "blocks",
     label: "Blocks",
-    badgeClass:
-      "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
+    badgeClass: "bg-rose-500/12 text-rose-300 border-rose-500/25",
   },
   {
     value: "blocked_by",
     label: "Blocked by",
-    badgeClass:
-      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+    badgeClass: "bg-amber-500/12 text-amber-300 border-amber-500/25",
   },
   {
     value: "relates_to",
     label: "Relates to",
-    badgeClass:
-      "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
+    badgeClass: "bg-sky-500/12 text-sky-300 border-sky-500/25",
   },
   {
     value: "duplicates",
     label: "Duplicates",
-    badgeClass:
-      "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30",
+    badgeClass: "bg-purple-500/12 text-purple-300 border-purple-500/25",
   },
   {
     value: "duplicated_by",
     label: "Duplicated by",
-    badgeClass:
-      "bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
+    badgeClass: "bg-white/[0.05] text-[#9BA1A6] border-white/[0.1]",
   },
 ];
 

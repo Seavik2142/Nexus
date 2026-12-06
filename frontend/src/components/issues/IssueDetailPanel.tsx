@@ -49,7 +49,7 @@ interface IssueDetailPanelProps {
   onRetryWorkspaceLabels: () => void;
   onWorkspaceLabelCreated: (created: IssueLabel) => void;
   onSelectIssue: (idOrKey: number | string) => void;
-  onCloseMobile?: () => void;
+  onCloseDetail?: () => void;
   onIssueMutated: (updated?: IssueDetail) => void;
   onIssueDeleted: (deletedId: number) => void;
 }
@@ -61,13 +61,19 @@ export function IssueDetailPanel(props: IssueDetailPanelProps) {
         <EmptyState
           icon={<StatusIcon status="todo" className="h-5 w-5" />}
           title="Select an issue"
-          description="Choose an issue from the sidebar to inspect its details, sub-issues, relations, labels, and comments."
+          description="Choose an issue to inspect its details, sub-issues, relations, labels, and comments."
         />
       </div>
     );
   }
 
-  return <IssueDetailLoaded key={props.issueKey} {...props} issueKey={props.issueKey} />;
+  return (
+    <IssueDetailLoaded
+      key={props.issueKey}
+      {...props}
+      issueKey={props.issueKey}
+    />
+  );
 }
 
 function IssueDetailLoaded({
@@ -80,7 +86,7 @@ function IssueDetailLoaded({
   onRetryWorkspaceLabels,
   onWorkspaceLabelCreated,
   onSelectIssue,
-  onCloseMobile,
+  onCloseDetail,
   onIssueMutated,
   onIssueDeleted,
 }: IssueDetailPanelProps & { issueKey: string }) {
@@ -90,18 +96,15 @@ function IssueDetailLoaded({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  // Field update state
   const [savingField, setSavingField] = useState<string | null>(null);
   const [mutationError, setMutationError] = useState<{
     message: string;
     details: string[];
   } | null>(null);
 
-  // Inline title & description edit drafts (null = viewing mode)
   const [titleDraft, setTitleDraft] = useState<string | null>(null);
   const [descriptionDraft, setDescriptionDraft] = useState<string | null>(null);
 
-  // Header controls
   const [copiedKey, setCopiedKey] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -180,9 +183,7 @@ function IssueDetailLoaded({
       return;
     }
     const ok = await handleUpdateField("title", { title: trimmed });
-    if (ok) {
-      setTitleDraft(null);
-    }
+    if (ok) setTitleDraft(null);
   }
 
   async function handleSaveDescription() {
@@ -192,10 +193,10 @@ function IssueDetailLoaded({
       setDescriptionDraft(null);
       return;
     }
-    const ok = await handleUpdateField("description", { description: nextValue });
-    if (ok) {
-      setDescriptionDraft(null);
-    }
+    const ok = await handleUpdateField("description", {
+      description: nextValue,
+    });
+    if (ok) setDescriptionDraft(null);
   }
 
   async function handleDeleteIssue() {
@@ -222,7 +223,7 @@ function IssueDetailLoaded({
       setCopiedKey(true);
       setTimeout(() => setCopiedKey(false), 1500);
     } catch {
-      // Clipboard API may be blocked in non-HTTPS contexts
+      // Clipboard blocked in non-HTTPS context
     }
   }
 
@@ -261,15 +262,15 @@ function IssueDetailLoaded({
 
   if (loadError || !issue) {
     return (
-      <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3 dark:border-zinc-800">
-          <span className="font-mono text-xs text-zinc-500">{issueKey}</span>
-          {onCloseMobile && (
+      <div className="flex h-full flex-col bg-[#0B0C0E]">
+        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3">
+          <span className="font-mono text-xs text-[#8A8F98]">{issueKey}</span>
+          {onCloseDetail && (
             <button
               type="button"
-              onClick={onCloseMobile}
+              onClick={onCloseDetail}
               aria-label="Close issue panel"
-              className="rounded-md p-1 text-zinc-500 hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800"
+              className="rounded-md p-1 text-[#8A8F98] hover:bg-white/[0.06] hover:text-white"
             >
               <XIcon />
             </button>
@@ -291,22 +292,22 @@ function IssueDetailLoaded({
   const statusMeta = STATUS_MAP[issue.status];
 
   return (
-    <div className="flex h-full flex-col bg-white dark:bg-zinc-950">
-      {/* Detail Top Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3 dark:border-zinc-800">
+    <div className="flex h-full flex-col bg-[#0B0C0E]">
+      {/* Detail Breadcrumb Header */}
+      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] px-5">
         <div className="flex min-w-0 items-center gap-1.5 text-xs">
           {issue.parent && (
             <>
               <button
                 type="button"
                 onClick={() => onSelectIssue(issue.parent!.key)}
-                className="inline-flex max-w-[200px] items-center gap-1.5 truncate rounded-md px-1.5 py-0.5 font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                title={`Go to parent issue: ${issue.parent.key} ${issue.parent.title}`}
+                className="inline-flex max-w-[180px] items-center gap-1.5 truncate rounded-md px-1.5 py-0.5 font-medium text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white"
+                title={`Parent issue: ${issue.parent.key} ${issue.parent.title}`}
               >
                 <StatusIcon status={issue.parent.status} className="h-3.5 w-3.5" />
                 <span className="font-mono">{issue.parent.key}</span>
               </button>
-              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#62666D]" />
             </>
           )}
 
@@ -314,11 +315,11 @@ function IssueDetailLoaded({
             type="button"
             onClick={handleCopyKey}
             title="Copy issue key"
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-xs font-medium text-[#D0D6E0] transition hover:border-white/[0.16] hover:bg-white/[0.06]"
           >
             <span>{issue.key}</span>
             {copiedKey && (
-              <span className="font-sans text-[10px] text-emerald-600 dark:text-emerald-400">
+              <span className="font-sans text-[10px] text-emerald-400">
                 Copied
               </span>
             )}
@@ -331,28 +332,28 @@ function IssueDetailLoaded({
           </span>
 
           {savingField && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
-              <SpinnerIcon className="h-3 w-3 text-indigo-500" />
+            <span className="inline-flex items-center gap-1 text-[11px] text-[#8A8F98]">
+              <SpinnerIcon className="h-3 w-3 text-[#7A86F5]" />
               Saving...
             </span>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             disabled={refreshing}
             onClick={() => void refreshDetail()}
             title="Refresh issue"
             aria-label="Refresh issue"
-            className="rounded-md p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="rounded-md p-1.5 text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
           >
-            <RefreshIcon className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshIcon className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
           </button>
 
           {confirmDelete ? (
-            <div className="flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 dark:border-rose-500/30 dark:bg-rose-950/50">
-              <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300">
+            <div className="flex items-center gap-1 rounded-md border border-rose-500/30 bg-rose-950/50 px-2 py-0.5">
+              <span className="text-[11px] font-medium text-rose-300">
                 Delete?
               </span>
               <button
@@ -368,7 +369,7 @@ function IssueDetailLoaded({
                 type="button"
                 disabled={deleting}
                 onClick={() => setConfirmDelete(false)}
-                className="rounded px-1.5 py-0.5 text-[11px] text-zinc-600 hover:bg-zinc-200/70 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="rounded px-1.5 py-0.5 text-[11px] text-[#9BA1A6] hover:bg-white/[0.08]"
               >
                 No
               </button>
@@ -379,18 +380,19 @@ function IssueDetailLoaded({
               onClick={() => setConfirmDelete(true)}
               title="Delete issue"
               aria-label="Delete issue"
-              className="rounded-md p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+              className="rounded-md p-1.5 text-[#62666D] transition hover:bg-rose-500/15 hover:text-rose-400"
             >
-              <TrashIcon className="h-4 w-4" />
+              <TrashIcon className="h-3.5 w-3.5" />
             </button>
           )}
 
-          {onCloseMobile && (
+          {onCloseDetail && (
             <button
               type="button"
-              onClick={onCloseMobile}
-              aria-label="Close issue panel"
-              className="rounded-md p-1.5 text-zinc-500 transition hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800"
+              onClick={onCloseDetail}
+              title="Close detail panel"
+              aria-label="Close detail panel"
+              className="rounded-md p-1.5 text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white"
             >
               <XIcon className="h-4 w-4" />
             </button>
@@ -398,10 +400,9 @@ function IssueDetailLoaded({
         </div>
       </header>
 
-      {/* Main Content + Right Inspector Rail */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-zinc-200 overflow-y-auto dark:divide-zinc-800 xl:grid-cols-[1fr_300px] xl:divide-x xl:divide-y-0 xl:overflow-hidden">
-        {/* Main Column */}
-        <div className="space-y-6 p-5 sm:p-6 xl:overflow-y-auto">
+      {/* Main Content + Right Properties Rail */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-white/[0.07] overflow-y-auto 2xl:grid-cols-[1fr_272px] 2xl:divide-x 2xl:divide-y-0 2xl:overflow-hidden">
+        <div className="space-y-6 p-5 sm:p-6 2xl:overflow-y-auto">
           {mutationError && (
             <ErrorBanner
               title="Update failed"
@@ -411,7 +412,7 @@ function IssueDetailLoaded({
             />
           )}
 
-          {/* Editable Title & Description */}
+          {/* Title & Description */}
           <div className="space-y-3">
             {titleDraft !== null ? (
               <div className="space-y-2">
@@ -428,14 +429,14 @@ function IssueDetailLoaded({
                     }
                   }}
                   autoFocus
-                  className="w-full rounded-lg border border-indigo-500 bg-white px-3 py-2 text-lg font-semibold tracking-tight text-zinc-950 focus:outline-none dark:bg-zinc-900 dark:text-zinc-50"
+                  className="w-full rounded-lg border border-[#5E6AD2] bg-[#121316] px-3 py-2 text-lg font-medium tracking-tight text-[#F7F8F8] focus:outline-none"
                 />
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={savingField === "title"}
                     onClick={() => void handleSaveTitle()}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white hover:bg-[#6E7BF2] disabled:opacity-60"
                   >
                     {savingField === "title" && <SpinnerIcon className="h-3 w-3" />}
                     Save title
@@ -443,7 +444,7 @@ function IssueDetailLoaded({
                   <button
                     type="button"
                     onClick={() => setTitleDraft(null)}
-                    className="rounded-md px-2.5 py-1 text-xs text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] hover:bg-white/[0.06]"
                   >
                     Cancel
                   </button>
@@ -453,7 +454,7 @@ function IssueDetailLoaded({
               <div className="group flex items-start justify-between gap-2">
                 <h1
                   onClick={() => setTitleDraft(issue.title)}
-                  className="cursor-text text-xl font-semibold leading-snug tracking-tight text-zinc-950 transition hover:text-indigo-700 dark:text-zinc-50 dark:hover:text-indigo-300"
+                  className="cursor-text text-xl font-medium leading-snug tracking-[-0.02em] text-[#F7F8F8] transition hover:text-[#A5B0FF]"
                 >
                   {issue.title}
                 </h1>
@@ -461,7 +462,7 @@ function IssueDetailLoaded({
                   type="button"
                   onClick={() => setTitleDraft(issue.title)}
                   aria-label="Edit issue title"
-                  className="mt-1 shrink-0 rounded p-1 text-zinc-400 opacity-0 transition hover:bg-zinc-100 hover:text-zinc-700 group-hover:opacity-100 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                  className="mt-1 shrink-0 rounded p-1 text-[#62666D] opacity-0 transition hover:bg-white/[0.06] hover:text-white group-hover:opacity-100"
                 >
                   <EditIcon />
                 </button>
@@ -476,13 +477,13 @@ function IssueDetailLoaded({
                   rows={6}
                   autoFocus
                   placeholder="Describe context, goals, acceptance criteria, or reproduction steps..."
-                  className="w-full rounded-lg border border-indigo-500 bg-white px-3.5 py-2.5 text-sm leading-6 text-zinc-800 focus:outline-none dark:bg-zinc-900 dark:text-zinc-100"
+                  className="w-full rounded-lg border border-[#5E6AD2] bg-[#121316] px-3.5 py-2.5 text-sm leading-6 text-[#E5E7EB] focus:outline-none"
                 />
                 <div className="flex items-center justify-end gap-1.5">
                   <button
                     type="button"
                     onClick={() => setDescriptionDraft(null)}
-                    className="rounded-md px-2.5 py-1 text-xs text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] hover:bg-white/[0.06]"
                   >
                     Cancel
                   </button>
@@ -490,7 +491,7 @@ function IssueDetailLoaded({
                     type="button"
                     disabled={savingField === "description"}
                     onClick={() => void handleSaveDescription()}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white hover:bg-[#6E7BF2] disabled:opacity-60"
                   >
                     {savingField === "description" && (
                       <SpinnerIcon className="h-3 w-3" />
@@ -502,12 +503,12 @@ function IssueDetailLoaded({
             ) : issue.description ? (
               <div
                 onClick={() => setDescriptionDraft(issue.description ?? "")}
-                className="group relative cursor-text rounded-lg border border-transparent bg-zinc-50/70 p-3.5 transition hover:border-zinc-200 dark:bg-zinc-900/40 dark:hover:border-zinc-800"
+                className="group relative cursor-text rounded-lg border border-white/[0.05] bg-white/[0.02] p-3.5 transition hover:border-white/[0.12]"
               >
-                <p className="whitespace-pre-wrap text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+                <p className="whitespace-pre-wrap text-sm leading-6 text-[#B4BCC8]">
                   {issue.description}
                 </p>
-                <span className="absolute right-2.5 top-2.5 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 opacity-0 shadow-xs transition group-hover:opacity-100 dark:bg-zinc-800 dark:text-zinc-300">
+                <span className="absolute right-2.5 top-2.5 rounded border border-white/[0.1] bg-[#16181D] px-1.5 py-0.5 text-[10px] font-medium text-[#9BA1A6] opacity-0 transition group-hover:opacity-100">
                   Click to edit
                 </span>
               </div>
@@ -515,14 +516,13 @@ function IssueDetailLoaded({
               <button
                 type="button"
                 onClick={() => setDescriptionDraft("")}
-                className="w-full rounded-lg border border-dashed border-zinc-200 px-3.5 py-3 text-left text-sm text-zinc-400 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-600 dark:border-zinc-800 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-300"
+                className="w-full rounded-lg border border-dashed border-white/[0.09] px-3.5 py-3 text-left text-sm text-[#62666D] transition hover:border-white/[0.18] hover:bg-white/[0.02] hover:text-[#9BA1A6]"
               >
-                Add a description, context, or acceptance criteria...
+                Add description...
               </button>
             )}
           </div>
 
-          {/* Sub-Issues */}
           <SubIssuesSection
             issueId={issue.id}
             parentId={issue.parent_id}
@@ -535,7 +535,6 @@ function IssueDetailLoaded({
             onSubIssuesChanged={handleRelatedListRefresh}
           />
 
-          {/* Relations */}
           <RelationsSection
             issueId={issue.id}
             relations={issue.relations}
@@ -545,7 +544,6 @@ function IssueDetailLoaded({
             onRelationsChanged={handleRelatedListRefresh}
           />
 
-          {/* Comments */}
           <CommentsSection
             issueId={issue.id}
             comments={issue.comments}
@@ -555,21 +553,20 @@ function IssueDetailLoaded({
           />
         </div>
 
-        {/* Right Inspector Sidebar */}
-        <aside className="space-y-5 bg-zinc-50/50 p-5 dark:bg-zinc-900/25 xl:overflow-y-auto">
+        {/* Right Properties Inspector */}
+        <aside className="space-y-5 bg-[#0E0F12]/70 p-5 2xl:overflow-y-auto">
           <div className="space-y-3.5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <h2 className="text-[10px] font-semibold uppercase tracking-wider text-[#62666D]">
               Properties
             </h2>
 
-            {/* Status */}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] font-medium text-[#8A8F98]">
                 Status
               </span>
               <div className="relative flex items-center">
                 <span className="pointer-events-none absolute left-2.5">
-                  <StatusIcon status={issue.status} />
+                  <StatusIcon status={issue.status} className="h-3.5 w-3.5" />
                 </span>
                 <select
                   value={issue.status}
@@ -579,7 +576,7 @@ function IssueDetailLoaded({
                       status: e.target.value as IssueStatus,
                     })
                   }
-                  className="w-full appearance-none rounded-md border border-zinc-200 bg-white py-1.5 pl-8 pr-3 text-xs font-medium text-zinc-800 transition hover:border-zinc-300 focus:border-indigo-500 focus:outline-none disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
                 >
                   {ISSUE_STATUSES.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -590,14 +587,13 @@ function IssueDetailLoaded({
               </div>
             </label>
 
-            {/* Priority */}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] font-medium text-[#8A8F98]">
                 Priority
               </span>
               <div className="relative flex items-center">
                 <span className="pointer-events-none absolute left-2.5">
-                  <PriorityIcon priority={issue.priority} />
+                  <PriorityIcon priority={issue.priority} className="h-3.5 w-3.5" />
                 </span>
                 <select
                   value={issue.priority}
@@ -607,7 +603,7 @@ function IssueDetailLoaded({
                       priority: e.target.value as IssuePriority,
                     })
                   }
-                  className="w-full appearance-none rounded-md border border-zinc-200 bg-white py-1.5 pl-8 pr-3 text-xs font-medium text-zinc-800 transition hover:border-zinc-300 focus:border-indigo-500 focus:outline-none disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
                 >
                   {ISSUE_PRIORITIES.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -618,9 +614,8 @@ function IssueDetailLoaded({
               </div>
             </label>
 
-            {/* Assignee */}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] font-medium text-[#8A8F98]">
                 Assignee
               </span>
               <select
@@ -631,7 +626,7 @@ function IssueDetailLoaded({
                     assignee_id: e.target.value ? Number(e.target.value) : null,
                   })
                 }
-                className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 transition hover:border-zinc-300 focus:border-indigo-500 focus:outline-none disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
               >
                 <option value="">Unassigned</option>
                 {users.map((u) => (
@@ -642,10 +637,9 @@ function IssueDetailLoaded({
               </select>
             </label>
 
-            {/* Estimate & Due Date */}
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="text-[11px] font-medium text-[#8A8F98]">
                   Estimate
                 </span>
                 <select
@@ -656,7 +650,7 @@ function IssueDetailLoaded({
                       estimate: e.target.value ? Number(e.target.value) : null,
                     })
                   }
-                  className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-xs font-medium text-zinc-800 transition hover:border-zinc-300 focus:border-indigo-500 focus:outline-none disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
                 >
                   <option value="">None</option>
                   {ESTIMATE_OPTIONS.map((pts) => (
@@ -668,7 +662,7 @@ function IssueDetailLoaded({
               </label>
 
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="text-[11px] font-medium text-[#8A8F98]">
                   Due Date
                 </span>
                 <input
@@ -680,14 +674,13 @@ function IssueDetailLoaded({
                       due_date: e.target.value || null,
                     })
                   }
-                  className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-xs text-zinc-800 transition hover:border-zinc-300 focus:border-indigo-500 focus:outline-none disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
                 />
               </label>
             </div>
           </div>
 
-          {/* Labels */}
-          <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <div className="border-t border-white/[0.07] pt-4">
             <LabelsSection
               issueId={issue.id}
               attachedLabels={issue.labels}
@@ -700,12 +693,11 @@ function IssueDetailLoaded({
             />
           </div>
 
-          {/* Metadata Footer */}
-          <div className="space-y-1.5 border-t border-zinc-200 pt-4 text-[11px] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+          <div className="space-y-1.5 border-t border-white/[0.07] pt-4 text-[11px] text-[#62666D]">
             {issue.reporter && (
               <div className="flex items-center justify-between">
                 <span>Reporter</span>
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                <span className="font-medium text-[#9BA1A6]">
                   {issue.reporter.name}
                 </span>
               </div>
