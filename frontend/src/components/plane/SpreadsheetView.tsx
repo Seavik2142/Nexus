@@ -56,14 +56,18 @@ export function SpreadsheetView({
   return (
     <div className="animate-fade-up flex h-full flex-col">
       {error && (
-        <div className="border-b border-white/[0.07] p-3">
-          <ErrorBanner compact message={error} onDismiss={() => setError(null)} />
+        <div className="border-b border-[var(--plane-border)] p-3">
+          <ErrorBanner
+            compact
+            message={error}
+            onDismiss={() => setError(null)}
+          />
         </div>
       )}
 
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full min-w-[860px] border-collapse text-left">
-          <thead className="sticky top-0 z-10 border-b border-white/[0.08] bg-[#14161B] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#7A8496]">
+          <thead className="sticky top-0 z-10 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--plane-text-muted)]">
             <tr>
               <th className="w-24 px-4 py-2.5">ID</th>
               <th className="px-4 py-2.5">Work Item</th>
@@ -75,7 +79,7 @@ export function SpreadsheetView({
               <th className="w-28 px-3 py-2.5">Due Date</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.05] text-[13px]">
+          <tbody className="divide-y divide-[var(--plane-border)] text-[13px]">
             {issues.map((item) => {
               const isSelected = selectedKey === item.key;
               const isBusy = busyRowId === item.id;
@@ -84,19 +88,19 @@ export function SpreadsheetView({
                   key={item.id}
                   className={`transition ${
                     isSelected
-                      ? "bg-[#3F76FF]/[0.12]"
-                      : "hover:bg-white/[0.025]"
+                      ? "bg-[var(--plane-accent-soft)]"
+                      : "hover:bg-[var(--plane-hover)]"
                   }`}
                 >
-                  <td className="px-4 py-2.5 font-mono text-xs text-[#7A8496]">
+                  <td className="px-4 py-2.5 font-mono text-xs text-[var(--plane-text-muted)]">
                     <div className="flex items-center gap-1.5">
                       {isBusy && (
-                        <SpinnerIcon className="h-3 w-3 text-[#5C8DFF]" />
+                        <SpinnerIcon className="h-3 w-3 text-[var(--plane-accent)]" />
                       )}
                       <button
                         type="button"
                         onClick={() => onSelectIssue(item.key)}
-                        className="hover:text-[#7CA4FF]"
+                        className="hover:text-[var(--plane-accent-text)]"
                       >
                         {item.key}
                       </button>
@@ -107,7 +111,7 @@ export function SpreadsheetView({
                     <button
                       type="button"
                       onClick={() => onSelectIssue(item.key)}
-                      className="line-clamp-1 text-left font-medium text-[#F4F6F9] transition hover:text-[#7CA4FF]"
+                      className="line-clamp-1 text-left font-medium text-[var(--plane-text)] transition hover:text-[var(--plane-accent-text)]"
                     >
                       {item.title}
                     </button>
@@ -116,7 +120,10 @@ export function SpreadsheetView({
                   <td className="px-3 py-2">
                     <div className="relative flex items-center">
                       <span className="pointer-events-none absolute left-2">
-                        <StatusIcon status={item.status} className="h-3.5 w-3.5" />
+                        <StatusIcon
+                          status={item.status}
+                          className="h-3.5 w-3.5"
+                        />
                       </span>
                       <select
                         value={item.status}
@@ -127,7 +134,7 @@ export function SpreadsheetView({
                             status: e.target.value as IssueStatus,
                           })
                         }
-                        className="w-full appearance-none rounded-md border border-white/[0.08] bg-[#181B21] py-1 pl-7 pr-2 text-xs text-[#E4E8F0] focus:border-[#3F76FF] focus:outline-none disabled:opacity-50"
+                        className="w-full appearance-none rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] py-1 pl-7 pr-2 text-xs text-[var(--plane-text)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-50"
                       >
                         {ISSUE_STATUSES.map((s) => (
                           <option key={s.value} value={s.value}>
@@ -155,7 +162,7 @@ export function SpreadsheetView({
                             priority: e.target.value as IssuePriority,
                           })
                         }
-                        className="w-full appearance-none rounded-md border border-white/[0.08] bg-[#181B21] py-1 pl-7 pr-2 text-xs text-[#E4E8F0] focus:border-[#3F76FF] focus:outline-none disabled:opacity-50"
+                        className="w-full appearance-none rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] py-1 pl-7 pr-2 text-xs text-[var(--plane-text)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-50"
                       >
                         {ISSUE_PRIORITIES.map((p) => (
                           <option key={p.value} value={p.value}>
@@ -178,7 +185,7 @@ export function SpreadsheetView({
                             : null,
                         })
                       }
-                      className="w-full rounded-md border border-white/[0.08] bg-[#181B21] px-2 py-1 text-xs text-[#E4E8F0] focus:border-[#3F76FF] focus:outline-none disabled:opacity-50"
+                      className="w-full rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2 py-1 text-xs text-[var(--plane-text)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-50"
                     >
                       <option value="">Unassigned</option>
                       {users.map((u) => (
@@ -194,7 +201,7 @@ export function SpreadsheetView({
                       {item.labels.slice(0, 2).map((label) => (
                         <span
                           key={label.id}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] text-[#B8C0CE]"
+                          className="inline-flex items-center gap-1 rounded-full border border-[var(--plane-border)] bg-[var(--plane-elevated)] px-2 py-0.5 text-[11px] text-[var(--plane-text-secondary)]"
                         >
                           <span
                             className="h-1.5 w-1.5 rounded-full"
@@ -204,12 +211,14 @@ export function SpreadsheetView({
                         </span>
                       ))}
                       {item.labels.length === 0 && (
-                        <span className="text-xs text-[#5A6270]">—</span>
+                        <span className="text-xs text-[var(--plane-text-muted)]">
+                          —
+                        </span>
                       )}
                     </div>
                   </td>
 
-                  <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-[#8B94A5]">
+                  <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-[var(--plane-text-secondary)]">
                     {item.sub_issues_count > 0 ? (
                       <span className="inline-flex items-center gap-1">
                         <SubIssueIcon className="h-3.5 w-3.5" />
@@ -217,11 +226,11 @@ export function SpreadsheetView({
                         {item.sub_issues_count}
                       </span>
                     ) : (
-                      <span className="text-[#5A6270]">—</span>
+                      <span className="text-[var(--plane-text-muted)]">—</span>
                     )}
                   </td>
 
-                  <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-[#8B94A5]">
+                  <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-[var(--plane-text-secondary)]">
                     {item.due_date ? formatShortDate(item.due_date) : "—"}
                   </td>
                 </tr>

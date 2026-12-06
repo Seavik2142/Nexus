@@ -13,16 +13,20 @@ import {
   IntakeIcon,
   LayersIcon,
   ModuleIcon,
+  MoonIcon,
   PageDocIcon,
   SearchIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   SidebarPanelIcon,
+  SunIcon,
   TagIcon,
   UserCheckIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
 import { API_BASE_URL } from "@/lib/api";
 import { getInitials } from "@/lib/issue-meta";
+import type { PlaneTheme } from "@/lib/use-plane-theme";
 import type { AuthMeResponse } from "@/types/auth";
 import type { IssueLabel } from "@/types/issue";
 
@@ -35,7 +39,8 @@ export type PlaneSection =
   | "modules"
   | "views"
   | "pages"
-  | "intake";
+  | "intake"
+  | "settings";
 
 interface WorkspaceSidebarProps {
   collapsed: boolean;
@@ -45,6 +50,7 @@ interface WorkspaceSidebarProps {
   workspaceLabels: IssueLabel[];
   authState: AuthMeResponse | null;
   apiOnline: boolean;
+  theme: PlaneTheme;
   counts: {
     all: number;
     intake: number;
@@ -52,6 +58,7 @@ interface WorkspaceSidebarProps {
     yourWork: number;
   };
   onToggleCollapse: () => void;
+  onToggleTheme: () => void;
   onCloseMobile: () => void;
   onSelectSection: (section: PlaneSection) => void;
   onSelectLabelFilter: (labelId: string) => void;
@@ -73,7 +80,14 @@ const WORKSPACE_ITEMS: Array<{
 const PROJECT_ITEMS: Array<{
   id: PlaneSection;
   label: string;
-  icon: "work_items" | "cycles" | "modules" | "views" | "pages" | "intake";
+  icon:
+    | "work_items"
+    | "cycles"
+    | "modules"
+    | "views"
+    | "pages"
+    | "intake"
+    | "settings";
 }> = [
   { id: "work_items", label: "Work Items", icon: "work_items" },
   { id: "cycles", label: "Cycles", icon: "cycles" },
@@ -81,11 +95,14 @@ const PROJECT_ITEMS: Array<{
   { id: "views", label: "Views", icon: "views" },
   { id: "pages", label: "Pages", icon: "pages" },
   { id: "intake", label: "Intake", icon: "intake" },
+  { id: "settings", label: "Settings", icon: "settings" },
 ];
 
 function renderNavIcon(name: string, active: boolean) {
   const cls = `h-4 w-4 shrink-0 transition ${
-    active ? "text-[#5C8DFF]" : "text-[#7A8496] group-hover:text-[#D5DCE6]"
+    active
+      ? "text-[var(--plane-accent-text)]"
+      : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]"
   }`;
   switch (name) {
     case "home":
@@ -106,6 +123,8 @@ function renderNavIcon(name: string, active: boolean) {
       return <PageDocIcon className={cls} />;
     case "intake":
       return <IntakeIcon className={cls} />;
+    case "settings":
+      return <SettingsIcon className={cls} />;
     default:
       return <LayersIcon className={cls} />;
   }
@@ -119,8 +138,10 @@ export function WorkspaceSidebar({
   workspaceLabels,
   authState,
   apiOnline,
+  theme,
   counts,
   onToggleCollapse,
+  onToggleTheme,
   onCloseMobile,
   onSelectSection,
   onSelectLabelFilter,
@@ -153,13 +174,13 @@ export function WorkspaceSidebar({
 
       <aside
         aria-label="Plane workspace sidebar"
-        className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r border-white/[0.08] bg-[#14161B] transition-[width,transform] duration-200 ease-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r border-[var(--plane-border)] bg-[var(--plane-sidebar)] transition-[width,transform] duration-200 ease-out lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${collapsed ? "w-[264px] lg:w-[68px]" : "w-[264px]"}`}
       >
         {/* Top Workspace Switcher (52px aligned with main header) */}
         <div
-          className={`flex h-[52px] shrink-0 items-center border-b border-white/[0.07] ${
+          className={`flex h-[52px] shrink-0 items-center border-b border-[var(--plane-border)] ${
             collapsed ? "justify-center px-2.5" : "justify-between px-3"
           }`}
         >
@@ -168,20 +189,20 @@ export function WorkspaceSidebar({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition hover:bg-white/[0.05] active:scale-[0.99]"
+                className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition hover:bg-[var(--plane-hover)] active:scale-[0.99]"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3F76FF] text-[13px] font-bold text-white shadow-[0_2px_10px_rgba(63,118,255,0.4)]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--plane-accent)] text-[13px] font-bold text-white shadow-[0_2px_10px_rgba(63,118,255,0.4)]">
                   {getInitials(workspaceName).slice(0, 1)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-semibold leading-tight tracking-[-0.012em] text-[#F4F6F9]">
+                  <p className="truncate text-[13.5px] font-semibold leading-tight tracking-[-0.012em] text-[var(--plane-text)]">
                     {workspaceName}
                   </p>
-                  <p className="truncate text-[11px] capitalize leading-tight text-[#7A8496]">
+                  <p className="truncate text-[11px] capitalize leading-tight text-[var(--plane-text-muted)]">
                     {workspaceRole}
                   </p>
                 </div>
-                <ChevronUpDownIcon className="h-4 w-4 shrink-0 text-[#6C7585] transition group-hover:text-[#B8C0CE]" />
+                <ChevronUpDownIcon className="h-4 w-4 shrink-0 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
               </button>
 
               <button
@@ -189,7 +210,7 @@ export function WorkspaceSidebar({
                 onClick={onToggleCollapse}
                 title="Collapse sidebar ([)"
                 aria-label="Collapse sidebar"
-                className="ml-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#7A8496] transition hover:bg-white/[0.06] hover:text-[#F4F6F9] lg:inline-flex"
+                className="ml-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] lg:inline-flex"
               >
                 <SidebarPanelIcon className="h-4 w-4" />
               </button>
@@ -198,7 +219,7 @@ export function WorkspaceSidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="ml-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#7A8496] transition hover:bg-white/[0.06] hover:text-white lg:hidden"
+                className="ml-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] lg:hidden"
               >
                 <XIcon className="h-4 w-4" />
               </button>
@@ -209,7 +230,7 @@ export function WorkspaceSidebar({
               onClick={onToggleCollapse}
               title="Expand sidebar ([)"
               aria-label="Expand sidebar"
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3F76FF] text-[14px] font-bold text-white shadow-[0_2px_10px_rgba(63,118,255,0.35)] transition hover:bg-[#3264E8]"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--plane-accent)] text-[14px] font-bold text-white shadow-[0_2px_10px_rgba(63,118,255,0.35)] transition hover:bg-[var(--plane-accent-hover)]"
             >
               {getInitials(workspaceName).slice(0, 1)}
             </button>
@@ -218,7 +239,7 @@ export function WorkspaceSidebar({
 
         {/* Quick Actions: New Work Item + Command Search */}
         <div
-          className={`flex shrink-0 gap-2 border-b border-white/[0.06] py-3 ${
+          className={`flex shrink-0 gap-2 border-b border-[var(--plane-border)] py-3 ${
             collapsed ? "flex-col items-center px-2.5" : "items-center px-3"
           }`}
         >
@@ -227,15 +248,15 @@ export function WorkspaceSidebar({
             onClick={onOpenCreate}
             title="New work item (C)"
             aria-label="New work item"
-            className={`group flex items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-[#1C1F26] text-[13.5px] font-medium tracking-[-0.008em] text-[#F4F6F9] transition duration-150 hover:border-[#3F76FF]/50 hover:bg-[#222630] active:scale-[0.98] ${
+            className={`group flex items-center justify-center gap-2 rounded-lg border border-[var(--plane-border)] bg-[var(--plane-elevated)] text-[13.5px] font-medium tracking-[-0.008em] text-[var(--plane-text)] transition duration-150 hover:border-[var(--plane-accent)]/50 active:scale-[0.98] ${
               collapsed ? "h-9 w-9 p-0" : "h-9 flex-1 px-3"
             }`}
           >
-            <ComposeIcon className="h-4 w-4 shrink-0 text-[#5C8DFF]" />
+            <ComposeIcon className="h-4 w-4 shrink-0 text-[var(--plane-accent-text)]" />
             {!collapsed && (
               <>
                 <span className="flex-1 text-left">New work item</span>
-                <kbd className="rounded border border-white/[0.12] bg-black/30 px-1.5 py-0.5 font-mono text-[11px] leading-none text-[#9AA3B2]">
+                <kbd className="rounded border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--plane-text-secondary)]">
                   C
                 </kbd>
               </>
@@ -247,7 +268,7 @@ export function WorkspaceSidebar({
             onClick={onOpenCommand}
             title="Search & commands (⌘K)"
             aria-label="Open command palette"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-[#1C1F26] text-[#9AA3B2] transition duration-150 hover:border-white/[0.18] hover:text-white active:scale-[0.97]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--plane-border)] bg-[var(--plane-elevated)] text-[var(--plane-text-secondary)] transition duration-150 hover:border-[var(--plane-border-strong)] hover:text-[var(--plane-text)] active:scale-[0.97]"
           >
             <SearchIcon className="h-4 w-4" />
           </button>
@@ -280,14 +301,14 @@ export function WorkspaceSidebar({
                       : "h-9 gap-2.5 px-2.5 text-left"
                   } ${
                     active
-                      ? "bg-[#3F76FF]/[0.14] font-medium text-[#7CA4FF]"
-                      : "font-normal text-[#A3ACBC] hover:bg-white/[0.05] hover:text-[#F4F6F9]"
+                      ? "bg-[var(--plane-accent-soft)] font-medium text-[var(--plane-accent-text)]"
+                      : "font-normal text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                   }`}
                 >
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#3F76FF]"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[var(--plane-accent)]"
                     />
                   )}
                   {renderNavIcon(item.icon, active)}
@@ -297,7 +318,7 @@ export function WorkspaceSidebar({
                         {item.label}
                       </span>
                       {badge !== null && (
-                        <span className="font-mono text-[12px] tabular-nums text-[#6C7585]">
+                        <span className="font-mono text-[12px] tabular-nums text-[var(--plane-text-muted)]">
                           {badge}
                         </span>
                       )}
@@ -310,30 +331,32 @@ export function WorkspaceSidebar({
 
           {/* Your Projects (Plane Project Hierarchy) */}
           {!collapsed ? (
-            <div className="space-y-1.5 border-t border-white/[0.06] pt-4">
+            <div className="space-y-1.5 border-t border-[var(--plane-border)] pt-4">
               <div className="flex items-center justify-between px-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C7585]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--plane-text-muted)]">
                   Your Projects
                 </span>
-                <span className="font-mono text-[11px] text-[#6C7585]">1</span>
+                <span className="font-mono text-[11px] text-[var(--plane-text-muted)]">
+                  1
+                </span>
               </div>
 
               <button
                 type="button"
                 onClick={() => setProjectOpen((prev) => !prev)}
-                className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left transition hover:bg-white/[0.05]"
+                className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left transition hover:bg-[var(--plane-hover)]"
               >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-500/20 font-mono text-[11px] font-semibold text-emerald-300">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-500/20 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
                   N
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold tracking-[-0.008em] text-[#F4F6F9]">
+                <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold tracking-[-0.008em] text-[var(--plane-text)]">
                   Nexus Core
                 </span>
-                <span className="font-mono text-[11px] text-[#6C7585]">
+                <span className="font-mono text-[11px] text-[var(--plane-text-muted)]">
                   NEX
                 </span>
                 <ChevronDownIcon
-                  className={`h-3.5 w-3.5 text-[#6C7585] transition-transform duration-200 ${
+                  className={`h-3.5 w-3.5 text-[var(--plane-text-muted)] transition-transform duration-200 ${
                     projectOpen ? "rotate-0" : "-rotate-90"
                   }`}
                 />
@@ -354,14 +377,14 @@ export function WorkspaceSidebar({
                         }}
                         className={`group relative flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition duration-150 ${
                           active
-                            ? "bg-[#3F76FF]/[0.14] font-medium text-[#7CA4FF]"
-                            : "text-[#A3ACBC] hover:bg-white/[0.05] hover:text-[#F4F6F9]"
+                            ? "bg-[var(--plane-accent-soft)] font-medium text-[var(--plane-accent-text)]"
+                            : "text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                         }`}
                       >
                         {active && (
                           <span
                             aria-hidden="true"
-                            className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#3F76FF]"
+                            className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[var(--plane-accent)]"
                           />
                         )}
                         {renderNavIcon(item.icon, active)}
@@ -372,8 +395,8 @@ export function WorkspaceSidebar({
                           <span
                             className={`font-mono text-[12px] tabular-nums ${
                               item.id === "intake" && badge > 0
-                                ? "rounded-full bg-[#3F76FF]/20 px-1.5 py-0.2 text-[11px] text-[#7CA4FF]"
-                                : "text-[#6C7585]"
+                                ? "rounded-full bg-[var(--plane-accent-soft)] px-1.5 py-0.2 text-[11px] text-[var(--plane-accent-text)]"
+                                : "text-[var(--plane-text-muted)]"
                             }`}
                           >
                             {badge}
@@ -386,7 +409,7 @@ export function WorkspaceSidebar({
               </div>
             </div>
           ) : (
-            <div className="space-y-1 border-t border-white/[0.07] pt-2.5">
+            <div className="space-y-1 border-t border-[var(--plane-border)] pt-2.5">
               {PROJECT_ITEMS.map((item) => {
                 const active = activeSection === item.id && !labelFilter;
                 return (
@@ -401,8 +424,8 @@ export function WorkspaceSidebar({
                     aria-label={item.label}
                     className={`group flex h-9 w-full items-center justify-center rounded-lg transition ${
                       active
-                        ? "bg-[#3F76FF]/[0.16] text-[#7CA4FF]"
-                        : "text-[#7A8496] hover:bg-white/[0.05] hover:text-white"
+                        ? "bg-[var(--plane-accent-soft)] text-[var(--plane-accent-text)]"
+                        : "text-[var(--plane-text-muted)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                     }`}
                   >
                     {renderNavIcon(item.icon, active)}
@@ -414,12 +437,12 @@ export function WorkspaceSidebar({
 
           {/* Labels Filter Accordion */}
           {!collapsed && (
-            <div className="space-y-1.5 border-t border-white/[0.06] pt-4">
+            <div className="space-y-1.5 border-t border-[var(--plane-border)] pt-4">
               <div className="flex items-center justify-between pr-1">
                 <button
                   type="button"
                   onClick={() => setLabelsOpen((prev) => !prev)}
-                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C7585] transition hover:text-[#A3ACBC]"
+                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--plane-text-muted)] transition hover:text-[var(--plane-text)]"
                 >
                   <ChevronDownIcon
                     className={`h-3.5 w-3.5 transition-transform duration-200 ${
@@ -432,7 +455,7 @@ export function WorkspaceSidebar({
                   <button
                     type="button"
                     onClick={() => onSelectLabelFilter("")}
-                    className="rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[#7CA4FF] transition hover:bg-[#3F76FF]/15 hover:text-white"
+                    className="rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--plane-accent-text)] transition hover:bg-[var(--plane-accent-soft)]"
                   >
                     Reset
                   </button>
@@ -442,7 +465,7 @@ export function WorkspaceSidebar({
               <div className="collapsible-grid" data-open={labelsOpen}>
                 <div className="collapsible-inner space-y-0.5 pt-0.5">
                   {workspaceLabels.length === 0 ? (
-                    <p className="flex items-center gap-2 px-2.5 py-1.5 text-[13px] text-[#6C7585]">
+                    <p className="flex items-center gap-2 px-2.5 py-1.5 text-[13px] text-[var(--plane-text-muted)]">
                       <TagIcon className="h-4 w-4" />
                       No labels yet
                     </p>
@@ -461,19 +484,19 @@ export function WorkspaceSidebar({
                           }}
                           className={`group flex h-8 w-full items-center justify-between gap-2.5 rounded-lg px-2.5 text-[13px] transition duration-150 ${
                             isSelected
-                              ? "bg-[#3F76FF]/[0.16] font-medium text-[#7CA4FF]"
-                              : "text-[#A3ACBC] hover:bg-white/[0.05] hover:text-[#F4F6F9]"
+                              ? "bg-[var(--plane-accent-soft)] font-medium text-[var(--plane-accent-text)]"
+                              : "text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                           }`}
                         >
                           <span className="flex min-w-0 items-center gap-2.5">
                             <span
-                              className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/[0.08]"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-[var(--plane-border)]"
                               style={{ backgroundColor: label.color }}
                             />
                             <span className="truncate">{label.name}</span>
                           </span>
                           {typeof label.issues_count === "number" && (
-                            <span className="font-mono text-[12px] tabular-nums text-[#6C7585]">
+                            <span className="font-mono text-[12px] tabular-nums text-[var(--plane-text-muted)]">
                               {label.issues_count}
                             </span>
                           )}
@@ -487,9 +510,9 @@ export function WorkspaceSidebar({
           )}
         </nav>
 
-        {/* Bottom Account & System Dock */}
+        {/* Bottom Account, Theme Toggle & System Dock */}
         <div
-          className={`shrink-0 border-t border-white/[0.07] bg-[#111317] ${
+          className={`shrink-0 border-t border-[var(--plane-border)] bg-[var(--plane-canvas)] ${
             collapsed ? "space-y-2 p-2.5" : "space-y-2.5 p-3"
           }`}
         >
@@ -501,17 +524,17 @@ export function WorkspaceSidebar({
                 ? `${authState.user.name} · Manage sessions`
                 : "Sign in & manage sessions"
             }
-            className={`group flex w-full items-center rounded-lg border border-white/[0.08] bg-[#181B21] transition duration-150 hover:border-[#3F76FF]/40 hover:bg-[#1E222B] ${
+            className={`group flex w-full items-center rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] transition duration-150 hover:border-[var(--plane-accent)]/45 ${
               collapsed
                 ? "h-10 justify-center p-0"
                 : "gap-2.5 px-2.5 py-2 text-left"
             }`}
           >
-            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3F76FF]/20 text-[11.5px] font-semibold text-[#9EC0FF] ring-1 ring-[#3F76FF]/35">
+            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--plane-accent-soft)] text-[11.5px] font-semibold text-[var(--plane-accent-text)] ring-1 ring-[var(--plane-accent)]/30">
               {authState ? getInitials(authState.user.name) : "?"}
               <span
-                className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#111317] ${
-                  authState ? "bg-emerald-400" : "bg-[#6C7585]"
+                className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--plane-canvas)] ${
+                  authState ? "bg-emerald-400" : "bg-[var(--plane-text-muted)]"
                 }`}
               />
             </span>
@@ -519,18 +542,18 @@ export function WorkspaceSidebar({
             {!collapsed && (
               <>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium leading-tight text-[#F4F6F9]">
+                  <p className="truncate text-[13px] font-medium leading-tight text-[var(--plane-text)]">
                     {authState ? authState.user.name : "Sign in"}
                   </p>
-                  <p className="mt-0.5 truncate text-[11.5px] leading-tight text-[#7A8496]">
+                  <p className="mt-0.5 truncate text-[11.5px] leading-tight text-[var(--plane-text-muted)]">
                     {authState ? "Active session" : "Workspaces & sessions"}
                   </p>
                 </div>
                 <ShieldCheckIcon
                   className={`h-4 w-4 shrink-0 transition ${
                     authState
-                      ? "text-emerald-400"
-                      : "text-[#6C7585] group-hover:text-[#A3ACBC]"
+                      ? "text-emerald-500"
+                      : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]"
                   }`}
                 />
               </>
@@ -538,43 +561,92 @@ export function WorkspaceSidebar({
           </button>
 
           {!collapsed ? (
-            <div className="flex items-center justify-between px-1.5 text-[12px] text-[#7A8496]">
+            <div className="flex items-center justify-between gap-2 px-1 text-[12px] text-[var(--plane-text-secondary)]">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 transition hover:text-[#F4F6F9]"
+                className="inline-flex items-center gap-1.5 transition hover:text-[var(--plane-text)]"
               >
                 <HomeIcon className="h-4 w-4" />
-                <span>Product Home</span>
+                <span>Home</span>
               </Link>
 
-              <span
-                title={`API: ${API_BASE_URL}`}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px]"
-              >
-                <span className="relative flex h-2 w-2">
-                  {apiOnline && (
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onToggleTheme}
+                  title={
+                    theme === "dark"
+                      ? "Switch to Light mode"
+                      : "Switch to Dark mode"
+                  }
+                  aria-label={
+                    theme === "dark"
+                      ? "Switch to Light mode"
+                      : "Switch to Dark mode"
+                  }
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-border-strong)] hover:text-[var(--plane-text)]"
+                >
+                  {theme === "dark" ? (
+                    <SunIcon className="h-3.5 w-3.5" />
+                  ) : (
+                    <MoonIcon className="h-3.5 w-3.5" />
                   )}
+                </button>
+
+                <span
+                  title={`API: ${API_BASE_URL}`}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px]"
+                >
+                  <span className="relative flex h-2 w-2">
+                    {apiOnline && (
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+                    )}
+                    <span
+                      className={`relative inline-flex h-2 w-2 rounded-full ${
+                        apiOnline ? "bg-emerald-500" : "bg-rose-500"
+                      }`}
+                    />
+                  </span>
                   <span
-                    className={`relative inline-flex h-2 w-2 rounded-full ${
-                      apiOnline ? "bg-emerald-400" : "bg-rose-500"
-                    }`}
-                  />
+                    className={
+                      apiOnline
+                        ? "text-[var(--plane-text-secondary)]"
+                        : "text-rose-500"
+                    }
+                  >
+                    {apiOnline ? "Live" : "Offline"}
+                  </span>
                 </span>
-                <span className={apiOnline ? "text-[#9AA3B2]" : "text-rose-400"}>
-                  {apiOnline ? "Live" : "Offline"}
-                </span>
-              </span>
+              </div>
             </div>
           ) : (
-            <Link
-              href="/"
-              title="Back to Product Home"
-              aria-label="Back to Product Home"
-              className="flex h-9 w-full items-center justify-center rounded-lg text-[#7A8496] transition hover:bg-white/[0.06] hover:text-[#F4F6F9]"
-            >
-              <HomeIcon className="h-4 w-4" />
-            </Link>
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                title={
+                  theme === "dark"
+                    ? "Switch to Light mode"
+                    : "Switch to Dark mode"
+                }
+                aria-label="Toggle color theme"
+                className="flex h-9 w-full items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+              >
+                {theme === "dark" ? (
+                  <SunIcon className="h-4 w-4" />
+                ) : (
+                  <MoonIcon className="h-4 w-4" />
+                )}
+              </button>
+              <Link
+                href="/"
+                title="Back to Product Home"
+                aria-label="Back to Product Home"
+                className="flex h-9 w-full items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+              >
+                <HomeIcon className="h-4 w-4" />
+              </Link>
+            </div>
           )}
         </div>
       </aside>

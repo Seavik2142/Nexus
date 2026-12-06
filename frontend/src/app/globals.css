@@ -1,19 +1,46 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #111317;
-  --foreground: #f4f6f9;
-  --surface: #16181d;
-  --surface-elevated: #1c1f26;
-  --surface-hover: #232731;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --text-secondary: #9aa3b2;
-  --text-muted: #6c7585;
-  --accent: #3f76ff;
-  --accent-hover: #3264e8;
-  --accent-soft: rgba(63, 118, 255, 0.14);
+  --plane-canvas: #111317;
+  --plane-sidebar: #14161b;
+  --plane-surface: #16181d;
+  --plane-elevated: #1c1f26;
+  --plane-hover: rgba(255, 255, 255, 0.05);
+  --plane-border: rgba(255, 255, 255, 0.085);
+  --plane-border-strong: rgba(255, 255, 255, 0.16);
+  --plane-text: #f4f6f9;
+  --plane-text-secondary: #9aa3b2;
+  --plane-text-muted: #6c7585;
+  --plane-accent: #3f76ff;
+  --plane-accent-hover: #3264e8;
+  --plane-accent-soft: rgba(63, 118, 255, 0.14);
+  --plane-accent-text: #7ca4ff;
+  --plane-shimmer-a: rgba(255, 255, 255, 0.03);
+  --plane-shimmer-b: rgba(255, 255, 255, 0.08);
+  --background: var(--plane-canvas);
+  --foreground: var(--plane-text);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.light {
+  color-scheme: light;
+  --plane-canvas: #f7f8fa;
+  --plane-sidebar: #ffffff;
+  --plane-surface: #ffffff;
+  --plane-elevated: #f1f4f9;
+  --plane-hover: rgba(15, 23, 42, 0.045);
+  --plane-border: rgba(15, 23, 42, 0.09);
+  --plane-border-strong: rgba(15, 23, 42, 0.18);
+  --plane-text: #111827;
+  --plane-text-secondary: #4b5563;
+  --plane-text-muted: #6b7280;
+  --plane-accent: #3f76ff;
+  --plane-accent-hover: #2d62e6;
+  --plane-accent-soft: rgba(63, 118, 255, 0.11);
+  --plane-accent-text: #2758d8;
+  --plane-shimmer-a: rgba(15, 23, 42, 0.04);
+  --plane-shimmer-b: rgba(15, 23, 42, 0.09);
 }
 
 @theme inline {
@@ -29,8 +56,8 @@ html {
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--plane-canvas);
+  color: var(--plane-text);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
     sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -39,7 +66,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Plane-inspired subtle cobalt top lighting */
+/* Landing hero lighting */
 .plane-hero-glow,
 .linear-hero-glow {
   background:
@@ -189,9 +216,9 @@ body {
 .linear-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.03) 25%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.03) 75%
+    var(--plane-shimmer-a) 25%,
+    var(--plane-shimmer-b) 50%,
+    var(--plane-shimmer-a) 75%
   );
   background-size: 200% 100%;
   animation: nexusShimmer 1.6s ease-in-out infinite;
@@ -238,7 +265,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-color: var(--plane-border-strong) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -251,10 +278,6 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--plane-border-strong);
   border-radius: 9999px;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.24);
 }
