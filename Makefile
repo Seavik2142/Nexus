@@ -1,4 +1,4 @@
-.PHONY: help setup dev frontend-dev backend-dev lint format test build docker-up docker-down
+.PHONY: help setup dev frontend-dev backend-dev lint format test test-integration build docker-up docker-down
 
 .DEFAULT_GOAL := help
 
@@ -36,8 +36,13 @@ lint: ## Run TypeScript, ESLint, and Laravel Pint checks
 format: ## Auto-format PHP code using Laravel Pint
 	cd backend && ./vendor/bin/pint
 
-test: ## Run backend PHPUnit test suite
+test: ## Run all backend and frontend test suites
 	cd backend && php artisan test
+	cd frontend && npm test
+
+test-integration: ## Run authentication and workspace integration test suites
+	cd backend && php artisan test --testsuite=Integration
+	cd frontend && npm test
 
 build: ## Build the Next.js frontend for production
 	cd frontend && npm run build
