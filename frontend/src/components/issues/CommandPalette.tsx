@@ -36,6 +36,8 @@ interface CommandPaletteProps {
   onClose: () => void;
   onSelectIssue: (key: string) => void;
   onOpenCreateIssue: () => void;
+  onOpenCreateProject: () => void;
+  onOpenInvitePeople: () => void;
   onSetViewMode: (mode: CommandViewMode) => void;
   onSetStatusFilter: (status: IssueStatus | "all") => void;
   onOpenSettings: () => void;
@@ -55,6 +57,8 @@ function CommandPaletteDialog({
   onClose,
   onSelectIssue,
   onOpenCreateIssue,
+  onOpenCreateProject,
+  onOpenInvitePeople,
   onSetViewMode,
   onSetStatusFilter,
   onOpenSettings,
@@ -75,6 +79,24 @@ function CommandPaletteDialog({
         onSelect: () => {
           onClose();
           onOpenCreateIssue();
+        },
+      },
+      {
+        id: "action-create-project",
+        group: "Actions",
+        label: "Create new project",
+        onSelect: () => {
+          onClose();
+          onOpenCreateProject();
+        },
+      },
+      {
+        id: "action-invite",
+        group: "Actions",
+        label: "Invite people to workspace",
+        onSelect: () => {
+          onClose();
+          onOpenInvitePeople();
         },
       },
       {
@@ -214,6 +236,8 @@ function CommandPaletteDialog({
     query,
     onClose,
     onOpenCreateIssue,
+    onOpenCreateProject,
+    onOpenInvitePeople,
     onSetViewMode,
     onSetStatusFilter,
     onOpenSettings,
