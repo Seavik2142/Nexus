@@ -152,24 +152,24 @@ export function SubIssuesSection({
   }
 
   return (
-    <section className="space-y-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+    <section className="space-y-3 border-t border-white/[0.07] pt-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            <SubIssueIcon className="h-4 w-4 text-zinc-500" />
+          <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-[#F7F8F8]">
+            <SubIssueIcon className="h-4 w-4 text-[#8A8F98]" />
             Sub-issues
           </h3>
           {progress.total > 0 && (
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                {progress.completed}/{progress.total} done
+              <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#9BA1A6]">
+                {progress.completed}/{progress.total}
               </span>
               <div
-                className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+                className="h-1.5 w-20 overflow-hidden rounded-full bg-white/[0.08]"
                 aria-label={`${completionPct}% sub-issues completed`}
               >
                 <div
-                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  className="h-full rounded-full bg-emerald-400 transition-all duration-300"
                   style={{ width: `${completionPct}%` }}
                 />
               </div>
@@ -184,7 +184,7 @@ export function SubIssuesSection({
               setMode(mode === "attach" ? "closed" : "attach");
               setError(null);
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="inline-flex items-center gap-1 rounded-md border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-[#9BA1A6] transition hover:border-white/[0.16] hover:text-white"
           >
             <LinkIcon className="h-3.5 w-3.5" />
             Link existing
@@ -195,7 +195,7 @@ export function SubIssuesSection({
               setMode(mode === "create" ? "closed" : "create");
               setError(null);
             }}
-            className="inline-flex items-center gap-1 rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="inline-flex items-center gap-1 rounded-md bg-white/[0.09] px-2.5 py-1 text-xs font-medium text-[#F7F8F8] transition hover:bg-white/[0.15]"
           >
             <PlusIcon className="h-3.5 w-3.5" />
             Add sub-issue
@@ -215,7 +215,7 @@ export function SubIssuesSection({
       {mode === "create" && (
         <form
           onSubmit={handleCreateSubIssue}
-          className="space-y-2.5 rounded-lg border border-zinc-200 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/60"
+          className="space-y-2.5 rounded-lg border border-white/[0.09] bg-[#121316] p-3"
         >
           <input
             type="text"
@@ -223,7 +223,7 @@ export function SubIssuesSection({
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Sub-issue title..."
             autoFocus
-            className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            className="w-full rounded-md border border-white/[0.1] bg-[#0B0C0E] px-3 py-1.5 text-sm text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -231,7 +231,7 @@ export function SubIssuesSection({
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as IssuePriority)}
                 aria-label="Sub-issue priority"
-                className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs text-zinc-700 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                className="rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1 text-xs text-[#D0D6E0] focus:border-[#5E6AD2] focus:outline-none"
               >
                 {ISSUE_PRIORITIES.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -243,7 +243,7 @@ export function SubIssuesSection({
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
                 aria-label="Sub-issue assignee"
-                className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs text-zinc-700 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                className="rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1 text-xs text-[#D0D6E0] focus:border-[#5E6AD2] focus:outline-none"
               >
                 <option value="">Unassigned</option>
                 {users.map((u) => (
@@ -257,14 +257,14 @@ export function SubIssuesSection({
               <button
                 type="button"
                 onClick={() => setMode("closed")}
-                className="rounded-md px-2.5 py-1 text-xs text-zinc-600 transition hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] transition hover:bg-white/[0.06]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white transition hover:bg-indigo-500 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
               >
                 {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
                 Create sub-issue
@@ -277,10 +277,10 @@ export function SubIssuesSection({
       {mode === "attach" && (
         <form
           onSubmit={handleAttachExisting}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/60"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.09] bg-[#121316] p-3"
         >
           {attachableIssues.length === 0 ? (
-            <p className="flex-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="flex-1 text-xs text-[#62666D]">
               All other workspace issues are already linked or ineligible.
             </p>
           ) : (
@@ -288,7 +288,7 @@ export function SubIssuesSection({
               value={selectedExistingId}
               onChange={(e) => setSelectedExistingId(e.target.value)}
               aria-label="Select existing issue"
-              className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-800 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="min-w-0 flex-1 rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#E5E7EB] focus:border-[#5E6AD2] focus:outline-none"
             >
               <option value="">Choose an existing issue...</option>
               {attachableIssues.map((candidate) => (
@@ -302,7 +302,7 @@ export function SubIssuesSection({
             <button
               type="button"
               onClick={() => setMode("closed")}
-              className="rounded-md px-2.5 py-1 text-xs text-zinc-600 transition hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] transition hover:bg-white/[0.06]"
             >
               Cancel
             </button>
@@ -310,7 +310,7 @@ export function SubIssuesSection({
               <button
                 type="submit"
                 disabled={submitting || !selectedExistingId}
-                className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white transition hover:bg-indigo-500 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
               >
                 {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
                 Link
@@ -333,7 +333,7 @@ export function SubIssuesSection({
               <button
                 type="button"
                 onClick={() => setMode("create")}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-[#D0D6E0] transition hover:bg-white/[0.08]"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 Create first sub-issue
@@ -342,14 +342,14 @@ export function SubIssuesSection({
           }
         />
       ) : (
-        <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/60">
+        <div className="divide-y divide-white/[0.05] overflow-hidden rounded-lg border border-white/[0.08] bg-[#101114]">
           {subIssues.map((sub) => {
             const isBusy = busySubId === sub.id;
             const isDone = sub.status === "done";
             return (
               <div
                 key={sub.id}
-                className="group flex items-center gap-2.5 px-3 py-2 text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-900/70"
+                className="group flex items-center gap-2.5 px-3 py-2 text-sm transition hover:bg-white/[0.03]"
               >
                 <button
                   type="button"
@@ -357,10 +357,10 @@ export function SubIssuesSection({
                   onClick={() => handleToggleSubStatus(sub)}
                   title={isDone ? "Mark as Todo" : "Mark as Done"}
                   aria-label={`Toggle completion for ${sub.key}`}
-                  className="rounded p-0.5 transition hover:bg-zinc-200/70 disabled:opacity-50 dark:hover:bg-zinc-800"
+                  className="rounded p-0.5 transition hover:bg-white/[0.08] disabled:opacity-50"
                 >
                   {isBusy ? (
-                    <SpinnerIcon className="h-4 w-4 text-indigo-500" />
+                    <SpinnerIcon className="h-4 w-4 text-[#7A86F5]" />
                   ) : (
                     <StatusIcon status={sub.status} />
                   )}
@@ -371,14 +371,14 @@ export function SubIssuesSection({
                   onClick={() => onSelectIssue(sub.key)}
                   className="flex min-w-0 flex-1 items-center gap-2 text-left"
                 >
-                  <span className="shrink-0 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="shrink-0 font-mono text-xs text-[#62666D]">
                     {sub.key}
                   </span>
                   <span
-                    className={`truncate text-sm ${
+                    className={`truncate text-[13px] ${
                       isDone
-                        ? "text-zinc-400 line-through dark:text-zinc-500"
-                        : "text-zinc-800 dark:text-zinc-100"
+                        ? "text-[#62666D] line-through"
+                        : "text-[#E5E7EB]"
                     }`}
                   >
                     {sub.title}
@@ -390,7 +390,7 @@ export function SubIssuesSection({
                   {sub.assignee && (
                     <span
                       title={sub.assignee.name}
-                      className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300"
+                      className="flex h-5 w-5 items-center justify-center rounded-full bg-[#5E6AD2]/20 text-[9px] font-semibold text-[#B4BDFF]"
                     >
                       {getInitials(sub.assignee.name)}
                     </span>
@@ -401,7 +401,7 @@ export function SubIssuesSection({
                     onClick={() => handleUnlinkSubIssue(sub.id)}
                     title="Unlink sub-issue"
                     aria-label={`Unlink ${sub.key}`}
-                    className="rounded p-1 text-zinc-400 opacity-70 transition hover:bg-zinc-200/70 hover:text-zinc-700 group-hover:opacity-100 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    className="rounded p-1 text-[#62666D] opacity-70 transition hover:bg-white/[0.08] hover:text-white group-hover:opacity-100 disabled:opacity-40"
                   >
                     <XIcon className="h-3.5 w-3.5" />
                   </button>

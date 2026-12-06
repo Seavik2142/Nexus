@@ -83,15 +83,15 @@ export function RelationsSection({
   }
 
   return (
-    <section className="space-y-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+    <section className="space-y-3 border-t border-white/[0.07] pt-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            <LinkIcon className="h-4 w-4 text-zinc-500" />
+          <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-[#F7F8F8]">
+            <LinkIcon className="h-4 w-4 text-[#8A8F98]" />
             Relations
           </h3>
           {relations.length > 0 && (
-            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#9BA1A6]">
               {relations.length}
             </span>
           )}
@@ -103,7 +103,7 @@ export function RelationsSection({
             setComposerOpen((prev) => !prev);
             setError(null);
           }}
-          className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className="inline-flex items-center gap-1 rounded-md border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-[#9BA1A6] transition hover:border-white/[0.16] hover:text-white"
         >
           <PlusIcon className="h-3.5 w-3.5" />
           Add relation
@@ -122,13 +122,13 @@ export function RelationsSection({
       {composerOpen && (
         <form
           onSubmit={handleCreateRelation}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/60"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.09] bg-[#121316] p-3"
         >
           <select
             value={relationType}
             onChange={(e) => setRelationType(e.target.value as RelationType)}
             aria-label="Relation type"
-            className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            className="rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] focus:border-[#5E6AD2] focus:outline-none"
           >
             {RELATION_TYPES.map((type) => (
               <option key={type.value} value={type.value}>
@@ -138,7 +138,7 @@ export function RelationsSection({
           </select>
 
           {linkableIssues.length === 0 ? (
-            <p className="flex-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="flex-1 text-xs text-[#62666D]">
               Create another issue first to add a relation.
             </p>
           ) : (
@@ -146,7 +146,7 @@ export function RelationsSection({
               value={targetIssueId}
               onChange={(e) => setTargetIssueId(e.target.value)}
               aria-label="Target issue"
-              className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-800 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="min-w-0 flex-1 rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#E5E7EB] focus:border-[#5E6AD2] focus:outline-none"
             >
               <option value="">Select issue...</option>
               {linkableIssues.map((candidate) => (
@@ -161,7 +161,7 @@ export function RelationsSection({
             <button
               type="button"
               onClick={() => setComposerOpen(false)}
-              className="rounded-md px-2.5 py-1 text-xs text-zinc-600 transition hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] transition hover:bg-white/[0.06]"
             >
               Cancel
             </button>
@@ -169,7 +169,7 @@ export function RelationsSection({
               <button
                 type="submit"
                 disabled={submitting || !targetIssueId}
-                className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1 text-xs font-medium text-white transition hover:bg-indigo-500 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
               >
                 {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
                 Add
@@ -192,7 +192,7 @@ export function RelationsSection({
               <button
                 type="button"
                 onClick={() => setComposerOpen(true)}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-[#D0D6E0] transition hover:bg-white/[0.08]"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 Link an issue
@@ -201,17 +201,17 @@ export function RelationsSection({
           }
         />
       ) : (
-        <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/60">
+        <div className="divide-y divide-white/[0.05] overflow-hidden rounded-lg border border-white/[0.08] bg-[#101114]">
           {relations.map((relation) => {
             const meta = RELATION_MAP[relation.type];
             const isRemoving = removingId === relation.id;
             return (
               <div
                 key={relation.id}
-                className="group flex items-center gap-2.5 px-3 py-2 text-sm transition hover:bg-zinc-50 dark:hover:bg-zinc-900/70"
+                className="group flex items-center gap-2.5 px-3 py-2 text-sm transition hover:bg-white/[0.03]"
               >
                 <span
-                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
+                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${meta.badgeClass}`}
                 >
                   {meta.label}
                 </span>
@@ -222,10 +222,10 @@ export function RelationsSection({
                   className="flex min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   <StatusIcon status={relation.issue.status} />
-                  <span className="shrink-0 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="shrink-0 font-mono text-xs text-[#62666D]">
                     {relation.issue.key}
                   </span>
-                  <span className="truncate text-sm text-zinc-800 dark:text-zinc-100">
+                  <span className="truncate text-[13px] text-[#E5E7EB]">
                     {relation.issue.title}
                   </span>
                 </button>
@@ -241,7 +241,7 @@ export function RelationsSection({
                     onClick={() => handleRemoveRelation(relation.id)}
                     title="Remove relation"
                     aria-label={`Remove ${meta.label} ${relation.issue.key}`}
-                    className="rounded p-1 text-zinc-400 opacity-70 transition hover:bg-zinc-200/70 hover:text-zinc-700 group-hover:opacity-100 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    className="rounded p-1 text-[#62666D] opacity-70 transition hover:bg-white/[0.08] hover:text-white group-hover:opacity-100 disabled:opacity-40"
                   >
                     {isRemoving ? (
                       <SpinnerIcon className="h-3.5 w-3.5" />
