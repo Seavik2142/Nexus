@@ -83,15 +83,15 @@ export function RelationsSection({
   }
 
   return (
-    <section className="space-y-3 border-t border-white/[0.07] pt-5">
+    <section className="space-y-3 border-t border-[var(--plane-border)] pt-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-[#F7F8F8]">
-            <LinkIcon className="h-4 w-4 text-[#8A8F98]" />
+          <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--plane-text)]">
+            <LinkIcon className="h-4 w-4 text-[var(--plane-text-secondary)]" />
             Relations
           </h3>
           {relations.length > 0 && (
-            <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#9BA1A6]">
+            <span className="rounded-full bg-[var(--plane-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--plane-text-secondary)]">
               {relations.length}
             </span>
           )}
@@ -103,7 +103,7 @@ export function RelationsSection({
             setComposerOpen((prev) => !prev);
             setError(null);
           }}
-          className="inline-flex items-center gap-1 rounded-md border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-[#9BA1A6] transition hover:border-white/[0.16] hover:text-white"
+          className="inline-flex items-center gap-1 rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2.5 py-1 text-xs font-medium text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-border-strong)] hover:text-[var(--plane-text)]"
         >
           <PlusIcon className="h-3.5 w-3.5" />
           Add relation
@@ -122,13 +122,13 @@ export function RelationsSection({
       {composerOpen && (
         <form
           onSubmit={handleCreateRelation}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.09] bg-[#121316] p-3"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] p-3"
         >
           <select
             value={relationType}
             onChange={(e) => setRelationType(e.target.value as RelationType)}
             aria-label="Relation type"
-            className="rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] focus:border-[#3F76FF] focus:outline-none"
+            className="rounded-md border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--plane-text)] focus:border-[var(--plane-accent)] focus:outline-none"
           >
             {RELATION_TYPES.map((type) => (
               <option key={type.value} value={type.value}>
@@ -138,7 +138,7 @@ export function RelationsSection({
           </select>
 
           {linkableIssues.length === 0 ? (
-            <p className="flex-1 text-xs text-[#62666D]">
+            <p className="flex-1 text-xs text-[var(--plane-text-muted)]">
               Create another issue first to add a relation.
             </p>
           ) : (
@@ -146,7 +146,7 @@ export function RelationsSection({
               value={targetIssueId}
               onChange={(e) => setTargetIssueId(e.target.value)}
               aria-label="Target issue"
-              className="min-w-0 flex-1 rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#E5E7EB] focus:border-[#3F76FF] focus:outline-none"
+              className="min-w-0 flex-1 rounded-md border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-2.5 py-1.5 text-xs text-[var(--plane-text)] focus:border-[var(--plane-accent)] focus:outline-none"
             >
               <option value="">Select issue...</option>
               {linkableIssues.map((candidate) => (
@@ -161,7 +161,7 @@ export function RelationsSection({
             <button
               type="button"
               onClick={() => setComposerOpen(false)}
-              className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] transition hover:bg-white/[0.06]"
+              className="rounded-md px-2.5 py-1 text-xs text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)]"
             >
               Cancel
             </button>
@@ -169,7 +169,7 @@ export function RelationsSection({
               <button
                 type="submit"
                 disabled={submitting || !targetIssueId}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--plane-accent)] px-3 py-1 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)] disabled:opacity-60"
               >
                 {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
                 Add
@@ -192,7 +192,7 @@ export function RelationsSection({
               <button
                 type="button"
                 onClick={() => setComposerOpen(true)}
-                className="inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-[#D0D6E0] transition hover:bg-white/[0.08]"
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--plane-border)] bg-[var(--plane-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)]"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 Link an issue
@@ -201,14 +201,14 @@ export function RelationsSection({
           }
         />
       ) : (
-        <div className="divide-y divide-white/[0.05] overflow-hidden rounded-lg border border-white/[0.08] bg-[#101114]">
+        <div className="divide-y divide-[var(--plane-border)] overflow-hidden rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)]">
           {relations.map((relation) => {
             const meta = RELATION_MAP[relation.type];
             const isRemoving = removingId === relation.id;
             return (
               <div
                 key={relation.id}
-                className="group flex items-center gap-2.5 px-3 py-2 text-sm transition hover:bg-white/[0.03]"
+                className="group flex items-center gap-2.5 px-3 py-2 text-sm transition hover:bg-[var(--plane-hover)]"
               >
                 <span
                   className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${meta.badgeClass}`}
@@ -222,10 +222,10 @@ export function RelationsSection({
                   className="flex min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   <StatusIcon status={relation.issue.status} />
-                  <span className="shrink-0 font-mono text-xs text-[#62666D]">
+                  <span className="shrink-0 font-mono text-xs text-[var(--plane-text-muted)]">
                     {relation.issue.key}
                   </span>
-                  <span className="truncate text-[13px] text-[#E5E7EB]">
+                  <span className="truncate text-[13px] text-[var(--plane-text)]">
                     {relation.issue.title}
                   </span>
                 </button>
@@ -241,7 +241,7 @@ export function RelationsSection({
                     onClick={() => handleRemoveRelation(relation.id)}
                     title="Remove relation"
                     aria-label={`Remove ${meta.label} ${relation.issue.key}`}
-                    className="rounded p-1 text-[#62666D] opacity-70 transition hover:bg-white/[0.08] hover:text-white group-hover:opacity-100 disabled:opacity-40"
+                    className="rounded p-1 text-[var(--plane-text-muted)] opacity-70 transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] group-hover:opacity-100 disabled:opacity-40"
                   >
                     {isRemoving ? (
                       <SpinnerIcon className="h-3.5 w-3.5" />

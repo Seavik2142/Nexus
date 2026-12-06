@@ -9,7 +9,15 @@ import {
   StatusIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
+import type { PlaneTheme } from "@/lib/use-plane-theme";
 import type { IssueStatus, IssueSummary } from "@/types/issue";
+
+export type CommandViewMode =
+  | "list"
+  | "board"
+  | "spreadsheet"
+  | "calendar"
+  | "timeline";
 
 interface CommandItem {
   id: string;
@@ -24,11 +32,14 @@ interface CommandItem {
 interface CommandPaletteProps {
   open: boolean;
   issues: IssueSummary[];
+  theme: PlaneTheme;
   onClose: () => void;
   onSelectIssue: (key: string) => void;
   onOpenCreateIssue: () => void;
-  onSetViewMode: (mode: "list" | "board" | "spreadsheet") => void;
+  onSetViewMode: (mode: CommandViewMode) => void;
   onSetStatusFilter: (status: IssueStatus | "all") => void;
+  onOpenSettings: () => void;
+  onToggleTheme: () => void;
   onOpenAuthModal: () => void;
   onNavigateHome: () => void;
 }
@@ -40,11 +51,14 @@ export function CommandPalette(props: CommandPaletteProps) {
 
 function CommandPaletteDialog({
   issues,
+  theme,
   onClose,
   onSelectIssue,
   onOpenCreateIssue,
   onSetViewMode,
   onSetStatusFilter,
+  onOpenSettings,
+  onToggleTheme,
   onOpenAuthModal,
   onNavigateHome,
 }: CommandPaletteProps) {
@@ -56,7 +70,7 @@ function CommandPaletteDialog({
       {
         id: "action-create",
         group: "Actions",
-        label: "Create new issue",
+        label: "Create new work item",
         shortcut: "C",
         onSelect: () => {
           onClose();
@@ -76,7 +90,7 @@ function CommandPaletteDialog({
       {
         id: "action-board",
         group: "Actions",
-        label: "Switch to Kanban Board view",
+        label: "Switch to Drag-and-Drop Kanban Board",
         shortcut: "V B",
         onSelect: () => {
           onSetViewMode("board");
@@ -94,9 +108,48 @@ function CommandPaletteDialog({
         },
       },
       {
+        id: "action-calendar",
+        group: "Actions",
+        label: "Switch to Calendar view",
+        shortcut: "V C",
+        onSelect: () => {
+          onSetViewMode("calendar");
+          onClose();
+        },
+      },
+      {
+        id: "action-timeline",
+        group: "Actions",
+        label: "Switch to Gantt Timeline view",
+        shortcut: "V G",
+        onSelect: () => {
+          onSetViewMode("timeline");
+          onClose();
+        },
+      },
+      {
+        id: "action-theme",
+        group: "Actions",
+        label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Theme`,
+        onSelect: () => {
+          onToggleTheme();
+          onClose();
+        },
+      },
+      {
+        id: "action-settings",
+        group: "Actions",
+        label: "Open Project & Workspace Settings",
+        shortcut: "G S",
+        onSelect: () => {
+          onOpenSettings();
+          onClose();
+        },
+      },
+      {
         id: "action-filter-progress",
         group: "Actions",
-        label: "Filter issues: In Progress",
+        label: "Filter work items: In Progress",
         onSelect: () => {
           onSetStatusFilter("in_progress");
           onClose();
@@ -105,7 +158,7 @@ function CommandPaletteDialog({
       {
         id: "action-filter-all",
         group: "Actions",
-        label: "Show all issues (clear filters)",
+        label: "Show all work items (clear filters)",
         onSelect: () => {
           onSetStatusFilter("all");
           onClose();
@@ -146,7 +199,7 @@ function CommandPaletteDialog({
 
     const q = query.trim().toLowerCase();
     const combined = [...actions, ...issueItems];
-    if (!q) return combined.slice(0, 14);
+    if (!q) return combined.slice(0, 16);
 
     return combined
       .filter(
@@ -154,20 +207,24 @@ function CommandPaletteDialog({
           item.label.toLowerCase().includes(q) ||
           (item.subtitle ?? "").toLowerCase().includes(q),
       )
-      .slice(0, 14);
+      .slice(0, 16);
   }, [
     issues,
+    theme,
     query,
     onClose,
     onOpenCreateIssue,
     onSetViewMode,
     onSetStatusFilter,
+    onOpenSettings,
+    onToggleTheme,
     onOpenAuthModal,
     onNavigateHome,
     onSelectIssue,
   ]);
 
-  const safeIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
+  const safeIndex =
+    items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Escape") {
@@ -191,18 +248,18 @@ function CommandPaletteDialog({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[14vh] backdrop-blur-xs"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[14vh] backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Command menu"
     >
       <div
-        className="animate-modal-in w-full max-w-xl overflow-hidden rounded-xl border border-white/[0.12] bg-[#121316] shadow-[0_24px_90px_rgba(0,0,0,0.85)]"
+        className="animate-modal-in w-full max-w-xl overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3">
-          <SearchIcon className="h-4 w-4 shrink-0 text-[#62666D]" />
+        <div className="flex items-center gap-2.5 border-b border-[var(--plane-border)] px-4 py-3">
+          <SearchIcon className="h-4 w-4 shrink-0 text-[var(--plane-text-muted)]" />
           <input
             type="text"
             value={query}
@@ -211,15 +268,15 @@ function CommandPaletteDialog({
               setActiveIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Type a command or search issues..."
+            placeholder="Type a command, switch layout, or search work items..."
             autoFocus
-            className="w-full bg-transparent text-sm text-[#F7F8F8] placeholder:text-[#62666D] focus:outline-none"
+            className="w-full bg-transparent text-sm text-[var(--plane-text)] placeholder:text-[var(--plane-text-muted)] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command menu"
-            className="rounded p-1 text-[#62666D] transition hover:bg-white/[0.06] hover:text-[#D0D6E0]"
+            className="rounded p-1 text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
           >
             <XIcon className="h-3.5 w-3.5" />
           </button>
@@ -227,8 +284,8 @@ function CommandPaletteDialog({
 
         <div className="max-h-80 overflow-y-auto p-1.5">
           {items.length === 0 ? (
-            <p className="px-4 py-8 text-center text-xs text-[#62666D]">
-              No matching commands or issues.
+            <p className="px-4 py-8 text-center text-xs text-[var(--plane-text-muted)]">
+              No matching commands or work items.
             </p>
           ) : (
             items.map((item, idx) => {
@@ -239,7 +296,7 @@ function CommandPaletteDialog({
               return (
                 <div key={item.id}>
                   {showGroupHeader && (
-                    <p className="px-2.5 pt-2 pb-1 text-[10px] font-medium uppercase tracking-wider text-[#62666D]">
+                    <p className="px-2.5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--plane-text-muted)]">
                       {item.group}
                     </p>
                   )}
@@ -249,8 +306,8 @@ function CommandPaletteDialog({
                     onClick={item.onSelect}
                     className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition ${
                       isActive
-                        ? "bg-[#3F76FF]/20 text-[#F4F6F9]"
-                        : "text-[#9BA1A6] hover:bg-white/[0.04]"
+                        ? "bg-[var(--plane-accent-soft)] text-[var(--plane-text)]"
+                        : "text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)]"
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
@@ -260,19 +317,19 @@ function CommandPaletteDialog({
                             status={item.issue.status}
                             className="h-3.5 w-3.5"
                           />
-                          <span className="shrink-0 font-mono text-[11px] text-[#62666D]">
+                          <span className="shrink-0 font-mono text-[11px] text-[var(--plane-text-muted)]">
                             {item.issue.key}
                           </span>
-                          <span className="truncate font-medium text-[#E5E7EB]">
+                          <span className="truncate font-medium text-[var(--plane-text)]">
                             {item.label}
                           </span>
                         </>
                       ) : (
                         <>
                           {item.id === "action-create" ? (
-                            <PlusIcon className="h-3.5 w-3.5 text-[#5C8DFF]" />
+                            <PlusIcon className="h-3.5 w-3.5 text-[var(--plane-accent-text)]" />
                           ) : (
-                            <ChevronRightIcon className="h-3.5 w-3.5 text-[#62666D]" />
+                            <ChevronRightIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)]" />
                           )}
                           <span className="truncate font-medium">
                             {item.label}
@@ -289,7 +346,7 @@ function CommandPaletteDialog({
                         />
                       )}
                       {item.shortcut && (
-                        <kbd className="rounded border border-white/[0.1] bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-[#8A8F98]">
+                        <kbd className="rounded border border-[var(--plane-border-strong)] bg-[var(--plane-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--plane-text-secondary)]">
                           {item.shortcut}
                         </kbd>
                       )}
@@ -301,7 +358,7 @@ function CommandPaletteDialog({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/[0.06] bg-[#0E0F12] px-4 py-2 text-[11px] text-[#62666D]">
+        <div className="flex items-center justify-between border-t border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4 py-2 text-[11px] text-[var(--plane-text-muted)]">
           <span>↑↓ Navigate · ↵ Select · Esc Close</span>
           <span className="font-mono">Nexus Command</span>
         </div>

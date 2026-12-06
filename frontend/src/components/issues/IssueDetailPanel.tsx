@@ -262,15 +262,17 @@ function IssueDetailLoaded({
 
   if (loadError || !issue) {
     return (
-      <div className="flex h-full flex-col bg-[#0B0C0E]">
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3">
-          <span className="font-mono text-xs text-[#8A8F98]">{issueKey}</span>
+      <div className="flex h-full flex-col bg-[var(--plane-canvas)]">
+        <div className="flex items-center justify-between border-b border-[var(--plane-border)] px-5 py-3">
+          <span className="font-mono text-xs text-[var(--plane-text-secondary)]">
+            {issueKey}
+          </span>
           {onCloseDetail && (
             <button
               type="button"
               onClick={onCloseDetail}
               aria-label="Close issue panel"
-              className="rounded-md p-1 text-[#8A8F98] hover:bg-white/[0.06] hover:text-white"
+              className="rounded-md p-1 text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
             >
               <XIcon />
             </button>
@@ -292,22 +294,22 @@ function IssueDetailLoaded({
   const statusMeta = STATUS_MAP[issue.status];
 
   return (
-    <div className="animate-panel-in flex h-full flex-col bg-[#0B0C0E]">
+    <div className="animate-panel-in flex h-full flex-col bg-[var(--plane-canvas)]">
       {/* Detail Breadcrumb Header (52px aligned with workspace topbar) */}
-      <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] px-5">
+      <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-5">
         <div className="flex min-w-0 items-center gap-1.5 text-xs">
           {issue.parent && (
             <>
               <button
                 type="button"
                 onClick={() => onSelectIssue(issue.parent!.key)}
-                className="inline-flex max-w-[180px] items-center gap-1.5 truncate rounded-md px-1.5 py-0.5 font-medium text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white"
+                className="inline-flex max-w-[180px] items-center gap-1.5 truncate rounded-md px-1.5 py-0.5 font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 title={`Parent issue: ${issue.parent.key} ${issue.parent.title}`}
               >
                 <StatusIcon status={issue.parent.status} className="h-3.5 w-3.5" />
                 <span className="font-mono">{issue.parent.key}</span>
               </button>
-              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[#62666D]" />
+              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--plane-text-muted)]" />
             </>
           )}
 
@@ -315,11 +317,11 @@ function IssueDetailLoaded({
             type="button"
             onClick={handleCopyKey}
             title="Copy issue key"
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-xs font-medium text-[#D0D6E0] transition hover:border-white/[0.16] hover:bg-white/[0.06]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2 py-0.5 font-mono text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)] hover:bg-[var(--plane-hover)]"
           >
             <span>{issue.key}</span>
             {copiedKey && (
-              <span className="font-sans text-[10px] text-emerald-400">
+              <span className="font-sans text-[10px] text-emerald-500">
                 Copied
               </span>
             )}
@@ -332,8 +334,8 @@ function IssueDetailLoaded({
           </span>
 
           {savingField && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-[#8A8F98]">
-              <SpinnerIcon className="h-3 w-3 text-[#7A86F5]" />
+            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--plane-text-secondary)]">
+              <SpinnerIcon className="h-3 w-3 text-[var(--plane-accent)]" />
               Saving...
             </span>
           )}
@@ -346,14 +348,14 @@ function IssueDetailLoaded({
             onClick={() => void refreshDetail()}
             title="Refresh issue"
             aria-label="Refresh issue"
-            className="rounded-md p-1.5 text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
+            className="rounded-md p-1.5 text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] disabled:opacity-50"
           >
             <RefreshIcon className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
           </button>
 
           {confirmDelete ? (
-            <div className="flex items-center gap-1 rounded-md border border-rose-500/30 bg-rose-950/50 px-2 py-0.5">
-              <span className="text-[11px] font-medium text-rose-300">
+            <div className="flex items-center gap-1 rounded-md border border-rose-500/35 bg-rose-500/10 px-2 py-0.5">
+              <span className="text-[11px] font-medium text-rose-600 dark:text-rose-300">
                 Delete?
               </span>
               <button
@@ -369,7 +371,7 @@ function IssueDetailLoaded({
                 type="button"
                 disabled={deleting}
                 onClick={() => setConfirmDelete(false)}
-                className="rounded px-1.5 py-0.5 text-[11px] text-[#9BA1A6] hover:bg-white/[0.08]"
+                className="rounded px-1.5 py-0.5 text-[11px] text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)]"
               >
                 No
               </button>
@@ -380,7 +382,7 @@ function IssueDetailLoaded({
               onClick={() => setConfirmDelete(true)}
               title="Delete issue"
               aria-label="Delete issue"
-              className="rounded-md p-1.5 text-[#62666D] transition hover:bg-rose-500/15 hover:text-rose-400"
+              className="rounded-md p-1.5 text-[var(--plane-text-muted)] transition hover:bg-rose-500/15 hover:text-rose-500"
             >
               <TrashIcon className="h-3.5 w-3.5" />
             </button>
@@ -392,7 +394,7 @@ function IssueDetailLoaded({
               onClick={onCloseDetail}
               title="Close detail panel"
               aria-label="Close detail panel"
-              className="rounded-md p-1.5 text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white"
+              className="rounded-md p-1.5 text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
             >
               <XIcon className="h-4 w-4" />
             </button>
@@ -401,7 +403,7 @@ function IssueDetailLoaded({
       </header>
 
       {/* Main Content + Right Properties Rail */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-white/[0.07] overflow-y-auto 2xl:grid-cols-[1fr_272px] 2xl:divide-x 2xl:divide-y-0 2xl:overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-[var(--plane-border)] overflow-y-auto 2xl:grid-cols-[1fr_272px] 2xl:divide-x 2xl:divide-y-0 2xl:overflow-hidden">
         <div className="space-y-6 p-5 sm:p-6 2xl:overflow-y-auto">
           {mutationError && (
             <ErrorBanner
@@ -429,14 +431,14 @@ function IssueDetailLoaded({
                     }
                   }}
                   autoFocus
-                  className="w-full rounded-lg border border-[#3F76FF] bg-[#121316] px-3 py-2 text-lg font-medium tracking-tight text-[#F7F8F8] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--plane-accent)] bg-[var(--plane-surface)] px-3 py-2 text-lg font-medium tracking-tight text-[var(--plane-text)] focus:outline-none"
                 />
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={savingField === "title"}
                     onClick={() => void handleSaveTitle()}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white hover:bg-[#3264E8] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[var(--plane-accent)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--plane-accent-hover)] disabled:opacity-60"
                   >
                     {savingField === "title" && <SpinnerIcon className="h-3 w-3" />}
                     Save title
@@ -444,7 +446,7 @@ function IssueDetailLoaded({
                   <button
                     type="button"
                     onClick={() => setTitleDraft(null)}
-                    className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] hover:bg-white/[0.06]"
+                    className="rounded-md px-2.5 py-1 text-xs text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)]"
                   >
                     Cancel
                   </button>
@@ -454,7 +456,7 @@ function IssueDetailLoaded({
               <div className="group flex items-start justify-between gap-2">
                 <h1
                   onClick={() => setTitleDraft(issue.title)}
-                  className="cursor-text text-xl font-medium leading-snug tracking-[-0.02em] text-[#F7F8F8] transition hover:text-[#A5B0FF]"
+                  className="cursor-text text-xl font-medium leading-snug tracking-[-0.02em] text-[var(--plane-text)] transition hover:text-[var(--plane-accent-text)]"
                 >
                   {issue.title}
                 </h1>
@@ -462,7 +464,7 @@ function IssueDetailLoaded({
                   type="button"
                   onClick={() => setTitleDraft(issue.title)}
                   aria-label="Edit issue title"
-                  className="mt-1 shrink-0 rounded p-1 text-[#62666D] opacity-0 transition hover:bg-white/[0.06] hover:text-white group-hover:opacity-100"
+                  className="mt-1 shrink-0 rounded p-1 text-[var(--plane-text-muted)] opacity-0 transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] group-hover:opacity-100"
                 >
                   <EditIcon />
                 </button>
@@ -477,13 +479,13 @@ function IssueDetailLoaded({
                   rows={6}
                   autoFocus
                   placeholder="Describe context, goals, acceptance criteria, or reproduction steps..."
-                  className="w-full rounded-lg border border-[#3F76FF] bg-[#121316] px-3.5 py-2.5 text-sm leading-6 text-[#E5E7EB] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--plane-accent)] bg-[var(--plane-surface)] px-3.5 py-2.5 text-sm leading-6 text-[var(--plane-text)] focus:outline-none"
                 />
                 <div className="flex items-center justify-end gap-1.5">
                   <button
                     type="button"
                     onClick={() => setDescriptionDraft(null)}
-                    className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] hover:bg-white/[0.06]"
+                    className="rounded-md px-2.5 py-1 text-xs text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)]"
                   >
                     Cancel
                   </button>
@@ -491,7 +493,7 @@ function IssueDetailLoaded({
                     type="button"
                     disabled={savingField === "description"}
                     onClick={() => void handleSaveDescription()}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white hover:bg-[#3264E8] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[var(--plane-accent)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--plane-accent-hover)] disabled:opacity-60"
                   >
                     {savingField === "description" && (
                       <SpinnerIcon className="h-3 w-3" />
@@ -503,12 +505,12 @@ function IssueDetailLoaded({
             ) : issue.description ? (
               <div
                 onClick={() => setDescriptionDraft(issue.description ?? "")}
-                className="group relative cursor-text rounded-lg border border-white/[0.05] bg-white/[0.02] p-3.5 transition hover:border-white/[0.12]"
+                className="group relative cursor-text rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] p-3.5 transition hover:border-[var(--plane-border-strong)]"
               >
-                <p className="whitespace-pre-wrap text-sm leading-6 text-[#B4BCC8]">
+                <p className="whitespace-pre-wrap text-sm leading-6 text-[var(--plane-text-secondary)]">
                   {issue.description}
                 </p>
-                <span className="absolute right-2.5 top-2.5 rounded border border-white/[0.1] bg-[#16181D] px-1.5 py-0.5 text-[10px] font-medium text-[#9BA1A6] opacity-0 transition group-hover:opacity-100">
+                <span className="absolute right-2.5 top-2.5 rounded border border-[var(--plane-border)] bg-[var(--plane-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--plane-text-secondary)] opacity-0 transition group-hover:opacity-100">
                   Click to edit
                 </span>
               </div>
@@ -516,7 +518,7 @@ function IssueDetailLoaded({
               <button
                 type="button"
                 onClick={() => setDescriptionDraft("")}
-                className="w-full rounded-lg border border-dashed border-white/[0.09] px-3.5 py-3 text-left text-sm text-[#62666D] transition hover:border-white/[0.18] hover:bg-white/[0.02] hover:text-[#9BA1A6]"
+                className="w-full rounded-lg border border-dashed border-[var(--plane-border-strong)] px-3.5 py-3 text-left text-sm text-[var(--plane-text-muted)] transition hover:border-[var(--plane-accent)]/50 hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text-secondary)]"
               >
                 Add description...
               </button>
@@ -554,14 +556,14 @@ function IssueDetailLoaded({
         </div>
 
         {/* Right Properties Inspector */}
-        <aside className="space-y-5 bg-[#0E0F12]/70 p-5 2xl:overflow-y-auto">
+        <aside className="space-y-5 bg-[var(--plane-sidebar)] p-5 2xl:overflow-y-auto">
           <div className="space-y-3.5">
-            <h2 className="text-[10px] font-semibold uppercase tracking-wider text-[#62666D]">
+            <h2 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--plane-text-muted)]">
               Properties
             </h2>
 
             <label className="block space-y-1">
-              <span className="text-[11px] font-medium text-[#8A8F98]">
+              <span className="text-[11px] font-medium text-[var(--plane-text-secondary)]">
                 Status
               </span>
               <div className="relative flex items-center">
@@ -576,7 +578,7 @@ function IssueDetailLoaded({
                       status: e.target.value as IssueStatus,
                     })
                   }
-                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
+                  className="w-full appearance-none rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] py-1.5 pl-8 pr-3 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-60"
                 >
                   {ISSUE_STATUSES.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -588,7 +590,7 @@ function IssueDetailLoaded({
             </label>
 
             <label className="block space-y-1">
-              <span className="text-[11px] font-medium text-[#8A8F98]">
+              <span className="text-[11px] font-medium text-[var(--plane-text-secondary)]">
                 Priority
               </span>
               <div className="relative flex items-center">
@@ -603,7 +605,7 @@ function IssueDetailLoaded({
                       priority: e.target.value as IssuePriority,
                     })
                   }
-                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
+                  className="w-full appearance-none rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] py-1.5 pl-8 pr-3 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-60"
                 >
                   {ISSUE_PRIORITIES.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -615,7 +617,7 @@ function IssueDetailLoaded({
             </label>
 
             <label className="block space-y-1">
-              <span className="text-[11px] font-medium text-[#8A8F98]">
+              <span className="text-[11px] font-medium text-[var(--plane-text-secondary)]">
                 Assignee
               </span>
               <select
@@ -626,7 +628,7 @@ function IssueDetailLoaded({
                     assignee_id: e.target.value ? Number(e.target.value) : null,
                   })
                 }
-                className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
+                className="w-full rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-60"
               >
                 <option value="">Unassigned</option>
                 {users.map((u) => (
@@ -639,7 +641,7 @@ function IssueDetailLoaded({
 
             <div className="grid grid-cols-2 gap-2">
               <label className="block space-y-1">
-                <span className="text-[11px] font-medium text-[#8A8F98]">
+                <span className="text-[11px] font-medium text-[var(--plane-text-secondary)]">
                   Estimate
                 </span>
                 <select
@@ -650,7 +652,7 @@ function IssueDetailLoaded({
                       estimate: e.target.value ? Number(e.target.value) : null,
                     })
                   }
-                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2 py-1.5 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-60"
                 >
                   <option value="">None</option>
                   {ESTIMATE_OPTIONS.map((pts) => (
@@ -662,7 +664,7 @@ function IssueDetailLoaded({
               </label>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-medium text-[#8A8F98]">
+                <span className="text-[11px] font-medium text-[var(--plane-text-secondary)]">
                   Due Date
                 </span>
                 <input
@@ -674,13 +676,13 @@ function IssueDetailLoaded({
                       due_date: e.target.value || null,
                     })
                   }
-                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2 py-1.5 text-xs text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)] focus:border-[var(--plane-accent)] focus:outline-none disabled:opacity-60"
                 />
               </label>
             </div>
           </div>
 
-          <div className="border-t border-white/[0.07] pt-4">
+          <div className="border-t border-[var(--plane-border)] pt-4">
             <LabelsSection
               issueId={issue.id}
               attachedLabels={issue.labels}
@@ -693,11 +695,11 @@ function IssueDetailLoaded({
             />
           </div>
 
-          <div className="space-y-1.5 border-t border-white/[0.07] pt-4 text-[11px] text-[#62666D]">
+          <div className="space-y-1.5 border-t border-[var(--plane-border)] pt-4 text-[11px] text-[var(--plane-text-muted)]">
             {issue.reporter && (
               <div className="flex items-center justify-between">
                 <span>Reporter</span>
-                <span className="font-medium text-[#9BA1A6]">
+                <span className="font-medium text-[var(--plane-text-secondary)]">
                   {issue.reporter.name}
                 </span>
               </div>

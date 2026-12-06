@@ -131,15 +131,15 @@ export function CommentsSection({
   }
 
   return (
-    <section className="space-y-4 border-t border-white/[0.07] pt-5">
+    <section className="space-y-4 border-t border-[var(--plane-border)] pt-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-[#F7F8F8]">
-            <CommentIcon className="h-4 w-4 text-[#8A8F98]" />
+          <h3 className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--plane-text)]">
+            <CommentIcon className="h-4 w-4 text-[var(--plane-text-secondary)]" />
             Activity &amp; Comments
           </h3>
           {comments.length > 0 && (
-            <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#9BA1A6]">
+            <span className="rounded-full bg-[var(--plane-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--plane-text-secondary)]">
               {comments.length}
             </span>
           )}
@@ -174,22 +174,22 @@ export function CommentsSection({
             return (
               <article
                 key={comment.id}
-                className="rounded-lg border border-white/[0.07] bg-[#101114] p-3.5"
+                className="rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] p-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5E6AD2]/25 text-[10px] font-semibold text-[#B4BDFF]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--plane-accent-soft)] text-[10px] font-semibold text-[var(--plane-accent-text)]">
                       {getInitials(comment.author_name)}
                     </span>
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="text-xs font-medium text-[#F7F8F8]">
+                      <span className="text-xs font-medium text-[var(--plane-text)]">
                         {comment.author_name}
                       </span>
-                      <span className="text-[11px] text-[#62666D]">
+                      <span className="text-[11px] text-[var(--plane-text-muted)]">
                         {formatRelativeTime(comment.created_at)}
                       </span>
                       {comment.edited_at && (
-                        <span className="text-[11px] italic text-[#62666D]">
+                        <span className="text-[11px] italic text-[var(--plane-text-muted)]">
                           (edited)
                         </span>
                       )}
@@ -213,7 +213,7 @@ export function CommentsSection({
                             type="button"
                             disabled={isBusy}
                             onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-md px-2 py-0.5 text-[11px] text-[#8A8F98] transition hover:bg-white/[0.06]"
+                            className="rounded-md px-2 py-0.5 text-[11px] text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)]"
                           >
                             Cancel
                           </button>
@@ -229,7 +229,7 @@ export function CommentsSection({
                               setItemError(null);
                             }}
                             aria-label="Edit comment"
-                            className="rounded p-1 text-[#62666D] transition hover:bg-white/[0.06] hover:text-white"
+                            className="rounded p-1 text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                           >
                             <EditIcon />
                           </button>
@@ -240,7 +240,7 @@ export function CommentsSection({
                               setItemError(null);
                             }}
                             aria-label="Delete comment"
-                            className="rounded p-1 text-[#62666D] transition hover:bg-rose-500/15 hover:text-rose-400"
+                            className="rounded p-1 text-[var(--plane-text-muted)] transition hover:bg-rose-500/15 hover:text-rose-500"
                           >
                             <TrashIcon />
                           </button>
@@ -257,7 +257,7 @@ export function CommentsSection({
                       onChange={(e) => setEditBody(e.target.value)}
                       rows={3}
                       autoFocus
-                      className="w-full rounded-md border border-[#3F76FF] bg-[#0B0C0E] px-3 py-2 text-sm text-[#F7F8F8] focus:outline-none"
+                      className="w-full rounded-md border border-[var(--plane-accent)] bg-[var(--plane-canvas)] px-3 py-2 text-sm text-[var(--plane-text)] focus:outline-none"
                     />
                     <div className="flex items-center justify-end gap-1.5">
                       <button
@@ -267,7 +267,7 @@ export function CommentsSection({
                           setEditingId(null);
                           setEditBody("");
                         }}
-                        className="rounded-md px-2.5 py-1 text-xs text-[#8A8F98] transition hover:bg-white/[0.06]"
+                        className="rounded-md px-2.5 py-1 text-xs text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)]"
                       >
                         Cancel
                       </button>
@@ -275,7 +275,7 @@ export function CommentsSection({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleSaveEdit(comment.id)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[var(--plane-accent)] px-3 py-1 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)] disabled:opacity-60"
                       >
                         {isBusy && <SpinnerIcon className="h-3.5 w-3.5" />}
                         Save changes
@@ -283,7 +283,7 @@ export function CommentsSection({
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-2 whitespace-pre-wrap pl-8 text-sm leading-6 text-[#B4BCC8]">
+                  <p className="mt-2 whitespace-pre-wrap pl-8 text-sm leading-6 text-[var(--plane-text-secondary)]">
                     {comment.body}
                   </p>
                 )}
@@ -299,7 +299,7 @@ export function CommentsSection({
           e.preventDefault();
           void submitNewComment();
         }}
-        className="rounded-xl border border-white/[0.09] bg-[#101114] p-3 focus-within:border-[#3F76FF]"
+        className="rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] p-3 focus-within:border-[var(--plane-accent)]"
       >
         {composerError && (
           <div className="mb-2.5">
@@ -318,17 +318,17 @@ export function CommentsSection({
           onKeyDown={handleComposerKeyDown}
           rows={3}
           placeholder="Leave a comment... (⌘/Ctrl + Enter to post)"
-          className="w-full resize-y bg-transparent text-sm text-[#F7F8F8] placeholder:text-[#62666D] focus:outline-none"
+          className="w-full resize-y bg-transparent text-sm text-[var(--plane-text)] placeholder:text-[var(--plane-text-muted)] focus:outline-none"
         />
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
-          <div className="flex items-center gap-2 text-xs text-[#62666D]">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--plane-border)] pt-2.5">
+          <div className="flex items-center gap-2 text-xs text-[var(--plane-text-muted)]">
             <span>Posting as</span>
             <select
               value={effectiveAuthorId}
               onChange={(e) => setSelectedAuthorId(e.target.value)}
               aria-label="Comment author"
-              className="rounded-md border border-white/[0.09] bg-[#16181D] px-2 py-1 text-xs font-medium text-[#D0D6E0] focus:border-[#3F76FF] focus:outline-none"
+              className="rounded-md border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-2 py-1 text-xs font-medium text-[var(--plane-text)] focus:border-[var(--plane-accent)] focus:outline-none"
             >
               {users.length === 0 ? (
                 <option value="">Workspace Member</option>
@@ -345,7 +345,7 @@ export function CommentsSection({
           <button
             type="submit"
             disabled={submitting || !draft.trim()}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--plane-accent)] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
             Comment
