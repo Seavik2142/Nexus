@@ -118,7 +118,7 @@ export function HeroSection() {
             href="/issues"
             className="group inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#D0D6E0] transition hover:border-white/[0.18] hover:bg-white/[0.07]"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shadow-[0_0_8px_#5E6AD2]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3F76FF] shadow-[0_0_8px_#3F76FF]" />
             <span>Nexus 1.0 · Auth, Workspaces &amp; Issue Collaboration</span>
             <ChevronRightIcon className="h-3.5 w-3.5 text-[#8A8F98] transition-transform group-hover:translate-x-0.5" />
           </Link>
@@ -139,15 +139,15 @@ export function HeroSection() {
           <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center gap-3.5">
             <Link
               href="/issues"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#F5F6F7] px-5 text-sm font-medium text-[#08090A] shadow-[0_1px_12px_rgba(255,255,255,0.14)] transition duration-150 hover:bg-white active:scale-[0.98]"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#3F76FF] px-5 text-sm font-medium text-white shadow-[0_2px_16px_rgba(63,118,255,0.4)] transition duration-150 hover:bg-[#3264E8] active:scale-[0.98]"
             >
               Start building
             </Link>
             <Link
-              href="/issues?issue=NEX-1"
+              href="/issues?section=home"
               className="group inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm font-medium text-[#D0D6E0] transition duration-150 hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-white active:scale-[0.98]"
             >
-              <span>Inspect live issue NEX-1</span>
+              <span>Open Workspace Home</span>
               <ChevronRightIcon className="h-3.5 w-3.5 text-[#8A8F98] transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -158,11 +158,11 @@ export function HeroSection() {
           {/* Top Rim Spotlight */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-px left-1/2 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#5E6AD2]/80 to-transparent"
+            className="pointer-events-none absolute -top-px left-1/2 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#3F76FF]/80 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-2/3 -translate-x-1/2 rounded-full bg-[#5E6AD2]/15 blur-3xl"
+            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-2/3 -translate-x-1/2 rounded-full bg-[#3F76FF]/15 blur-3xl"
           />
 
           <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#0B0C0E] shadow-[0_36px_120px_-24px_rgba(0,0,0,0.95)]">

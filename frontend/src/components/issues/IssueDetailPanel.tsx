@@ -293,8 +293,8 @@ function IssueDetailLoaded({
 
   return (
     <div className="animate-panel-in flex h-full flex-col bg-[#0B0C0E]">
-      {/* Detail Breadcrumb Header */}
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] px-5">
+      {/* Detail Breadcrumb Header (52px aligned with workspace topbar) */}
+      <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] px-5">
         <div className="flex min-w-0 items-center gap-1.5 text-xs">
           {issue.parent && (
             <>
@@ -429,14 +429,14 @@ function IssueDetailLoaded({
                     }
                   }}
                   autoFocus
-                  className="w-full rounded-lg border border-[#5E6AD2] bg-[#121316] px-3 py-2 text-lg font-medium tracking-tight text-[#F7F8F8] focus:outline-none"
+                  className="w-full rounded-lg border border-[#3F76FF] bg-[#121316] px-3 py-2 text-lg font-medium tracking-tight text-[#F7F8F8] focus:outline-none"
                 />
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={savingField === "title"}
                     onClick={() => void handleSaveTitle()}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white hover:bg-[#6E7BF2] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white hover:bg-[#3264E8] disabled:opacity-60"
                   >
                     {savingField === "title" && <SpinnerIcon className="h-3 w-3" />}
                     Save title
@@ -477,7 +477,7 @@ function IssueDetailLoaded({
                   rows={6}
                   autoFocus
                   placeholder="Describe context, goals, acceptance criteria, or reproduction steps..."
-                  className="w-full rounded-lg border border-[#5E6AD2] bg-[#121316] px-3.5 py-2.5 text-sm leading-6 text-[#E5E7EB] focus:outline-none"
+                  className="w-full rounded-lg border border-[#3F76FF] bg-[#121316] px-3.5 py-2.5 text-sm leading-6 text-[#E5E7EB] focus:outline-none"
                 />
                 <div className="flex items-center justify-end gap-1.5">
                   <button
@@ -491,7 +491,7 @@ function IssueDetailLoaded({
                     type="button"
                     disabled={savingField === "description"}
                     onClick={() => void handleSaveDescription()}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white hover:bg-[#6E7BF2] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white hover:bg-[#3264E8] disabled:opacity-60"
                   >
                     {savingField === "description" && (
                       <SpinnerIcon className="h-3 w-3" />
@@ -576,7 +576,7 @@ function IssueDetailLoaded({
                       status: e.target.value as IssueStatus,
                     })
                   }
-                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
+                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
                 >
                   {ISSUE_STATUSES.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -603,7 +603,7 @@ function IssueDetailLoaded({
                       priority: e.target.value as IssuePriority,
                     })
                   }
-                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
+                  className="w-full appearance-none rounded-md border border-white/[0.09] bg-[#141519] py-1.5 pl-8 pr-3 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
                 >
                   {ISSUE_PRIORITIES.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -626,7 +626,7 @@ function IssueDetailLoaded({
                     assignee_id: e.target.value ? Number(e.target.value) : null,
                   })
                 }
-                className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
+                className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
               >
                 <option value="">Unassigned</option>
                 {users.map((u) => (
@@ -650,7 +650,7 @@ function IssueDetailLoaded({
                       estimate: e.target.value ? Number(e.target.value) : null,
                     })
                   }
-                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
                 >
                   <option value="">None</option>
                   {ESTIMATE_OPTIONS.map((pts) => (
@@ -674,7 +674,7 @@ function IssueDetailLoaded({
                       due_date: e.target.value || null,
                     })
                   }
-                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#5E6AD2] focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-md border border-white/[0.09] bg-[#141519] px-2 py-1.5 text-xs text-[#E5E7EB] transition hover:border-white/[0.18] focus:border-[#3F76FF] focus:outline-none disabled:opacity-60"
                 />
               </label>
             </div>

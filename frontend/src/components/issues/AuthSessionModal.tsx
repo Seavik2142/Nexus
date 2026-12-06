@@ -290,7 +290,7 @@ function AuthSessionDialog({
                       onChange={(e) => setName(e.target.value)}
                       required
                       placeholder="Ada Lovelace"
-                      className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                      className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                     />
                   </label>
                 )}
@@ -303,7 +303,7 @@ function AuthSessionDialog({
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     placeholder="seavik@nexus.dev"
-                    className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                    className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                   />
                 </label>
 
@@ -316,7 +316,7 @@ function AuthSessionDialog({
                     required
                     minLength={mode === "register" ? 8 : 1}
                     placeholder="••••••••"
-                    className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                    className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                   />
                 </label>
 
@@ -332,7 +332,7 @@ function AuthSessionDialog({
                       required
                       minLength={8}
                       placeholder="••••••••"
-                      className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                      className="w-full rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                     />
                   </label>
                 )}
@@ -358,7 +358,7 @@ function AuthSessionDialog({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#5E6AD2] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#3F76FF] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:opacity-60"
                   >
                     {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
                     {mode === "login" ? "Sign in" : "Create account"}
@@ -433,7 +433,7 @@ function AuthSessionDialog({
                     value={newWorkspaceName}
                     onChange={(e) => setNewWorkspaceName(e.target.value)}
                     placeholder="New workspace name..."
-                    className="flex-1 rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                    className="flex-1 rounded-lg border border-white/[0.1] bg-[#0B0C0E] px-3 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                   />
                   <button
                     type="submit"
