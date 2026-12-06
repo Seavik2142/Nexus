@@ -1,10 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  BoardViewIcon,
   CommentIcon,
+  ListViewIcon,
+  MenuIcon,
   PlusIcon,
   PriorityIcon,
   RefreshIcon,
@@ -15,17 +17,19 @@ import {
   TagIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
-import { NexusLogo } from "@/components/icons/NexusLogo";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
 import { CommandPalette } from "@/components/issues/CommandPalette";
 import { IssueDetailPanel } from "@/components/issues/IssueDetailPanel";
+import {
+  type NavPreset,
+  WorkspaceSidebar,
+} from "@/components/issues/WorkspaceSidebar";
 import {
   EmptyState,
   ErrorBanner,
   IssueListSkeleton,
 } from "@/components/ui/StateViews";
 import {
-  API_BASE_URL,
   authApi,
   getErrorMessage,
   getFieldErrors,
@@ -49,8 +53,6 @@ import type {
   IssueSummary,
   TeamMember,
 } from "@/types/issue";
-
-type NavPreset = "all" | "active" | "backlog" | "in_review" | "done";
 
 const GROUP_ORDER: IssueStatus[] = [
   "in_progress",
@@ -79,7 +81,15 @@ export function IssueWorkspace() {
   const [labelFilter, setLabelFilter] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"list" | "board">("list");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
+  const [sidebarCounts, setSidebarCounts] = useState({
+    all: 0,
+    active: 0,
+    in_review: 0,
+    backlog: 0,
+    done: 0,
+  });
 
   // Selected issue
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -132,6 +142,24 @@ export function IssueWorkspace() {
           signal,
         );
         setIssues(data);
+        if (
+          statusFilter === "all" &&
+          labelFilter === "" &&
+          searchQuery.trim() === ""
+        ) {
+          setSidebarCounts({
+            all: data.length,
+            active: data.filter(
+              (i) =>
+                i.status === "todo" ||
+                i.status === "in_progress" ||
+                i.status === "in_review",
+            ).length,
+            in_review: data.filter((i) => i.status === "in_review").length,
+            backlog: data.filter((i) => i.status === "backlog").length,
+            done: data.filter((i) => i.status === "done").length,
+          });
+        }
         setSelectedKey((current) => {
           if (current) return current;
           const urlParam =
@@ -241,6 +269,9 @@ export function IssueWorkspace() {
         e.preventDefault();
         setCreateOpen(true);
         setCreateError(null);
+      } else if (e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setSidebarCollapsed((prev) => !prev);
       } else if (e.key === "Escape") {
         if (createOpen) {
           setCreateOpen(false);
@@ -376,199 +407,45 @@ export function IssueWorkspace() {
     searchQuery.trim().length > 0;
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#08090A] text-[#F7F8F8]">
-      {/* Mobile Sidebar Backdrop */}
-      {mobileRailOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-xs lg:hidden"
-          onClick={() => setMobileRailOpen(false)}
-        />
-      )}
-
-      {/* Linear Left Navigation Rail */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[236px] shrink-0 flex-col border-r border-white/[0.07] bg-[#0D0E10] transition-transform lg:static lg:translate-x-0 ${
-          mobileRailOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        {/* Workspace Header */}
-        <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-3">
-          <button
-            type="button"
-            onClick={() => setAuthModalOpen(true)}
-            className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left transition hover:bg-white/[0.05]"
-          >
-            <NexusLogo className="h-4 w-4 shrink-0 text-[#F7F8F8]" />
-            <span className="truncate text-[13px] font-medium text-[#F7F8F8]">
-              {authState?.workspaces[0]?.name ?? "Nexus Eng"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setAuthModalOpen(true)}
-            title={
-              authState
-                ? `Signed in as ${authState.user.name}`
-                : "Sign in & manage sessions"
-            }
-            className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-[#5E6AD2]/20 text-[10px] font-semibold text-[#B4BDFF] transition hover:bg-[#5E6AD2]/35"
-          >
-            {authState ? getInitials(authState.user.name) : "?"}
-          </button>
-        </div>
-
-        {/* Quick Actions: Command Search + New Issue */}
-        <div className="flex items-center gap-1.5 px-3 py-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setCreateOpen(true);
-              setCreateError(null);
-            }}
-            className="flex flex-1 items-center gap-2 rounded-lg border border-white/[0.09] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] transition hover:border-white/[0.16] hover:bg-white/[0.07]"
-          >
-            <PlusIcon className="h-3.5 w-3.5 text-[#8E9BFF]" />
-            <span>New issue</span>
-            <kbd className="ml-auto rounded border border-white/[0.08] px-1 font-mono text-[10px] text-[#62666D]">
-              C
-            </kbd>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            title="Command menu (⌘K)"
-            aria-label="Open command menu"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04] text-[#8A8F98] transition hover:border-white/[0.16] hover:text-white"
-          >
-            <SearchIcon className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        {/* Navigation Sections */}
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2.5 py-2">
-          <div className="space-y-0.5">
-            <p className="px-2 pb-1 text-[10px] font-medium uppercase tracking-wider text-[#62666D]">
-              Workspace
-            </p>
-            {[
-              { id: "all" as const, label: "All Issues", status: "todo" as const },
-              { id: "active" as const, label: "Active", status: "in_progress" as const },
-              { id: "in_review" as const, label: "In Review", status: "in_review" as const },
-              { id: "backlog" as const, label: "Backlog", status: "backlog" as const },
-              { id: "done" as const, label: "Completed", status: "done" as const },
-            ].map((nav) => {
-              const active = navPreset === nav.id && !labelFilter;
-              return (
-                <button
-                  key={nav.id}
-                  type="button"
-                  onClick={() => {
-                    setLabelFilter("");
-                    applyNavPreset(nav.id);
-                  }}
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition ${
-                    active
-                      ? "bg-white/[0.08] font-medium text-[#F7F8F8]"
-                      : "text-[#8A8F98] hover:bg-white/[0.04] hover:text-[#D0D6E0]"
-                  }`}
-                >
-                  <StatusIcon status={nav.status} className="h-3.5 w-3.5" />
-                  <span className="flex-1 text-left">{nav.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Labels Filter Rail */}
-          <div className="space-y-0.5">
-            <div className="flex items-center justify-between px-2 pb-1">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-[#62666D]">
-                Labels
-              </p>
-              {labelFilter && (
-                <button
-                  type="button"
-                  onClick={() => setLabelFilter("")}
-                  className="text-[10px] text-[#8E9BFF] hover:text-white"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            {workspaceLabels.map((label) => {
-              const isSelected = labelFilter === String(label.id);
-              return (
-                <button
-                  key={label.id}
-                  type="button"
-                  onClick={() => {
-                    setLabelFilter(isSelected ? "" : String(label.id));
-                    setMobileRailOpen(false);
-                  }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs transition ${
-                    isSelected
-                      ? "bg-[#5E6AD2]/18 font-medium text-[#F7F8F8]"
-                      : "text-[#8A8F98] hover:bg-white/[0.04] hover:text-[#D0D6E0]"
-                  }`}
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: label.color }}
-                    />
-                    <span className="truncate">{label.name}</span>
-                  </span>
-                  {typeof label.issues_count === "number" && (
-                    <span className="font-mono text-[10px] text-[#62666D]">
-                      {label.issues_count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Left Rail Footer */}
-        <div className="space-y-1.5 border-t border-white/[0.06] p-2.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setAuthModalOpen(true)}
-            className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] text-[#8A8F98] transition hover:bg-white/[0.04] hover:text-[#F7F8F8]"
-          >
-            <span className="truncate">
-              {authState ? authState.user.name : "Sign in / Sessions"}
-            </span>
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                authState ? "bg-emerald-400" : "bg-[#62666D]"
-              }`}
-            />
-          </button>
-
-          <div className="flex items-center justify-between px-2 py-1 text-[11px] text-[#62666D]">
-            <Link
-              href="/"
-              className="transition hover:text-[#D0D6E0]"
-            >
-              ← Product Home
-            </Link>
-            <span
-              title={`API: ${API_BASE_URL}`}
-              className="inline-flex items-center gap-1 font-mono text-[10px]"
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  issuesError ? "bg-rose-500" : "bg-emerald-400"
-                }`}
-              />
-              API
-            </span>
-          </div>
-        </div>
-      </aside>
+    <div className="flex h-dvh overflow-hidden bg-[#08090A] text-[#F5F6F7]">
+      <WorkspaceSidebar
+        collapsed={sidebarCollapsed}
+        mobileOpen={mobileRailOpen}
+        navPreset={navPreset}
+        viewMode={viewMode}
+        labelFilter={labelFilter}
+        workspaceLabels={workspaceLabels}
+        authState={authState}
+        apiOnline={!issuesError}
+        counts={sidebarCounts}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+        onCloseMobile={() => setMobileRailOpen(false)}
+        onSelectPreset={applyNavPreset}
+        onSelectLabelFilter={(id) => {
+          setLabelFilter(id);
+          setMobileRailOpen(false);
+        }}
+        onSelectViewMode={(mode) => {
+          setViewMode(mode);
+          if (mode === "board") {
+            handleCloseDetail();
+          }
+          setMobileRailOpen(false);
+        }}
+        onOpenCreate={() => {
+          setCreateOpen(true);
+          setCreateError(null);
+          setMobileRailOpen(false);
+        }}
+        onOpenCommand={() => {
+          setCommandOpen(true);
+          setMobileRailOpen(false);
+        }}
+        onOpenAuth={() => {
+          setAuthModalOpen(true);
+          setMobileRailOpen(false);
+        }}
+      />
 
       {/* Center + Right Split Canvas */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -579,19 +456,12 @@ export function IssueWorkspace() {
               type="button"
               onClick={() => setMobileRailOpen(true)}
               aria-label="Open workspace navigation"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] text-[#8A8F98] hover:text-white lg:hidden"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] text-[#9BA1AE] transition hover:border-white/[0.16] hover:text-white lg:hidden"
             >
-              <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5">
-                <path
-                  d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <MenuIcon className="h-3.5 w-3.5" />
             </button>
 
-            <h1 className="truncate text-[13px] font-medium text-[#F7F8F8]">
+            <h1 className="truncate text-[13.5px] font-medium tracking-[-0.01em] text-[#F5F6F7]">
               {navPreset === "all"
                 ? "All Issues"
                 : navPreset === "active"
@@ -599,7 +469,7 @@ export function IssueWorkspace() {
                   : STATUS_MAP[navPreset]?.label ?? "Issues"}
             </h1>
 
-            <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-[#8A8F98]">
+            <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#9BA1AE]">
               {displayedIssues.length}
             </span>
 
@@ -648,23 +518,28 @@ export function IssueWorkspace() {
               <button
                 type="button"
                 onClick={() => setViewMode("list")}
-                className={`rounded px-2 py-0.5 font-medium transition ${
+                className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition duration-150 ${
                   viewMode === "list"
-                    ? "bg-white/[0.1] text-[#F7F8F8]"
-                    : "text-[#62666D] hover:text-[#D0D6E0]"
+                    ? "bg-white/[0.1] text-[#F5F6F7]"
+                    : "text-[#686E79] hover:text-[#D0D6E0]"
                 }`}
               >
+                <ListViewIcon className="h-3 w-3" />
                 List
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode("board")}
-                className={`rounded px-2 py-0.5 font-medium transition ${
+                onClick={() => {
+                  setViewMode("board");
+                  handleCloseDetail();
+                }}
+                className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition duration-150 ${
                   viewMode === "board"
-                    ? "bg-white/[0.1] text-[#F7F8F8]"
-                    : "text-[#62666D] hover:text-[#D0D6E0]"
+                    ? "bg-white/[0.1] text-[#F5F6F7]"
+                    : "text-[#686E79] hover:text-[#D0D6E0]"
                 }`}
               >
+                <BoardViewIcon className="h-3 w-3" />
                 Board
               </button>
             </div>
@@ -986,7 +861,7 @@ export function IssueWorkspace() {
       {/* Create Issue Modal (Linear C shortcut style) */}
       {createOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[14vh] backdrop-blur-xs"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[14vh] backdrop-blur-xs"
           onClick={() => setCreateOpen(false)}
           role="dialog"
           aria-modal="true"
@@ -995,7 +870,7 @@ export function IssueWorkspace() {
           <form
             onSubmit={handleCreateIssue}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-xl border border-white/[0.12] bg-[#121316] shadow-[0_28px_100px_rgba(0,0,0,0.9)]"
+            className="animate-modal-in w-full max-w-xl overflow-hidden rounded-xl border border-white/[0.12] bg-[#121316] shadow-[0_28px_100px_rgba(0,0,0,0.9)]"
           >
             <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
               <div className="flex items-center gap-2 text-xs text-[#8A8F98]">

@@ -94,17 +94,17 @@ export function EmptyState({
 
 export function IssueListSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="space-y-1 p-3" aria-label="Loading issues" role="status">
+    <div className="space-y-1.5 p-3" aria-label="Loading issues" role="status">
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="flex animate-pulse items-center gap-3 rounded-lg border border-white/[0.04] bg-white/[0.015] px-3.5 py-3"
+          className="flex items-center gap-3 rounded-lg border border-white/[0.04] bg-white/[0.015] px-3.5 py-2.5"
         >
-          <div className="h-3.5 w-3.5 rounded bg-white/[0.08]" />
-          <div className="h-3 w-12 rounded bg-white/[0.08]" />
-          <div className="h-3.5 w-3.5 rounded-full bg-white/[0.08]" />
-          <div className="h-3.5 flex-1 rounded bg-white/[0.07]" />
-          <div className="h-4 w-16 rounded-full bg-white/[0.05]" />
+          <div className="linear-shimmer h-3.5 w-3.5 rounded" />
+          <div className="linear-shimmer h-3 w-12 rounded" />
+          <div className="linear-shimmer h-3.5 w-3.5 rounded-full" />
+          <div className="linear-shimmer h-3.5 flex-1 rounded" />
+          <div className="linear-shimmer h-4 w-16 rounded-full" />
         </div>
       ))}
     </div>
@@ -114,36 +114,36 @@ export function IssueListSkeleton({ rows = 6 }: { rows?: number }) {
 export function IssueDetailSkeleton() {
   return (
     <div
-      className="flex h-full flex-col animate-pulse bg-[#0B0C0E]"
+      className="flex h-full flex-col bg-[#0B0C0E]"
       aria-label="Loading issue details"
       role="status"
     >
       <div className="flex items-center justify-between border-b border-white/[0.07] px-6 py-3.5">
         <div className="flex items-center gap-2">
-          <div className="h-4 w-14 rounded bg-white/[0.08]" />
-          <div className="h-4 w-4 rounded bg-white/[0.05]" />
-          <div className="h-4 w-24 rounded bg-white/[0.08]" />
+          <div className="linear-shimmer h-4 w-14 rounded" />
+          <div className="linear-shimmer h-4 w-4 rounded" />
+          <div className="linear-shimmer h-4 w-24 rounded" />
         </div>
-        <div className="h-7 w-20 rounded-md bg-white/[0.08]" />
+        <div className="linear-shimmer h-7 w-20 rounded-md" />
       </div>
       <div className="grid flex-1 grid-cols-1 divide-y divide-white/[0.07] overflow-hidden xl:grid-cols-[1fr_280px] xl:divide-x xl:divide-y-0">
         <div className="space-y-6 p-6">
           <div className="space-y-2.5">
-            <div className="h-7 w-3/4 rounded bg-white/[0.08]" />
-            <div className="h-4 w-full rounded bg-white/[0.05]" />
-            <div className="h-4 w-5/6 rounded bg-white/[0.05]" />
+            <div className="linear-shimmer h-7 w-3/4 rounded" />
+            <div className="linear-shimmer h-4 w-full rounded" />
+            <div className="linear-shimmer h-4 w-5/6 rounded" />
           </div>
           <div className="space-y-2 border-t border-white/[0.07] pt-5">
-            <div className="h-4 w-28 rounded bg-white/[0.08]" />
-            <div className="h-10 w-full rounded-lg bg-white/[0.04]" />
-            <div className="h-10 w-full rounded-lg bg-white/[0.04]" />
+            <div className="linear-shimmer h-4 w-28 rounded" />
+            <div className="linear-shimmer h-10 w-full rounded-lg" />
+            <div className="linear-shimmer h-10 w-full rounded-lg" />
           </div>
         </div>
         <div className="space-y-4 p-5">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div key={idx} className="space-y-1.5">
-              <div className="h-3 w-16 rounded bg-white/[0.07]" />
-              <div className="h-8 w-full rounded-md bg-white/[0.04]" />
+              <div className="linear-shimmer h-3 w-16 rounded" />
+              <div className="linear-shimmer h-8 w-full rounded-md" />
             </div>
           ))}
         </div>
@@ -155,14 +155,14 @@ export function IssueDetailSkeleton() {
 export function SectionSkeleton({ rows = 2 }: { rows?: number }) {
   return (
     <div
-      className="space-y-2 animate-pulse"
+      className="space-y-2"
       role="status"
       aria-label="Loading section"
     >
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-10 w-full rounded-lg bg-white/[0.04]"
+          className="linear-shimmer h-10 w-full rounded-lg"
         />
       ))}
     </div>
