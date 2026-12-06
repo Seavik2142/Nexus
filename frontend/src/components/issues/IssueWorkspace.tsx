@@ -12,6 +12,7 @@ import {
   RefreshIcon,
   SearchIcon,
   SpinnerIcon,
+  SpreadsheetIcon,
   StatusIcon,
   SubIssueIcon,
   TagIcon,
@@ -21,9 +22,18 @@ import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
 import { CommandPalette } from "@/components/issues/CommandPalette";
 import { IssueDetailPanel } from "@/components/issues/IssueDetailPanel";
 import {
-  type NavPreset,
+  type PlaneSection,
   WorkspaceSidebar,
 } from "@/components/issues/WorkspaceSidebar";
+import { CyclesView, ModulesView } from "@/components/plane/CyclesModulesView";
+import { HomeDashboardView } from "@/components/plane/HomeDashboardView";
+import {
+  AnalyticsView,
+  IntakeView,
+  PagesView,
+  SavedViewsView,
+} from "@/components/plane/IntakeAnalyticsPagesViews";
+import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
 import {
   EmptyState,
   ErrorBanner,
@@ -54,6 +64,8 @@ import type {
   TeamMember,
 } from "@/types/issue";
 
+type WorkLayoutMode = "list" | "board" | "spreadsheet";
+
 const GROUP_ORDER: IssueStatus[] = [
   "in_progress",
   "in_review",
@@ -62,6 +74,18 @@ const GROUP_ORDER: IssueStatus[] = [
   "done",
   "canceled",
 ];
+
+const SECTION_TITLES: Record<PlaneSection, string> = {
+  home: "Home",
+  your_work: "Your Work",
+  analytics: "Analytics",
+  work_items: "Work Items",
+  cycles: "Cycles",
+  modules: "Modules",
+  views: "Views",
+  pages: "Pages",
+  intake: "Intake",
+};
 
 export function IssueWorkspace() {
   const router = useRouter();
@@ -75,31 +99,24 @@ export function IssueWorkspace() {
   const [labelsLoading, setLabelsLoading] = useState(true);
   const [labelsError, setLabelsError] = useState<string | null>(null);
 
-  // Navigation, filters & view mode
-  const [navPreset, setNavPreset] = useState<NavPreset>("all");
+  // Plane Navigation & Multi-layout Controls
+  const [activeSection, setActiveSection] = useState<PlaneSection>("work_items");
+  const [layoutMode, setLayoutMode] = useState<WorkLayoutMode>("list");
   const [statusFilter, setStatusFilter] = useState<IssueStatus | "all">("all");
   const [labelFilter, setLabelFilter] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"list" | "board">("list");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
-  const [sidebarCounts, setSidebarCounts] = useState({
-    all: 0,
-    active: 0,
-    in_review: 0,
-    backlog: 0,
-    done: 0,
-  });
 
-  // Selected issue
+  // Selected Work Item
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
-  // Command palette & auth session modal
+  // Command Palette & Auth/Session Modal
   const [commandOpen, setCommandOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authState, setAuthState] = useState<AuthMeResponse | null>(null);
 
-  // New issue composer modal
+  // Create Work Item Modal
   const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -126,62 +143,57 @@ export function IssueWorkspace() {
     }
   }, []);
 
-  const loadIssues = useCallback(
-    async (signal?: AbortSignal, silent = false) => {
-      if (!silent) {
-        setIssuesLoading(true);
-      }
-      setIssuesError(null);
-      try {
-        const data = await issuesApi.list(
-          {
-            status: statusFilter,
-            label: labelFilter || undefined,
-            search: searchQuery,
-          },
-          signal,
-        );
-        setIssues(data);
-        if (
-          statusFilter === "all" &&
-          labelFilter === "" &&
-          searchQuery.trim() === ""
-        ) {
-          setSidebarCounts({
-            all: data.length,
-            active: data.filter(
-              (i) =>
-                i.status === "todo" ||
-                i.status === "in_progress" ||
-                i.status === "in_review",
-            ).length,
-            in_review: data.filter((i) => i.status === "in_review").length,
-            backlog: data.filter((i) => i.status === "backlog").length,
-            done: data.filter((i) => i.status === "done").length,
-          });
-        }
-        setSelectedKey((current) => {
-          if (current) return current;
-          const urlParam =
-            typeof window !== "undefined"
-              ? new URLSearchParams(window.location.search).get("issue")
-              : null;
-          if (urlParam) return urlParam;
-          return data[0]?.key ?? null;
-        });
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setIssuesError(getErrorMessage(err));
-      } finally {
-        setIssuesLoading(false);
-      }
-    },
-    [statusFilter, labelFilter, searchQuery],
-  );
+  const loadIssues = useCallback(async (signal?: AbortSignal, silent = false) => {
+    if (!silent) {
+      setIssuesLoading(true);
+    }
+    setIssuesError(null);
+    try {
+      const data = await issuesApi.list({}, signal);
+      setIssues(data);
+      setSelectedKey((current) => {
+        if (current) return current;
+        const urlParam =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("issue")
+            : null;
+        return urlParam || null;
+      });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      setIssuesError(getErrorMessage(err));
+    } finally {
+      setIssuesLoading(false);
+    }
+  }, []);
 
-  // Mount: load labels, users, current cookie session, and check ?auth=login
+  // Mount: load issues, labels, users, auth session, and check query params
   useEffect(() => {
     const controller = new AbortController();
+
+    issuesApi
+      .list({}, controller.signal)
+      .then((data) => {
+        setIssues(data);
+        setIssuesError(null);
+        if (typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          const issueParam = params.get("issue");
+          if (issueParam) {
+            setSelectedKey(issueParam);
+            setActiveSection("work_items");
+          }
+        }
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setIssuesError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIssuesLoading(false);
+        }
+      });
 
     labelsApi
       .list(controller.signal)
@@ -209,20 +221,20 @@ export function IssueWorkspace() {
     authApi
       .me(controller.signal)
       .then((me) => setAuthState(me))
-      .catch(() => {
-        setAuthState(null);
-      });
+      .catch(() => setAuthState(null));
 
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("auth") === "login") {
         setTimeout(() => setAuthModalOpen(true), 0);
       }
+      const viewParam = params.get("section") as PlaneSection | null;
+      if (viewParam && viewParam in SECTION_TITLES) {
+        setTimeout(() => setActiveSection(viewParam), 0);
+      }
     }
 
-    setUnauthorizedHandler(() => {
-      setAuthState(null);
-    });
+    setUnauthorizedHandler(() => setAuthState(null));
 
     return () => {
       controller.abort();
@@ -230,23 +242,7 @@ export function IssueWorkspace() {
     };
   }, []);
 
-  // Load issues when filters change
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(
-      () => {
-        void loadIssues(controller.signal, false);
-      },
-      searchQuery ? 160 : 0,
-    );
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [loadIssues, searchQuery]);
-
-  // Global Linear keyboard shortcuts (⌘K / Ctrl+K, C, Esc)
+  // Global keyboard shortcuts: ⌘K, C, [, Esc
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -279,49 +275,68 @@ export function IssueWorkspace() {
           setAuthModalOpen(false);
         } else if (commandOpen) {
           setCommandOpen(false);
+        } else if (selectedKey) {
+          setSelectedKey(null);
         }
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [createOpen, authModalOpen, commandOpen]);
+  }, [createOpen, authModalOpen, commandOpen, selectedKey]);
 
-  const displayedIssues = useMemo(() => {
-    if (navPreset === "active") {
-      return issues.filter(
-        (i) =>
-          i.status === "todo" ||
-          i.status === "in_progress" ||
-          i.status === "in_review",
-      );
-    }
-    return issues;
-  }, [issues, navPreset]);
+  const currentUserId = authState?.user.id ?? users[0]?.id ?? null;
+
+  const sidebarCounts = useMemo(
+    () => ({
+      all: issues.length,
+      intake: issues.filter((i) => i.status === "backlog" || !i.assignee_id)
+        .length,
+      modules: issues.filter((i) => i.sub_issues_count > 0).length + workspaceLabels.length,
+      yourWork: currentUserId
+        ? issues.filter((i) => i.assignee_id === currentUserId).length
+        : 0,
+    }),
+    [issues, workspaceLabels.length, currentUserId],
+  );
+
+  const filteredIssues = useMemo(() => {
+    return issues.filter((item) => {
+      if (activeSection === "your_work" && currentUserId !== null) {
+        if (item.assignee_id !== currentUserId) return false;
+      }
+      if (statusFilter !== "all" && item.status !== statusFilter) {
+        return false;
+      }
+      if (
+        labelFilter &&
+        !item.labels.some((l) => String(l.id) === labelFilter)
+      ) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        const matchKey = item.key.toLowerCase().includes(q);
+        const matchTitle = item.title.toLowerCase().includes(q);
+        if (!matchKey && !matchTitle) return false;
+      }
+      return true;
+    });
+  }, [issues, activeSection, currentUserId, statusFilter, labelFilter, searchQuery]);
 
   const groupedIssues = useMemo(() => {
     const map = new Map<IssueStatus, IssueSummary[]>();
     for (const status of GROUP_ORDER) {
       map.set(status, []);
     }
-    for (const item of displayedIssues) {
+    for (const item of filteredIssues) {
       map.get(item.status)?.push(item);
     }
     return GROUP_ORDER.map((status) => ({
       status,
       items: map.get(status) ?? [],
-    })).filter((group) => viewMode === "board" || group.items.length > 0);
-  }, [displayedIssues, viewMode]);
-
-  function applyNavPreset(preset: NavPreset) {
-    setNavPreset(preset);
-    if (preset === "all" || preset === "active") {
-      setStatusFilter("all");
-    } else {
-      setStatusFilter(preset);
-    }
-    setMobileRailOpen(false);
-  }
+    })).filter((group) => layoutMode === "board" || group.items.length > 0);
+  }, [filteredIssues, layoutMode]);
 
   function handleSelectIssue(idOrKey: number | string) {
     const matched = issues.find(
@@ -352,7 +367,7 @@ export function IssueWorkspace() {
     e.preventDefault();
     const trimmed = newTitle.trim();
     if (!trimmed) {
-      setCreateError({ message: "Issue title is required.", details: [] });
+      setCreateError({ message: "Work item title is required.", details: [] });
       return;
     }
 
@@ -373,6 +388,7 @@ export function IssueWorkspace() {
       setNewAssigneeId("");
       setCreateOpen(false);
       await loadIssues(undefined, true);
+      setActiveSection("work_items");
       handleSelectIssue(created.key);
     } catch (err) {
       setCreateError({
@@ -385,34 +401,22 @@ export function IssueWorkspace() {
   }
 
   function handleIssueDeleted(deletedId: number) {
-    const remaining = issues.filter((item) => item.id !== deletedId);
-    setIssues(remaining);
-    const nextKey = remaining[0]?.key ?? null;
-    setSelectedKey(nextKey);
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      if (nextKey) {
-        url.searchParams.set("issue", nextKey);
-      } else {
-        url.searchParams.delete("issue");
-      }
-      window.history.replaceState({}, "", url.toString());
-    }
+    setIssues((prev) => prev.filter((item) => item.id !== deletedId));
+    handleCloseDetail();
   }
 
+  const showWorkItemControls =
+    activeSection === "work_items" || activeSection === "your_work";
   const hasActiveFilters =
-    statusFilter !== "all" ||
-    navPreset !== "all" ||
-    labelFilter !== "" ||
-    searchQuery.trim().length > 0;
+    statusFilter !== "all" || labelFilter !== "" || searchQuery.trim() !== "";
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#08090A] text-[#F5F6F7]">
+    <div className="flex h-dvh overflow-hidden bg-[#111317] text-[#F4F6F9]">
+      {/* Plane Workspace + Project Sidebar */}
       <WorkspaceSidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileRailOpen}
-        navPreset={navPreset}
-        viewMode={viewMode}
+        activeSection={activeSection}
         labelFilter={labelFilter}
         workspaceLabels={workspaceLabels}
         authState={authState}
@@ -420,16 +424,15 @@ export function IssueWorkspace() {
         counts={sidebarCounts}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
         onCloseMobile={() => setMobileRailOpen(false)}
-        onSelectPreset={applyNavPreset}
-        onSelectLabelFilter={(id) => {
-          setLabelFilter(id);
+        onSelectSection={(section) => {
+          setActiveSection(section);
+          if (section !== "work_items") {
+            setStatusFilter("all");
+          }
           setMobileRailOpen(false);
         }}
-        onSelectViewMode={(mode) => {
-          setViewMode(mode);
-          if (mode === "board") {
-            handleCloseDetail();
-          }
+        onSelectLabelFilter={(id) => {
+          setLabelFilter(id);
           setMobileRailOpen(false);
         }}
         onOpenCreate={() => {
@@ -447,34 +450,38 @@ export function IssueWorkspace() {
         }}
       />
 
-      {/* Center + Right Split Canvas */}
+      {/* Right Workspace Area */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Top View Bar */}
-        <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] bg-[#0B0C0E] px-4">
+        {/* Plane Top Breadcrumb & Controls Header (52px aligned with sidebar) */}
+        <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#14161B] px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileRailOpen(true)}
               aria-label="Open workspace navigation"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] text-[#9BA1AE] transition hover:border-white/[0.16] hover:text-white lg:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.09] text-[#9AA3B2] transition hover:border-white/[0.18] hover:text-white lg:hidden"
             >
-              <MenuIcon className="h-3.5 w-3.5" />
+              <MenuIcon className="h-4 w-4" />
             </button>
 
-            <h1 className="truncate text-[13.5px] font-medium tracking-[-0.01em] text-[#F5F6F7]">
-              {navPreset === "all"
-                ? "All Issues"
-                : navPreset === "active"
-                  ? "Active Issues"
-                  : STATUS_MAP[navPreset]?.label ?? "Issues"}
-            </h1>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="hidden rounded bg-[#3F76FF]/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#7CA4FF] sm:inline-block">
+                NEX
+              </span>
+              <span className="hidden text-[#5A6270] sm:inline">/</span>
+              <h1 className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[#F4F6F9]">
+                {SECTION_TITLES[activeSection]}
+              </h1>
+            </div>
 
-            <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#9BA1AE]">
-              {displayedIssues.length}
-            </span>
+            {showWorkItemControls && (
+              <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[12px] tabular-nums text-[#9AA3B2]">
+                {filteredIssues.length}
+              </span>
+            )}
 
             {labelFilter && (
-              <span className="hidden items-center gap-1 rounded-full border border-[#5E6AD2]/35 bg-[#5E6AD2]/15 px-2 py-0.5 text-[11px] text-[#A5B0FF] sm:inline-flex">
+              <span className="hidden items-center gap-1 rounded-full border border-[#3F76FF]/35 bg-[#3F76FF]/15 px-2 py-0.5 text-[11px] text-[#8BB0FF] sm:inline-flex">
                 <TagIcon className="h-3 w-3" />
                 {workspaceLabels.find((l) => String(l.id) === labelFilter)
                   ?.name ?? "Label"}
@@ -491,141 +498,221 @@ export function IssueWorkspace() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Compact Search */}
-            <div className="relative hidden w-48 sm:block md:w-56">
-              <SearchIcon className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#62666D]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter issues..."
-                className="w-full rounded-md border border-white/[0.08] bg-white/[0.03] py-1 pl-8 pr-6 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-1.5 top-1.5 rounded p-0.5 text-[#62666D] hover:text-white"
+            {showWorkItemControls && (
+              <>
+                <div className="relative hidden w-44 sm:block md:w-52">
+                  <SearchIcon className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#6C7585]" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Filter work items..."
+                    className="w-full rounded-lg border border-white/[0.09] bg-[#111317] py-1.5 pl-8 pr-6 text-xs text-[#F4F6F9] placeholder:text-[#6C7585] focus:border-[#3F76FF] focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="absolute right-1.5 top-1.5 rounded p-0.5 text-[#6C7585] hover:text-white"
+                    >
+                      <XIcon className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Plane 3-Way Layout Switcher: List | Kanban | Spreadsheet */}
+                <div
+                  role="tablist"
+                  aria-label="Work items layout"
+                  className="flex items-center rounded-lg border border-white/[0.09] bg-[#111317] p-0.5 text-[11.5px]"
                 >
-                  <XIcon className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-
-            {/* List / Board Switcher */}
-            <div className="flex items-center rounded-md border border-white/[0.08] bg-[#08090A] p-0.5 text-[11px]">
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition duration-150 ${
-                  viewMode === "list"
-                    ? "bg-white/[0.1] text-[#F5F6F7]"
-                    : "text-[#686E79] hover:text-[#D0D6E0]"
-                }`}
-              >
-                <ListViewIcon className="h-3 w-3" />
-                List
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("board");
-                  handleCloseDetail();
-                }}
-                className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition duration-150 ${
-                  viewMode === "board"
-                    ? "bg-white/[0.1] text-[#F5F6F7]"
-                    : "text-[#686E79] hover:text-[#D0D6E0]"
-                }`}
-              >
-                <BoardViewIcon className="h-3 w-3" />
-                Board
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              className="hidden items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-[#8A8F98] transition hover:border-white/[0.16] hover:text-white md:inline-flex"
-            >
-              ⌘K
-            </button>
+                  {(
+                    [
+                      {
+                        id: "list",
+                        label: "List",
+                        icon: <ListViewIcon className="h-3.5 w-3.5" />,
+                      },
+                      {
+                        id: "board",
+                        label: "Kanban",
+                        icon: <BoardViewIcon className="h-3.5 w-3.5" />,
+                      },
+                      {
+                        id: "spreadsheet",
+                        label: "Table",
+                        icon: <SpreadsheetIcon className="h-3.5 w-3.5" />,
+                      },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={layoutMode === tab.id}
+                      onClick={() => {
+                        setLayoutMode(tab.id);
+                        if (tab.id !== "list") {
+                          handleCloseDetail();
+                        }
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition duration-150 ${
+                        layoutMode === tab.id
+                          ? "bg-[#3F76FF] text-white shadow-xs"
+                          : "text-[#8B94A5] hover:text-white"
+                      }`}
+                    >
+                      {tab.icon}
+                      <span className="hidden sm:inline">{tab.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
             <button
               type="button"
               onClick={() => void loadIssues(undefined, false)}
-              title="Reload issues"
-              aria-label="Reload issues"
-              className="rounded-md p-1.5 text-[#8A8F98] transition hover:bg-white/[0.06] hover:text-white"
+              title="Refresh data"
+              aria-label="Refresh data"
+              className="rounded-lg p-1.5 text-[#8B94A5] transition hover:bg-white/[0.06] hover:text-white"
             >
-              <RefreshIcon className="h-3.5 w-3.5" />
+              <RefreshIcon className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCreateOpen(true);
+                setCreateError(null);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#3F76FF] px-3 py-1.5 text-xs font-medium text-white shadow-[0_1px_10px_rgba(63,118,255,0.35)] transition hover:bg-[#3264E8] active:scale-[0.98]"
+            >
+              <PlusIcon className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Add Work Item</span>
             </button>
           </div>
         </header>
 
-        {/* Main Workspace Split (Issues Feed + Issue Detail Panel) */}
+        {/* Main Content + Optional Right Work Item Detail Drawer */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          {/* Issues List / Board Pane */}
           <section
-            className={`min-h-0 flex-1 overflow-y-auto bg-[#08090A] ${
+            className={`min-h-0 flex-1 overflow-y-auto bg-[#111317] ${
               selectedKey
-                ? "hidden border-r border-white/[0.07] xl:block xl:max-w-[440px] 2xl:max-w-[500px]"
+                ? "hidden border-r border-white/[0.08] xl:block xl:max-w-[460px] 2xl:max-w-[520px]"
                 : "block"
             }`}
           >
             {issuesLoading ? (
               <IssueListSkeleton rows={7} />
             ) : issuesError ? (
-              <div className="p-4">
+              <div className="p-5">
                 <ErrorBanner
-                  title="Unable to load issues"
+                  title="Unable to load workspace data"
                   message={issuesError}
                   onRetry={() => void loadIssues(undefined, false)}
                 />
               </div>
-            ) : displayedIssues.length === 0 ? (
+            ) : activeSection === "home" ? (
+              <HomeDashboardView
+                userName={authState?.user.name ?? null}
+                workspaceName={
+                  authState?.workspaces[0]?.name ?? "Nexus Engineering"
+                }
+                issues={issues}
+                onSelectIssue={handleSelectIssue}
+                onOpenCreate={() => setCreateOpen(true)}
+                onJumpToStatus={(status) => {
+                  setStatusFilter(status);
+                  setActiveSection("work_items");
+                  setLayoutMode("list");
+                }}
+                onOpenWorkItems={() => setActiveSection("work_items")}
+              />
+            ) : activeSection === "cycles" ? (
+              <CyclesView issues={issues} onSelectIssue={handleSelectIssue} />
+            ) : activeSection === "modules" ? (
+              <ModulesView
+                issues={issues}
+                labels={workspaceLabels}
+                onSelectIssue={handleSelectIssue}
+                onSelectLabel={(labelId) => {
+                  setLabelFilter(labelId);
+                  setActiveSection("work_items");
+                }}
+              />
+            ) : activeSection === "intake" ? (
+              <IntakeView
+                issues={issues}
+                onSelectIssue={handleSelectIssue}
+                onMutated={() => loadIssues(undefined, true)}
+              />
+            ) : activeSection === "analytics" ? (
+              <AnalyticsView issues={issues} users={users} />
+            ) : activeSection === "views" ? (
+              <SavedViewsView
+                issues={issues}
+                onApplyPreset={(preset) => {
+                  setStatusFilter(preset.status ?? "all");
+                  if (preset.search !== undefined) setSearchQuery(preset.search);
+                  setActiveSection("work_items");
+                  setLayoutMode("list");
+                }}
+              />
+            ) : activeSection === "pages" ? (
+              <PagesView />
+            ) : filteredIssues.length === 0 ? (
               <div className="p-8">
                 <EmptyState
                   icon={<SearchIcon className="h-4 w-4" />}
                   title={
-                    hasActiveFilters ? "No matching issues" : "No issues yet"
+                    hasActiveFilters
+                      ? "No matching work items"
+                      : "No work items yet"
                   }
                   description={
                     hasActiveFilters
-                      ? "Adjust your filters or search terms to see more issues."
-                      : "Press C or click New Issue to create your first task."
+                      ? "Try clearing your active status, label, or search filters."
+                      : "Press C or click Add Work Item to create your first task."
                   }
                   action={
                     hasActiveFilters ? (
                       <button
                         type="button"
                         onClick={() => {
-                          setNavPreset("all");
                           setStatusFilter("all");
                           setLabelFilter("");
                           setSearchQuery("");
                         }}
-                        className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#D0D6E0] transition hover:bg-white/[0.08]"
+                        className="rounded-lg border border-white/[0.1] bg-[#181B21] px-3 py-1.5 text-xs font-medium text-[#D5DCE6] hover:bg-white/[0.08]"
                       >
-                        Clear filters
+                        Reset filters
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setCreateOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6E7BF2]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#3F76FF] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3264E8]"
                       >
                         <PlusIcon className="h-3.5 w-3.5" />
-                        Create issue
+                        Add Work Item
                       </button>
                     )
                   }
                 />
               </div>
-            ) : viewMode === "board" && !selectedKey ? (
-              /* Linear Kanban Board View */
-              <div className="flex h-full gap-3 overflow-x-auto p-4">
+            ) : layoutMode === "spreadsheet" && !selectedKey ? (
+              <SpreadsheetView
+                issues={filteredIssues}
+                users={users}
+                selectedKey={selectedKey}
+                onSelectIssue={handleSelectIssue}
+                onMutated={() => loadIssues(undefined, true)}
+              />
+            ) : layoutMode === "board" && !selectedKey ? (
+              /* Plane Kanban Board View */
+              <div className="animate-fade-up flex h-full gap-3.5 overflow-x-auto p-4">
                 {groupedIssues
                   .filter((g) => g.status !== "canceled")
                   .map((group) => {
@@ -633,13 +720,16 @@ export function IssueWorkspace() {
                     return (
                       <div
                         key={group.status}
-                        className="flex w-72 shrink-0 flex-col rounded-xl border border-white/[0.06] bg-[#0D0E10]"
+                        className="flex w-[300px] shrink-0 flex-col rounded-xl border border-white/[0.08] bg-[#15171C]"
                       >
-                        <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-2.5">
-                          <div className="flex items-center gap-2 text-xs font-medium text-[#E5E7EB]">
-                            <StatusIcon status={group.status} className="h-3.5 w-3.5" />
+                        <div className="flex items-center justify-between border-b border-white/[0.07] px-3.5 py-2.5">
+                          <div className="flex items-center gap-2 text-[13px] font-semibold text-[#F4F6F9]">
+                            <StatusIcon
+                              status={group.status}
+                              className="h-4 w-4"
+                            />
                             <span>{meta.label}</span>
-                            <span className="font-mono text-[11px] text-[#62666D]">
+                            <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#8B94A5]">
                               {group.items.length}
                             </span>
                           </div>
@@ -649,17 +739,17 @@ export function IssueWorkspace() {
                               setNewStatus(group.status);
                               setCreateOpen(true);
                             }}
-                            aria-label={`Add issue to ${meta.label}`}
-                            className="rounded p-1 text-[#62666D] transition hover:bg-white/[0.06] hover:text-white"
+                            aria-label={`Add work item to ${meta.label}`}
+                            className="rounded-md p-1 text-[#7A8496] transition hover:bg-white/[0.07] hover:text-white"
                           >
-                            <PlusIcon className="h-3.5 w-3.5" />
+                            <PlusIcon className="h-4 w-4" />
                           </button>
                         </div>
 
-                        <div className="space-y-2 overflow-y-auto p-2.5">
+                        <div className="space-y-2.5 overflow-y-auto p-2.5">
                           {group.items.length === 0 ? (
-                            <p className="py-6 text-center text-[11px] text-[#62666D]">
-                              No issues
+                            <p className="py-8 text-center text-xs text-[#6C7585]">
+                              No work items
                             </p>
                           ) : (
                             group.items.map((item) => (
@@ -667,26 +757,26 @@ export function IssueWorkspace() {
                                 key={item.id}
                                 type="button"
                                 onClick={() => handleSelectIssue(item.key)}
-                                className="w-full rounded-lg border border-white/[0.07] bg-[#131418] p-3 text-left transition hover:border-white/[0.16] hover:bg-[#181A20]"
+                                className="w-full rounded-lg border border-white/[0.08] bg-[#1B1E25] p-3.5 text-left transition hover:border-[#3F76FF]/45 hover:bg-[#20242D]"
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="font-mono text-[11px] text-[#62666D]">
+                                  <span className="font-mono text-[11.5px] font-medium text-[#7A8496]">
                                     {item.key}
                                   </span>
                                   <PriorityIcon
                                     priority={item.priority}
-                                    className="h-3.5 w-3.5"
+                                    className="h-4 w-4"
                                   />
                                 </div>
-                                <p className="mt-1.5 line-clamp-2 text-[13px] font-medium leading-snug text-[#F7F8F8]">
+                                <p className="mt-1.5 line-clamp-2 text-[13.5px] font-medium leading-snug text-[#F4F6F9]">
                                   {item.title}
                                 </p>
-                                <div className="mt-2.5 flex items-center justify-between gap-2">
+                                <div className="mt-3 flex items-center justify-between gap-2">
                                   <div className="flex flex-wrap gap-1">
                                     {item.labels.slice(0, 2).map((label) => (
                                       <span
                                         key={label.id}
-                                        className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-[#9BA1A6]"
+                                        className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10.5px] text-[#B8C0CE]"
                                       >
                                         <span
                                           className="h-1.5 w-1.5 rounded-full"
@@ -701,7 +791,7 @@ export function IssueWorkspace() {
                                   {item.assignee && (
                                     <span
                                       title={item.assignee.name}
-                                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[9px] font-semibold text-[#D0D6E0]"
+                                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3F76FF]/20 text-[10px] font-semibold text-[#9EC0FF]"
                                     >
                                       {getInitials(item.assignee.name)}
                                     </span>
@@ -716,17 +806,47 @@ export function IssueWorkspace() {
                   })}
               </div>
             ) : (
-              /* Linear Grouped Status List View */
-              <div className="pb-6">
+              /* Plane Grouped List View */
+              <div className="animate-fade-up pb-6">
+                {/* Optional Quick State Filter Pills Strip */}
+                <div className="flex items-center gap-1.5 overflow-x-auto border-b border-white/[0.07] bg-[#13151A] px-4 py-2">
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter("all")}
+                    className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                      statusFilter === "all"
+                        ? "bg-[#3F76FF]/20 text-[#7CA4FF]"
+                        : "text-[#8B94A5] hover:bg-white/[0.05] hover:text-white"
+                    }`}
+                  >
+                    All states
+                  </button>
+                  {ISSUE_STATUSES.map((s) => (
+                    <button
+                      key={s.value}
+                      type="button"
+                      onClick={() => setStatusFilter(s.value)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                        statusFilter === s.value
+                          ? "bg-[#3F76FF]/20 text-[#7CA4FF]"
+                          : "text-[#8B94A5] hover:bg-white/[0.05] hover:text-white"
+                      }`}
+                    >
+                      <StatusIcon status={s.value} className="h-3.5 w-3.5" />
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+
                 {groupedIssues.map((group) => {
                   const meta = STATUS_MAP[group.status];
                   return (
                     <div key={group.status}>
-                      <div className="sticky top-0 z-10 flex items-center justify-between border-y border-white/[0.06] bg-[#0D0E10]/95 px-4 py-2 backdrop-blur-xs">
-                        <div className="flex items-center gap-2 text-xs font-medium text-[#D0D6E0]">
-                          <StatusIcon status={group.status} className="h-3.5 w-3.5" />
+                      <div className="sticky top-0 z-10 flex items-center justify-between border-y border-white/[0.07] bg-[#15171C]/95 px-4 py-2 backdrop-blur-xs">
+                        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#E6EBF3]">
+                          <StatusIcon status={group.status} className="h-4 w-4" />
                           <span>{meta.label}</span>
-                          <span className="font-mono text-[11px] text-[#62666D]">
+                          <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#8B94A5]">
                             {group.items.length}
                           </span>
                         </div>
@@ -736,14 +856,14 @@ export function IssueWorkspace() {
                             setNewStatus(group.status);
                             setCreateOpen(true);
                           }}
-                          aria-label={`Create issue in ${meta.label}`}
-                          className="rounded p-0.5 text-[#62666D] transition hover:bg-white/[0.06] hover:text-white"
+                          aria-label={`Add work item in ${meta.label}`}
+                          className="rounded-md p-1 text-[#7A8496] transition hover:bg-white/[0.07] hover:text-white"
                         >
                           <PlusIcon className="h-3.5 w-3.5" />
                         </button>
                       </div>
 
-                      <div className="divide-y divide-white/[0.04]">
+                      <div className="divide-y divide-white/[0.045]">
                         {group.items.map((item) => {
                           const isSelected = selectedKey === item.key;
                           return (
@@ -751,33 +871,33 @@ export function IssueWorkspace() {
                               key={item.id}
                               type="button"
                               onClick={() => handleSelectIssue(item.key)}
-                              className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition ${
+                              className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition ${
                                 isSelected
-                                  ? "bg-[#5E6AD2]/[0.14]"
+                                  ? "bg-[#3F76FF]/[0.14]"
                                   : "hover:bg-white/[0.03]"
                               }`}
                             >
                               <PriorityIcon
                                 priority={item.priority}
-                                className="h-3.5 w-3.5 shrink-0"
+                                className="h-4 w-4 shrink-0"
                               />
-                              <span className="w-12 shrink-0 font-mono text-[11px] text-[#62666D]">
+                              <span className="w-14 shrink-0 font-mono text-xs text-[#7A8496]">
                                 {item.key}
                               </span>
                               <StatusIcon
                                 status={item.status}
-                                className="h-3.5 w-3.5 shrink-0"
+                                className="h-4 w-4 shrink-0"
                               />
-                              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#E5E7EB]">
+                              <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#F4F6F9]">
                                 {item.title}
                               </span>
 
-                              <div className="flex shrink-0 items-center gap-2">
+                              <div className="flex shrink-0 items-center gap-2.5">
                                 {!selectedKey &&
                                   item.labels.slice(0, 2).map((label) => (
                                     <span
                                       key={label.id}
-                                      className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] text-[#9BA1A6] md:inline-flex"
+                                      className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] text-[#B8C0CE] md:inline-flex"
                                     >
                                       <span
                                         className="h-1.5 w-1.5 rounded-full"
@@ -789,9 +909,9 @@ export function IssueWorkspace() {
                                 {item.sub_issues_count > 0 && (
                                   <span
                                     title="Sub-issues completed"
-                                    className="inline-flex items-center gap-0.5 font-mono text-[10px] text-[#62666D]"
+                                    className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[#7A8496]"
                                   >
-                                    <SubIssueIcon className="h-3 w-3" />
+                                    <SubIssueIcon className="h-3.5 w-3.5" />
                                     {item.completed_sub_issues_count}/
                                     {item.sub_issues_count}
                                   </span>
@@ -799,21 +919,21 @@ export function IssueWorkspace() {
                                 {item.comments_count > 0 && (
                                   <span
                                     title="Comments"
-                                    className="inline-flex items-center gap-0.5 font-mono text-[10px] text-[#62666D]"
+                                    className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[#7A8496]"
                                   >
-                                    <CommentIcon className="h-3 w-3" />
+                                    <CommentIcon className="h-3.5 w-3.5" />
                                     {item.comments_count}
                                   </span>
                                 )}
                                 {!selectedKey && item.due_date && (
-                                  <span className="hidden font-mono text-[10px] text-[#62666D] sm:inline">
+                                  <span className="hidden font-mono text-[11px] text-[#7A8496] sm:inline">
                                     {formatShortDate(item.due_date)}
                                   </span>
                                 )}
                                 {item.assignee && (
                                   <span
                                     title={item.assignee.name}
-                                    className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-[9px] font-semibold text-[#D0D6E0]"
+                                    className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3F76FF]/20 text-[10px] font-semibold text-[#9EC0FF]"
                                   >
                                     {getInitials(item.assignee.name)}
                                   </span>
@@ -830,9 +950,9 @@ export function IssueWorkspace() {
             )}
           </section>
 
-          {/* Right Issue Detail Panel */}
+          {/* Right Work Item Detail Drawer */}
           {selectedKey && (
-            <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0B0C0E]">
+            <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#111317]">
               <IssueDetailPanel
                 issueKey={selectedKey}
                 allIssues={issues}
@@ -858,34 +978,36 @@ export function IssueWorkspace() {
         </div>
       </div>
 
-      {/* Create Issue Modal (Linear C shortcut style) */}
+      {/* Create Work Item Modal */}
       {createOpen && (
         <div
-          className="animate-backdrop-in fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[14vh] backdrop-blur-xs"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[13vh] backdrop-blur-xs"
           onClick={() => setCreateOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="Create new issue"
+          aria-label="Create new work item"
         >
           <form
             onSubmit={handleCreateIssue}
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-in w-full max-w-xl overflow-hidden rounded-xl border border-white/[0.12] bg-[#121316] shadow-[0_28px_100px_rgba(0,0,0,0.9)]"
+            className="animate-modal-in w-full max-w-xl overflow-hidden rounded-xl border border-white/[0.12] bg-[#16181D] shadow-[0_28px_100px_rgba(0,0,0,0.9)]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
-              <div className="flex items-center gap-2 text-xs text-[#8A8F98]">
-                <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#D0D6E0]">
+            <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
+              <div className="flex items-center gap-2 text-xs text-[#9AA3B2]">
+                <span className="rounded bg-[#3F76FF]/20 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#7CA4FF]">
                   NEX
                 </span>
-                <span>New issue</span>
+                <span className="font-medium text-[#F4F6F9]">
+                  Create Work Item
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                aria-label="Close create issue modal"
-                className="rounded p-1 text-[#62666D] hover:bg-white/[0.06] hover:text-white"
+                aria-label="Close modal"
+                className="rounded-md p-1 text-[#7A8496] hover:bg-white/[0.06] hover:text-white"
               >
-                <XIcon className="h-3.5 w-3.5" />
+                <XIcon className="h-4 w-4" />
               </button>
             </div>
 
@@ -903,27 +1025,27 @@ export function IssueWorkspace() {
                 type="text"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="Issue title"
+                placeholder="Work item title"
                 autoFocus
-                className="w-full bg-transparent text-base font-medium text-[#F7F8F8] placeholder:text-[#62666D] focus:outline-none"
+                className="w-full bg-transparent text-base font-medium text-[#F4F6F9] placeholder:text-[#6C7585] focus:outline-none"
               />
 
               <textarea
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 rows={4}
-                placeholder="Add description..."
-                className="w-full resize-none bg-transparent text-sm leading-6 text-[#D0D6E0] placeholder:text-[#62666D] focus:outline-none"
+                placeholder="Add description, acceptance criteria, or notes..."
+                className="w-full resize-none bg-transparent text-sm leading-6 text-[#D5DCE6] placeholder:text-[#6C7585] focus:outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-[#0E0F12] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-[#121419] px-4 py-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as IssueStatus)}
-                  aria-label="New issue status"
-                  className="rounded-md border border-white/[0.1] bg-[#16181D] px-2 py-1 text-xs text-[#D0D6E0] focus:border-[#5E6AD2] focus:outline-none"
+                  aria-label="Work item state"
+                  className="rounded-md border border-white/[0.1] bg-[#1A1D24] px-2.5 py-1 text-xs text-[#E4E8F0] focus:border-[#3F76FF] focus:outline-none"
                 >
                   {ISSUE_STATUSES.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -936,8 +1058,8 @@ export function IssueWorkspace() {
                   onChange={(e) =>
                     setNewPriority(e.target.value as IssuePriority)
                   }
-                  aria-label="New issue priority"
-                  className="rounded-md border border-white/[0.1] bg-[#16181D] px-2 py-1 text-xs text-[#D0D6E0] focus:border-[#5E6AD2] focus:outline-none"
+                  aria-label="Work item priority"
+                  className="rounded-md border border-white/[0.1] bg-[#1A1D24] px-2.5 py-1 text-xs text-[#E4E8F0] focus:border-[#3F76FF] focus:outline-none"
                 >
                   {ISSUE_PRIORITIES.map((p) => (
                     <option key={p.value} value={p.value}>
@@ -948,8 +1070,8 @@ export function IssueWorkspace() {
                 <select
                   value={newAssigneeId}
                   onChange={(e) => setNewAssigneeId(e.target.value)}
-                  aria-label="New issue assignee"
-                  className="rounded-md border border-white/[0.1] bg-[#16181D] px-2 py-1 text-xs text-[#D0D6E0] focus:border-[#5E6AD2] focus:outline-none"
+                  aria-label="Work item assignee"
+                  className="rounded-md border border-white/[0.1] bg-[#1A1D24] px-2.5 py-1 text-xs text-[#E4E8F0] focus:border-[#3F76FF] focus:outline-none"
                 >
                   <option value="">Unassigned</option>
                   {users.map((u) => (
@@ -964,17 +1086,17 @@ export function IssueWorkspace() {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-md px-2.5 py-1.5 text-xs text-[#8A8F98] transition hover:text-white"
+                  className="rounded-lg px-3 py-1.5 text-xs text-[#9AA3B2] transition hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingIssue}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#3F76FF] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:opacity-60"
                 >
                   {creatingIssue && <SpinnerIcon className="h-3.5 w-3.5" />}
-                  Create issue
+                  Create Work Item
                 </button>
               </div>
             </div>
@@ -987,19 +1109,23 @@ export function IssueWorkspace() {
         open={commandOpen}
         issues={issues}
         onClose={() => setCommandOpen(false)}
-        onSelectIssue={handleSelectIssue}
+        onSelectIssue={(key) => {
+          setActiveSection("work_items");
+          handleSelectIssue(key);
+        }}
         onOpenCreateIssue={() => {
           setCreateOpen(true);
           setCreateError(null);
         }}
         onSetViewMode={(mode) => {
-          setViewMode(mode);
-          if (mode === "board") {
+          setActiveSection("work_items");
+          setLayoutMode(mode);
+          if (mode !== "list") {
             handleCloseDetail();
           }
         }}
         onSetStatusFilter={(status) => {
-          setNavPreset(status === "all" ? "all" : (status as NavPreset));
+          setActiveSection("work_items");
           setStatusFilter(status);
         }}
         onOpenAuthModal={() => setAuthModalOpen(true)}

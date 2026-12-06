@@ -27,7 +27,7 @@ interface CommandPaletteProps {
   onClose: () => void;
   onSelectIssue: (key: string) => void;
   onOpenCreateIssue: () => void;
-  onSetViewMode: (mode: "list" | "board") => void;
+  onSetViewMode: (mode: "list" | "board" | "spreadsheet") => void;
   onSetStatusFilter: (status: IssueStatus | "all") => void;
   onOpenAuthModal: () => void;
   onNavigateHome: () => void;
@@ -76,10 +76,20 @@ function CommandPaletteDialog({
       {
         id: "action-board",
         group: "Actions",
-        label: "Switch to Board view",
+        label: "Switch to Kanban Board view",
         shortcut: "V B",
         onSelect: () => {
           onSetViewMode("board");
+          onClose();
+        },
+      },
+      {
+        id: "action-spreadsheet",
+        group: "Actions",
+        label: "Switch to Spreadsheet Table view",
+        shortcut: "V T",
+        onSelect: () => {
+          onSetViewMode("spreadsheet");
           onClose();
         },
       },
@@ -239,7 +249,7 @@ function CommandPaletteDialog({
                     onClick={item.onSelect}
                     className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition ${
                       isActive
-                        ? "bg-[#5E6AD2]/20 text-[#F7F8F8]"
+                        ? "bg-[#3F76FF]/20 text-[#F4F6F9]"
                         : "text-[#9BA1A6] hover:bg-white/[0.04]"
                     }`}
                   >
@@ -260,7 +270,7 @@ function CommandPaletteDialog({
                       ) : (
                         <>
                           {item.id === "action-create" ? (
-                            <PlusIcon className="h-3.5 w-3.5 text-[#8E9BFF]" />
+                            <PlusIcon className="h-3.5 w-3.5 text-[#5C8DFF]" />
                           ) : (
                             <ChevronRightIcon className="h-3.5 w-3.5 text-[#62666D]" />
                           )}

@@ -17,7 +17,7 @@ export function LandingNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#08090A]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#111317]/85 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-5 sm:px-6">
         <Link
           href="/"
@@ -51,7 +51,7 @@ export function LandingNavbar() {
           </Link>
           <Link
             href="/issues"
-            className="rounded-lg bg-[#F7F8F8] px-3.5 py-1.5 text-[13px] font-medium text-[#08090A] shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition hover:bg-white"
+            className="rounded-lg bg-[#3F76FF] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-[0_1px_10px_rgba(63,118,255,0.35)] transition hover:bg-[#3264E8]"
           >
             Open App
           </Link>

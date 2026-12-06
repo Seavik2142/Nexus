@@ -7,7 +7,7 @@ import { TrustedByStrip } from "@/components/landing/TrustedByStrip";
 
 export default function HomePage() {
   return (
-    <div className="min-h-dvh bg-[#08090A] text-[#F7F8F8]">
+    <div className="min-h-dvh bg-[#111317] text-[#F4F6F9]">
       <LandingNavbar />
       <main>
         <HeroSection />

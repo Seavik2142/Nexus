@@ -201,7 +201,7 @@ export function LabelsSection({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filter labels..."
-                  className="w-full rounded-md border border-white/[0.09] bg-[#0B0C0E] py-1.5 pl-8 pr-2.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                  className="w-full rounded-md border border-white/[0.09] bg-[#0B0C0E] py-1.5 pl-8 pr-2.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                 />
               </div>
 
@@ -268,7 +268,7 @@ export function LabelsSection({
                       placeholder="Label name (e.g. Security)"
                       maxLength={64}
                       autoFocus
-                      className="w-full rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                      className="w-full rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                     />
                     <input
                       type="text"
@@ -276,7 +276,7 @@ export function LabelsSection({
                       onChange={(e) => setNewDescription(e.target.value)}
                       placeholder="Short description (optional)"
                       maxLength={255}
-                      className="w-full rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#5E6AD2] focus:outline-none"
+                      className="w-full rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#F7F8F8] placeholder:text-[#62666D] focus:border-[#3F76FF] focus:outline-none"
                     />
                     <div className="flex flex-wrap items-center gap-1.5">
                       {LABEL_COLOR_PRESETS.map((preset) => (
@@ -308,7 +308,7 @@ export function LabelsSection({
                       <button
                         type="submit"
                         disabled={submittingCreate}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-2.5 py-1 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:opacity-60"
                       >
                         {submittingCreate && <SpinnerIcon className="h-3 w-3" />}
                         Create &amp; Attach

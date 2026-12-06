@@ -128,7 +128,7 @@ export function RelationsSection({
             value={relationType}
             onChange={(e) => setRelationType(e.target.value as RelationType)}
             aria-label="Relation type"
-            className="rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] focus:border-[#5E6AD2] focus:outline-none"
+            className="rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs font-medium text-[#E5E7EB] focus:border-[#3F76FF] focus:outline-none"
           >
             {RELATION_TYPES.map((type) => (
               <option key={type.value} value={type.value}>
@@ -146,7 +146,7 @@ export function RelationsSection({
               value={targetIssueId}
               onChange={(e) => setTargetIssueId(e.target.value)}
               aria-label="Target issue"
-              className="min-w-0 flex-1 rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#E5E7EB] focus:border-[#5E6AD2] focus:outline-none"
+              className="min-w-0 flex-1 rounded-md border border-white/[0.1] bg-[#0B0C0E] px-2.5 py-1.5 text-xs text-[#E5E7EB] focus:border-[#3F76FF] focus:outline-none"
             >
               <option value="">Select issue...</option>
               {linkableIssues.map((candidate) => (
@@ -169,7 +169,7 @@ export function RelationsSection({
               <button
                 type="submit"
                 disabled={submitting || !targetIssueId}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:opacity-60"
               >
                 {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
                 Add

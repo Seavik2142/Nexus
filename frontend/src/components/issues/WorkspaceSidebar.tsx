@@ -3,71 +3,118 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  BoardViewIcon,
+  AnalyticsIcon,
   ChevronDownIcon,
   ChevronUpDownIcon,
   ComposeIcon,
+  CycleIcon,
+  FilterSlidersIcon,
   HomeIcon,
+  IntakeIcon,
   LayersIcon,
-  ListViewIcon,
+  ModuleIcon,
+  PageDocIcon,
   SearchIcon,
   ShieldCheckIcon,
   SidebarPanelIcon,
-  StatusIcon,
   TagIcon,
+  UserCheckIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
-import { NexusLogo } from "@/components/icons/NexusLogo";
 import { API_BASE_URL } from "@/lib/api";
 import { getInitials } from "@/lib/issue-meta";
 import type { AuthMeResponse } from "@/types/auth";
-import type { IssueLabel, IssueStatus } from "@/types/issue";
+import type { IssueLabel } from "@/types/issue";
 
-export type NavPreset = "all" | "active" | "backlog" | "in_review" | "done";
+export type PlaneSection =
+  | "home"
+  | "your_work"
+  | "analytics"
+  | "work_items"
+  | "cycles"
+  | "modules"
+  | "views"
+  | "pages"
+  | "intake";
 
 interface WorkspaceSidebarProps {
   collapsed: boolean;
   mobileOpen: boolean;
-  navPreset: NavPreset;
-  viewMode: "list" | "board";
+  activeSection: PlaneSection;
   labelFilter: string;
   workspaceLabels: IssueLabel[];
   authState: AuthMeResponse | null;
   apiOnline: boolean;
   counts: {
     all: number;
-    active: number;
-    in_review: number;
-    backlog: number;
-    done: number;
+    intake: number;
+    modules: number;
+    yourWork: number;
   };
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
-  onSelectPreset: (preset: NavPreset) => void;
+  onSelectSection: (section: PlaneSection) => void;
   onSelectLabelFilter: (labelId: string) => void;
-  onSelectViewMode: (mode: "list" | "board") => void;
   onOpenCreate: () => void;
   onOpenCommand: () => void;
   onOpenAuth: () => void;
 }
 
-const PRIMARY_VIEWS: Array<{
-  id: NavPreset;
+const WORKSPACE_ITEMS: Array<{
+  id: PlaneSection;
   label: string;
-  status?: IssueStatus;
+  icon: "home" | "your_work" | "analytics";
 }> = [
-  { id: "all", label: "All Issues" },
-  { id: "active", label: "Active", status: "in_progress" },
-  { id: "in_review", label: "In Review", status: "in_review" },
-  { id: "backlog", label: "Backlog", status: "backlog" },
-  { id: "done", label: "Completed", status: "done" },
+  { id: "home", label: "Home", icon: "home" },
+  { id: "your_work", label: "Your Work", icon: "your_work" },
+  { id: "analytics", label: "Analytics", icon: "analytics" },
 ];
+
+const PROJECT_ITEMS: Array<{
+  id: PlaneSection;
+  label: string;
+  icon: "work_items" | "cycles" | "modules" | "views" | "pages" | "intake";
+}> = [
+  { id: "work_items", label: "Work Items", icon: "work_items" },
+  { id: "cycles", label: "Cycles", icon: "cycles" },
+  { id: "modules", label: "Modules", icon: "modules" },
+  { id: "views", label: "Views", icon: "views" },
+  { id: "pages", label: "Pages", icon: "pages" },
+  { id: "intake", label: "Intake", icon: "intake" },
+];
+
+function renderNavIcon(name: string, active: boolean) {
+  const cls = `h-4 w-4 shrink-0 transition ${
+    active ? "text-[#5C8DFF]" : "text-[#7A8496] group-hover:text-[#D5DCE6]"
+  }`;
+  switch (name) {
+    case "home":
+      return <HomeIcon className={cls} />;
+    case "your_work":
+      return <UserCheckIcon className={cls} />;
+    case "analytics":
+      return <AnalyticsIcon className={cls} />;
+    case "work_items":
+      return <LayersIcon className={cls} />;
+    case "cycles":
+      return <CycleIcon className={cls} />;
+    case "modules":
+      return <ModuleIcon className={cls} />;
+    case "views":
+      return <FilterSlidersIcon className={cls} />;
+    case "pages":
+      return <PageDocIcon className={cls} />;
+    case "intake":
+      return <IntakeIcon className={cls} />;
+    default:
+      return <LayersIcon className={cls} />;
+  }
+}
 
 export function WorkspaceSidebar({
   collapsed,
   mobileOpen,
-  navPreset,
-  viewMode,
+  activeSection,
   labelFilter,
   workspaceLabels,
   authState,
@@ -75,17 +122,25 @@ export function WorkspaceSidebar({
   counts,
   onToggleCollapse,
   onCloseMobile,
-  onSelectPreset,
+  onSelectSection,
   onSelectLabelFilter,
-  onSelectViewMode,
   onOpenCreate,
   onOpenCommand,
   onOpenAuth,
 }: WorkspaceSidebarProps) {
-  const [teamsOpen, setTeamsOpen] = useState(true);
+  const [projectOpen, setProjectOpen] = useState(true);
   const [labelsOpen, setLabelsOpen] = useState(true);
 
-  const workspaceName = authState?.workspaces[0]?.name ?? "Nexus Eng";
+  const workspaceName = authState?.workspaces[0]?.name ?? "Nexus Engineering";
+  const workspaceRole = authState?.workspaces[0]?.role ?? "workspace";
+
+  function getBadgeCount(id: PlaneSection): number | null {
+    if (id === "work_items") return counts.all;
+    if (id === "intake") return counts.intake;
+    if (id === "modules") return counts.modules;
+    if (id === "your_work") return counts.yourWork;
+    return null;
+  }
 
   return (
     <>
@@ -97,15 +152,15 @@ export function WorkspaceSidebar({
       )}
 
       <aside
-        aria-label="Workspace sidebar"
-        className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r border-white/[0.075] bg-[#0C0D10] transition-[width,transform] duration-200 ease-out lg:static lg:translate-x-0 ${
+        aria-label="Plane workspace sidebar"
+        className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r border-white/[0.08] bg-[#14161B] transition-[width,transform] duration-200 ease-out lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
-        } ${collapsed ? "w-[252px] lg:w-[62px]" : "w-[252px]"}`}
+        } ${collapsed ? "w-[264px] lg:w-[68px]" : "w-[264px]"}`}
       >
-        {/* Top Workspace Header */}
+        {/* Top Workspace Switcher (52px aligned with main header) */}
         <div
-          className={`flex h-12 shrink-0 items-center border-b border-white/[0.06] ${
-            collapsed ? "justify-center px-2 lg:px-2" : "justify-between px-3"
+          className={`flex h-[52px] shrink-0 items-center border-b border-white/[0.07] ${
+            collapsed ? "justify-center px-2.5" : "justify-between px-3"
           }`}
         >
           {!collapsed ? (
@@ -113,15 +168,20 @@ export function WorkspaceSidebar({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition hover:bg-white/[0.05] active:scale-[0.99]"
+                className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition hover:bg-white/[0.05] active:scale-[0.99]"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/[0.1] bg-gradient-to-b from-white/[0.1] to-white/[0.03] text-[#F5F6F7] shadow-2xs">
-                  <NexusLogo className="h-3.5 w-3.5" />
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3F76FF] text-[13px] font-bold text-white shadow-[0_2px_10px_rgba(63,118,255,0.4)]">
+                  {getInitials(workspaceName).slice(0, 1)}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium tracking-[-0.01em] text-[#F5F6F7]">
-                  {workspaceName}
-                </span>
-                <ChevronUpDownIcon className="h-3.5 w-3.5 shrink-0 text-[#686E79] transition group-hover:text-[#9BA1AE]" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13.5px] font-semibold leading-tight tracking-[-0.012em] text-[#F4F6F9]">
+                    {workspaceName}
+                  </p>
+                  <p className="truncate text-[11px] capitalize leading-tight text-[#7A8496]">
+                    {workspaceRole}
+                  </p>
+                </div>
+                <ChevronUpDownIcon className="h-4 w-4 shrink-0 text-[#6C7585] transition group-hover:text-[#B8C0CE]" />
               </button>
 
               <button
@@ -129,18 +189,18 @@ export function WorkspaceSidebar({
                 onClick={onToggleCollapse}
                 title="Collapse sidebar ([)"
                 aria-label="Collapse sidebar"
-                className="ml-1 hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#686E79] transition hover:bg-white/[0.06] hover:text-[#F5F6F7] lg:inline-flex"
+                className="ml-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#7A8496] transition hover:bg-white/[0.06] hover:text-[#F4F6F9] lg:inline-flex"
               >
-                <SidebarPanelIcon className="h-3.5 w-3.5" />
+                <SidebarPanelIcon className="h-4 w-4" />
               </button>
 
               <button
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#686E79] transition hover:bg-white/[0.06] hover:text-white lg:hidden"
+                className="ml-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#7A8496] transition hover:bg-white/[0.06] hover:text-white lg:hidden"
               >
-                <XIcon className="h-3.5 w-3.5" />
+                <XIcon className="h-4 w-4" />
               </button>
             </>
           ) : (
@@ -149,33 +209,33 @@ export function WorkspaceSidebar({
               onClick={onToggleCollapse}
               title="Expand sidebar ([)"
               aria-label="Expand sidebar"
-              className="group flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-[#F5F6F7] transition hover:border-white/[0.18] hover:bg-white/[0.07]"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3F76FF] text-[14px] font-bold text-white shadow-[0_2px_10px_rgba(63,118,255,0.35)] transition hover:bg-[#3264E8]"
             >
-              <NexusLogo className="h-4 w-4 transition-transform duration-200 group-hover:scale-105" />
+              {getInitials(workspaceName).slice(0, 1)}
             </button>
           )}
         </div>
 
-        {/* Quick Actions: New Issue + Command Palette */}
+        {/* Quick Actions: New Work Item + Command Search */}
         <div
-          className={`flex shrink-0 gap-1.5 border-b border-white/[0.05] py-2.5 ${
-            collapsed ? "flex-col items-center px-2" : "items-center px-3"
+          className={`flex shrink-0 gap-2 border-b border-white/[0.06] py-3 ${
+            collapsed ? "flex-col items-center px-2.5" : "items-center px-3"
           }`}
         >
           <button
             type="button"
             onClick={onOpenCreate}
-            title="New issue (C)"
-            aria-label="Create new issue"
-            className={`group flex items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-gradient-to-b from-white/[0.065] to-white/[0.025] text-[13px] font-medium tracking-[-0.006em] text-[#F5F6F7] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition duration-150 hover:border-white/[0.18] hover:from-white/[0.09] hover:to-white/[0.04] active:scale-[0.98] ${
-              collapsed ? "h-8 w-8 p-0" : "h-8 flex-1 px-2.5"
+            title="New work item (C)"
+            aria-label="New work item"
+            className={`group flex items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-[#1C1F26] text-[13.5px] font-medium tracking-[-0.008em] text-[#F4F6F9] transition duration-150 hover:border-[#3F76FF]/50 hover:bg-[#222630] active:scale-[0.98] ${
+              collapsed ? "h-9 w-9 p-0" : "h-9 flex-1 px-3"
             }`}
           >
-            <ComposeIcon className="h-3.5 w-3.5 shrink-0 text-[#8E9BFF] transition-transform duration-150 group-hover:scale-105" />
+            <ComposeIcon className="h-4 w-4 shrink-0 text-[#5C8DFF]" />
             {!collapsed && (
               <>
-                <span className="flex-1 text-left">New issue</span>
-                <kbd className="rounded border border-white/[0.1] bg-black/30 px-1.5 py-0.5 font-mono text-[10px] leading-none text-[#8A8F98]">
+                <span className="flex-1 text-left">New work item</span>
+                <kbd className="rounded border border-white/[0.12] bg-black/30 px-1.5 py-0.5 font-mono text-[11px] leading-none text-[#9AA3B2]">
                   C
                 </kbd>
               </>
@@ -186,80 +246,61 @@ export function WorkspaceSidebar({
             type="button"
             onClick={onOpenCommand}
             title="Search & commands (⌘K)"
-            aria-label="Open command menu"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA1AE] transition duration-150 hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-[#F5F6F7] active:scale-[0.97]"
+            aria-label="Open command palette"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-[#1C1F26] text-[#9AA3B2] transition duration-150 hover:border-white/[0.18] hover:text-white active:scale-[0.97]"
           >
-            <SearchIcon className="h-3.5 w-3.5" />
+            <SearchIcon className="h-4 w-4" />
           </button>
         </div>
 
         {/* Scrollable Navigation Body */}
         <nav
-          aria-label="Issue views and filters"
-          className={`min-h-0 flex-1 overflow-y-auto py-3 ${
-            collapsed ? "space-y-2 px-2" : "space-y-5 px-2.5"
+          aria-label="Workspace and project navigation"
+          className={`min-h-0 flex-1 overflow-y-auto py-3.5 ${
+            collapsed ? "space-y-2.5 px-2.5" : "space-y-5 px-3"
           }`}
         >
-          {/* Primary Views */}
-          <div className="space-y-0.5">
-            {!collapsed && (
-              <p className="px-2 pb-1.5 text-[11px] font-medium tracking-[0.03em] text-[#686E79]">
-                Workspace
-              </p>
-            )}
-            {PRIMARY_VIEWS.map((item) => {
-              const active = navPreset === item.id && !labelFilter;
-              const count = counts[item.id];
+          {/* Global Workspace Level */}
+          <div className="space-y-1">
+            {WORKSPACE_ITEMS.map((item) => {
+              const active = activeSection === item.id && !labelFilter;
+              const badge = getBadgeCount(item.id);
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => {
                     onSelectLabelFilter("");
-                    onSelectPreset(item.id);
+                    onSelectSection(item.id);
                   }}
-                  title={collapsed ? `${item.label} (${count})` : undefined}
+                  title={collapsed ? item.label : undefined}
                   className={`group relative flex w-full items-center rounded-lg transition duration-150 ${
                     collapsed
-                      ? "h-8 justify-center px-0"
-                      : "h-8 gap-2.5 px-2.5 text-left"
+                      ? "h-9 justify-center px-0"
+                      : "h-9 gap-2.5 px-2.5 text-left"
                   } ${
                     active
-                      ? "bg-white/[0.075] font-medium text-[#F5F6F7] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                      : "font-normal text-[#9BA1AE] hover:bg-white/[0.04] hover:text-[#F5F6F7]"
+                      ? "bg-[#3F76FF]/[0.14] font-medium text-[#7CA4FF]"
+                      : "font-normal text-[#A3ACBC] hover:bg-white/[0.05] hover:text-[#F4F6F9]"
                   }`}
                 >
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#5E6AD2]"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#3F76FF]"
                     />
                   )}
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                    {item.status ? (
-                      <StatusIcon status={item.status} className="h-3.5 w-3.5" />
-                    ) : (
-                      <LayersIcon
-                        className={`h-3.5 w-3.5 transition ${
-                          active
-                            ? "text-[#8E9BFF]"
-                            : "text-[#686E79] group-hover:text-[#9BA1AE]"
-                        }`}
-                      />
-                    )}
-                  </span>
+                  {renderNavIcon(item.icon, active)}
                   {!collapsed && (
                     <>
-                      <span className="min-w-0 flex-1 truncate text-[13px] leading-5 tracking-[-0.006em]">
+                      <span className="min-w-0 flex-1 truncate text-[13.5px] leading-5 tracking-[-0.006em]">
                         {item.label}
                       </span>
-                      <span
-                        className={`font-mono text-[11px] tabular-nums ${
-                          active ? "text-[#9BA1AE]" : "text-[#585E68]"
-                        }`}
-                      >
-                        {count}
-                      </span>
+                      {badge !== null && (
+                        <span className="font-mono text-[12px] tabular-nums text-[#6C7585]">
+                          {badge}
+                        </span>
+                      )}
                     </>
                   )}
                 </button>
@@ -267,108 +308,121 @@ export function WorkspaceSidebar({
             })}
           </div>
 
-          {/* Collapsible Team & Layout Section */}
+          {/* Your Projects (Plane Project Hierarchy) */}
           {!collapsed ? (
-            <div className="space-y-1">
+            <div className="space-y-1.5 border-t border-white/[0.06] pt-4">
+              <div className="flex items-center justify-between px-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C7585]">
+                  Your Projects
+                </span>
+                <span className="font-mono text-[11px] text-[#6C7585]">1</span>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setTeamsOpen((prev) => !prev)}
-                className="group flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium tracking-[0.03em] text-[#686E79] transition hover:text-[#9BA1AE]"
+                onClick={() => setProjectOpen((prev) => !prev)}
+                className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left transition hover:bg-white/[0.05]"
               >
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-500/20 font-mono text-[11px] font-semibold text-emerald-300">
+                  N
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold tracking-[-0.008em] text-[#F4F6F9]">
+                  Nexus Core
+                </span>
+                <span className="font-mono text-[11px] text-[#6C7585]">
+                  NEX
+                </span>
                 <ChevronDownIcon
-                  className={`h-3 w-3 transition-transform duration-200 ${
-                    teamsOpen ? "rotate-0" : "-rotate-90"
+                  className={`h-3.5 w-3.5 text-[#6C7585] transition-transform duration-200 ${
+                    projectOpen ? "rotate-0" : "-rotate-90"
                   }`}
                 />
-                <span>Your Teams</span>
               </button>
 
-              <div className="collapsible-grid" data-open={teamsOpen}>
-                <div className="collapsible-inner space-y-0.5 pt-0.5">
-                  <div className="flex items-center gap-2 px-2.5 py-1.5">
-                    <span className="flex h-4 w-4 items-center justify-center rounded bg-[#5E6AD2]/20 font-mono text-[9px] font-semibold text-[#9AA5FF]">
-                      N
-                    </span>
-                    <span className="truncate text-[13px] font-medium tracking-[-0.006em] text-[#E4E7EC]">
-                      Engineering
-                    </span>
-                    <span className="ml-auto font-mono text-[10px] text-[#585E68]">
-                      NEX
-                    </span>
-                  </div>
-
-                  <div className="space-y-0.5 pl-3">
-                    <button
-                      type="button"
-                      onClick={() => onSelectViewMode("list")}
-                      className={`flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-[12.5px] transition duration-150 ${
-                        viewMode === "list"
-                          ? "bg-white/[0.06] font-medium text-[#F5F6F7]"
-                          : "text-[#9BA1AE] hover:bg-white/[0.04] hover:text-[#F5F6F7]"
-                      }`}
-                    >
-                      <ListViewIcon className="h-3.5 w-3.5 text-[#686E79]" />
-                      <span>Issues List</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onSelectViewMode("board")}
-                      className={`flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-[12.5px] transition duration-150 ${
-                        viewMode === "board"
-                          ? "bg-white/[0.06] font-medium text-[#F5F6F7]"
-                          : "text-[#9BA1AE] hover:bg-white/[0.04] hover:text-[#F5F6F7]"
-                      }`}
-                    >
-                      <BoardViewIcon className="h-3.5 w-3.5 text-[#686E79]" />
-                      <span>Kanban Board</span>
-                    </button>
-                  </div>
+              <div className="collapsible-grid" data-open={projectOpen}>
+                <div className="collapsible-inner space-y-0.5 pl-2 pt-0.5">
+                  {PROJECT_ITEMS.map((item) => {
+                    const active = activeSection === item.id && !labelFilter;
+                    const badge = getBadgeCount(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectLabelFilter("");
+                          onSelectSection(item.id);
+                        }}
+                        className={`group relative flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition duration-150 ${
+                          active
+                            ? "bg-[#3F76FF]/[0.14] font-medium text-[#7CA4FF]"
+                            : "text-[#A3ACBC] hover:bg-white/[0.05] hover:text-[#F4F6F9]"
+                        }`}
+                      >
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#3F76FF]"
+                          />
+                        )}
+                        {renderNavIcon(item.icon, active)}
+                        <span className="min-w-0 flex-1 truncate text-[13px] tracking-[-0.005em]">
+                          {item.label}
+                        </span>
+                        {badge !== null && (
+                          <span
+                            className={`font-mono text-[12px] tabular-nums ${
+                              item.id === "intake" && badge > 0
+                                ? "rounded-full bg-[#3F76FF]/20 px-1.5 py-0.2 text-[11px] text-[#7CA4FF]"
+                                : "text-[#6C7585]"
+                            }`}
+                          >
+                            {badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           ) : (
-            <div className="space-y-1 border-t border-white/[0.06] pt-2">
-              <button
-                type="button"
-                onClick={() => onSelectViewMode("list")}
-                title="List view"
-                aria-label="Switch to List view"
-                className={`flex h-8 w-full items-center justify-center rounded-lg transition ${
-                  viewMode === "list"
-                    ? "bg-white/[0.08] text-[#F5F6F7]"
-                    : "text-[#686E79] hover:bg-white/[0.04] hover:text-white"
-                }`}
-              >
-                <ListViewIcon className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectViewMode("board")}
-                title="Board view"
-                aria-label="Switch to Board view"
-                className={`flex h-8 w-full items-center justify-center rounded-lg transition ${
-                  viewMode === "board"
-                    ? "bg-white/[0.08] text-[#F5F6F7]"
-                    : "text-[#686E79] hover:bg-white/[0.04] hover:text-white"
-                }`}
-              >
-                <BoardViewIcon className="h-3.5 w-3.5" />
-              </button>
+            <div className="space-y-1 border-t border-white/[0.07] pt-2.5">
+              {PROJECT_ITEMS.map((item) => {
+                const active = activeSection === item.id && !labelFilter;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectLabelFilter("");
+                      onSelectSection(item.id);
+                    }}
+                    title={item.label}
+                    aria-label={item.label}
+                    className={`group flex h-9 w-full items-center justify-center rounded-lg transition ${
+                      active
+                        ? "bg-[#3F76FF]/[0.16] text-[#7CA4FF]"
+                        : "text-[#7A8496] hover:bg-white/[0.05] hover:text-white"
+                    }`}
+                  >
+                    {renderNavIcon(item.icon, active)}
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {/* Collapsible Labels Section */}
+          {/* Labels Filter Accordion */}
           {!collapsed && (
-            <div className="space-y-1">
+            <div className="space-y-1.5 border-t border-white/[0.06] pt-4">
               <div className="flex items-center justify-between pr-1">
                 <button
                   type="button"
                   onClick={() => setLabelsOpen((prev) => !prev)}
-                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium tracking-[0.03em] text-[#686E79] transition hover:text-[#9BA1AE]"
+                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C7585] transition hover:text-[#A3ACBC]"
                 >
                   <ChevronDownIcon
-                    className={`h-3 w-3 transition-transform duration-200 ${
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
                       labelsOpen ? "rotate-0" : "-rotate-90"
                     }`}
                   />
@@ -378,7 +432,7 @@ export function WorkspaceSidebar({
                   <button
                     type="button"
                     onClick={() => onSelectLabelFilter("")}
-                    className="rounded px-1.5 py-0.5 text-[11px] font-medium text-[#8E9BFF] transition hover:bg-[#5E6AD2]/15 hover:text-white"
+                    className="rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[#7CA4FF] transition hover:bg-[#3F76FF]/15 hover:text-white"
                   >
                     Reset
                   </button>
@@ -388,8 +442,8 @@ export function WorkspaceSidebar({
               <div className="collapsible-grid" data-open={labelsOpen}>
                 <div className="collapsible-inner space-y-0.5 pt-0.5">
                   {workspaceLabels.length === 0 ? (
-                    <p className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[#585E68]">
-                      <TagIcon className="h-3 w-3" />
+                    <p className="flex items-center gap-2 px-2.5 py-1.5 text-[13px] text-[#6C7585]">
+                      <TagIcon className="h-4 w-4" />
                       No labels yet
                     </p>
                   ) : (
@@ -399,28 +453,27 @@ export function WorkspaceSidebar({
                         <button
                           key={label.id}
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            onSelectSection("work_items");
                             onSelectLabelFilter(
                               isSelected ? "" : String(label.id),
-                            )
-                          }
-                          className={`group relative flex h-7 w-full items-center justify-between gap-2 rounded-md px-2.5 text-[12.5px] transition duration-150 ${
+                            );
+                          }}
+                          className={`group flex h-8 w-full items-center justify-between gap-2.5 rounded-lg px-2.5 text-[13px] transition duration-150 ${
                             isSelected
-                              ? "bg-[#5E6AD2]/18 font-medium text-[#F5F6F7]"
-                              : "text-[#9BA1AE] hover:bg-white/[0.04] hover:text-[#F5F6F7]"
+                              ? "bg-[#3F76FF]/[0.16] font-medium text-[#7CA4FF]"
+                              : "text-[#A3ACBC] hover:bg-white/[0.05] hover:text-[#F4F6F9]"
                           }`}
                         >
-                          <span className="flex min-w-0 items-center gap-2">
+                          <span className="flex min-w-0 items-center gap-2.5">
                             <span
-                              className="h-2 w-2 shrink-0 rounded-full ring-2 ring-white/[0.06]"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/[0.08]"
                               style={{ backgroundColor: label.color }}
                             />
-                            <span className="truncate tracking-[-0.005em]">
-                              {label.name}
-                            </span>
+                            <span className="truncate">{label.name}</span>
                           </span>
                           {typeof label.issues_count === "number" && (
-                            <span className="font-mono text-[10.5px] tabular-nums text-[#585E68]">
+                            <span className="font-mono text-[12px] tabular-nums text-[#6C7585]">
                               {label.issues_count}
                             </span>
                           )}
@@ -436,8 +489,8 @@ export function WorkspaceSidebar({
 
         {/* Bottom Account & System Dock */}
         <div
-          className={`shrink-0 border-t border-white/[0.06] bg-[#0A0B0D] ${
-            collapsed ? "space-y-2 p-2" : "space-y-2 p-2.5"
+          className={`shrink-0 border-t border-white/[0.07] bg-[#111317] ${
+            collapsed ? "space-y-2 p-2.5" : "space-y-2.5 p-3"
           }`}
         >
           <button
@@ -448,15 +501,17 @@ export function WorkspaceSidebar({
                 ? `${authState.user.name} · Manage sessions`
                 : "Sign in & manage sessions"
             }
-            className={`group flex w-full items-center rounded-lg border border-white/[0.07] bg-white/[0.02] transition duration-150 hover:border-white/[0.14] hover:bg-white/[0.05] ${
-              collapsed ? "h-9 justify-center p-0" : "gap-2.5 px-2.5 py-2 text-left"
+            className={`group flex w-full items-center rounded-lg border border-white/[0.08] bg-[#181B21] transition duration-150 hover:border-[#3F76FF]/40 hover:bg-[#1E222B] ${
+              collapsed
+                ? "h-10 justify-center p-0"
+                : "gap-2.5 px-2.5 py-2 text-left"
             }`}
           >
-            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5E6AD2]/40 to-[#5E6AD2]/15 text-[10px] font-semibold text-[#C7CEFF] ring-1 ring-white/[0.1]">
+            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3F76FF]/20 text-[11.5px] font-semibold text-[#9EC0FF] ring-1 ring-[#3F76FF]/35">
               {authState ? getInitials(authState.user.name) : "?"}
               <span
-                className={`absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full ring-2 ring-[#0A0B0D] ${
-                  authState ? "bg-emerald-400" : "bg-[#585E68]"
+                className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#111317] ${
+                  authState ? "bg-emerald-400" : "bg-[#6C7585]"
                 }`}
               />
             </span>
@@ -464,18 +519,18 @@ export function WorkspaceSidebar({
             {!collapsed && (
               <>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium text-[#F5F6F7]">
+                  <p className="truncate text-[13px] font-medium leading-tight text-[#F4F6F9]">
                     {authState ? authState.user.name : "Sign in"}
                   </p>
-                  <p className="truncate text-[10.5px] text-[#686E79]">
+                  <p className="mt-0.5 truncate text-[11.5px] leading-tight text-[#7A8496]">
                     {authState ? "Active session" : "Workspaces & sessions"}
                   </p>
                 </div>
                 <ShieldCheckIcon
-                  className={`h-3.5 w-3.5 shrink-0 transition ${
+                  className={`h-4 w-4 shrink-0 transition ${
                     authState
                       ? "text-emerald-400"
-                      : "text-[#585E68] group-hover:text-[#9BA1AE]"
+                      : "text-[#6C7585] group-hover:text-[#A3ACBC]"
                   }`}
                 />
               </>
@@ -483,18 +538,18 @@ export function WorkspaceSidebar({
           </button>
 
           {!collapsed ? (
-            <div className="flex items-center justify-between px-1.5 pt-0.5 text-[11px] text-[#686E79]">
+            <div className="flex items-center justify-between px-1.5 text-[12px] text-[#7A8496]">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 transition hover:text-[#D0D6E0]"
+                className="inline-flex items-center gap-1.5 transition hover:text-[#F4F6F9]"
               >
-                <HomeIcon className="h-3.5 w-3.5" />
+                <HomeIcon className="h-4 w-4" />
                 <span>Product Home</span>
               </Link>
 
               <span
                 title={`API: ${API_BASE_URL}`}
-                className="inline-flex items-center gap-1.5 font-mono text-[10px]"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px]"
               >
                 <span className="relative flex h-2 w-2">
                   {apiOnline && (
@@ -506,7 +561,7 @@ export function WorkspaceSidebar({
                     }`}
                   />
                 </span>
-                <span className={apiOnline ? "text-[#8A8F98]" : "text-rose-400"}>
+                <span className={apiOnline ? "text-[#9AA3B2]" : "text-rose-400"}>
                   {apiOnline ? "Live" : "Offline"}
                 </span>
               </span>
@@ -516,9 +571,9 @@ export function WorkspaceSidebar({
               href="/"
               title="Back to Product Home"
               aria-label="Back to Product Home"
-              className="flex h-8 w-full items-center justify-center rounded-lg text-[#686E79] transition hover:bg-white/[0.05] hover:text-[#F5F6F7]"
+              className="flex h-9 w-full items-center justify-center rounded-lg text-[#7A8496] transition hover:bg-white/[0.06] hover:text-[#F4F6F9]"
             >
-              <HomeIcon className="h-3.5 w-3.5" />
+              <HomeIcon className="h-4 w-4" />
             </Link>
           )}
         </div>

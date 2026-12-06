@@ -257,7 +257,7 @@ export function CommentsSection({
                       onChange={(e) => setEditBody(e.target.value)}
                       rows={3}
                       autoFocus
-                      className="w-full rounded-md border border-[#5E6AD2] bg-[#0B0C0E] px-3 py-2 text-sm text-[#F7F8F8] focus:outline-none"
+                      className="w-full rounded-md border border-[#3F76FF] bg-[#0B0C0E] px-3 py-2 text-sm text-[#F7F8F8] focus:outline-none"
                     />
                     <div className="flex items-center justify-end gap-1.5">
                       <button
@@ -275,7 +275,7 @@ export function CommentsSection({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleSaveEdit(comment.id)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:opacity-60"
                       >
                         {isBusy && <SpinnerIcon className="h-3.5 w-3.5" />}
                         Save changes
@@ -299,7 +299,7 @@ export function CommentsSection({
           e.preventDefault();
           void submitNewComment();
         }}
-        className="rounded-xl border border-white/[0.09] bg-[#101114] p-3 focus-within:border-[#5E6AD2]"
+        className="rounded-xl border border-white/[0.09] bg-[#101114] p-3 focus-within:border-[#3F76FF]"
       >
         {composerError && (
           <div className="mb-2.5">
@@ -328,7 +328,7 @@ export function CommentsSection({
               value={effectiveAuthorId}
               onChange={(e) => setSelectedAuthorId(e.target.value)}
               aria-label="Comment author"
-              className="rounded-md border border-white/[0.09] bg-[#16181D] px-2 py-1 text-xs font-medium text-[#D0D6E0] focus:border-[#5E6AD2] focus:outline-none"
+              className="rounded-md border border-white/[0.09] bg-[#16181D] px-2 py-1 text-xs font-medium text-[#D0D6E0] focus:border-[#3F76FF] focus:outline-none"
             >
               {users.length === 0 ? (
                 <option value="">Workspace Member</option>
@@ -345,7 +345,7 @@ export function CommentsSection({
           <button
             type="submit"
             disabled={submitting || !draft.trim()}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#5E6AD2] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#6E7BF2] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#3F76FF] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#3264E8] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting && <SpinnerIcon className="h-3.5 w-3.5" />}
             Comment

@@ -29,8 +29,8 @@ export const ISSUE_STATUSES: StatusMeta[] = [
   {
     value: "in_review",
     label: "In Review",
-    colorClass: "text-[#7A86F5]",
-    badgeClass: "bg-[#5E6AD2]/15 text-[#9AA5FF] border-[#5E6AD2]/30",
+    colorClass: "text-[#5C8DFF]",
+    badgeClass: "bg-[#3F76FF]/15 text-[#7CA4FF] border-[#3F76FF]/30",
   },
   {
     value: "done",

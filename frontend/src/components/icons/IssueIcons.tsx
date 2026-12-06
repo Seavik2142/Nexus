@@ -594,3 +594,168 @@ export function MenuIcon({ className = "h-4 w-4" }: IconProps) {
     </svg>
   );
 }
+
+export function SpreadsheetIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2"
+        y="2.5"
+        width="12"
+        height="11"
+        rx="1.75"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M2 6.25h12M2 9.75h12M6.25 6.25v7.25"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+    </svg>
+  );
+}
+
+export function CycleIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M13 8a5 5 0 1 1-1.46-3.54"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+      <path
+        d="M13 3.25V6h-2.75"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ModuleIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2.25"
+        y="2.25"
+        width="4.75"
+        height="4.75"
+        rx="1.1"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="9"
+        y="2.25"
+        width="4.75"
+        height="4.75"
+        rx="1.1"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="2.25"
+        y="9"
+        width="4.75"
+        height="4.75"
+        rx="1.1"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="9"
+        y="9"
+        width="4.75"
+        height="4.75"
+        rx="1.1"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </svg>
+  );
+}
+
+export function IntakeIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M2.5 9.25V4.5a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5v4.75m-11 0v2.25A1.5 1.5 0 0 0 4 13h8a1.5 1.5 0 0 0 1.5-1.5V9.25m-11 0h3.1a1 1 0 0 1 .9.55l.45.9a1 1 0 0 0 .9.55h.3a1 1 0 0 0 .9-.55l.45-.9a1 1 0 0 1 .9-.55h3.1"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function AnalyticsIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3 13V9.5M6.33 13V6.5M9.67 13V8M13 13V3.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function PageDocIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M4.25 2.5h5.25L12.75 5.75V12.5a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.25 2.5v3.5h3.5M5.5 8.5h5M5.5 11h3.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function FilterSlidersIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function UserCheckIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="6.5" cy="5.25" r="2.5" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M2.5 13c.45-2.1 2-3.25 4-3.25s3.55 1.15 4 3.25"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="m10.75 7.5 1.25 1.25 2.25-2.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
