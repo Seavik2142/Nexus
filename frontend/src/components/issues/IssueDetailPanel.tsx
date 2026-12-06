@@ -292,7 +292,7 @@ function IssueDetailLoaded({
   const statusMeta = STATUS_MAP[issue.status];
 
   return (
-    <div className="flex h-full flex-col bg-[#0B0C0E]">
+    <div className="animate-panel-in flex h-full flex-col bg-[#0B0C0E]">
       {/* Detail Breadcrumb Header */}
       <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] px-5">
         <div className="flex min-w-0 items-center gap-1.5 text-xs">

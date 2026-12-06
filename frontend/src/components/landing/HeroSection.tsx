@@ -113,7 +113,7 @@ export function HeroSection() {
     <section className="linear-hero-glow relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
       <div className="mx-auto max-w-[1120px] px-5 sm:px-6">
         {/* Top Announcement Pill */}
-        <div className="mb-7 flex justify-start sm:justify-start">
+        <div className="animate-fade-up mb-7 flex justify-start">
           <Link
             href="/issues"
             className="group inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#D0D6E0] transition hover:border-white/[0.18] hover:bg-white/[0.07]"
@@ -126,26 +126,26 @@ export function HeroSection() {
 
         {/* Hero Copy (Linear's signature left-aligned editorial layout) */}
         <div className="max-w-[780px]">
-          <h1 className="linear-text-gradient text-4xl font-medium tracking-[-0.035em] leading-[1.06] sm:text-6xl lg:text-[64px]">
+          <h1 className="animate-fade-up-delay-1 linear-text-gradient text-4xl font-medium tracking-[-0.035em] leading-[1.06] sm:text-6xl lg:text-[64px]">
             Nexus is a purpose-built tool for planning and building products
           </h1>
 
-          <p className="mt-6 max-w-[560px] text-base leading-7 text-[#8A8F98] sm:text-[18px] sm:leading-[1.6]">
+          <p className="animate-fade-up-delay-2 mt-6 max-w-[560px] text-base leading-7 text-[#9BA1AE] sm:text-[18px] sm:leading-[1.6]">
             Meet the system for modern software development. Streamline issues,
             sub-issues, relations, and product cycles — powered by Next.js,
             TypeScript, and Laravel.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center gap-3.5">
             <Link
               href="/issues"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#F7F8F8] px-5 text-sm font-medium text-[#08090A] shadow-[0_1px_12px_rgba(255,255,255,0.14)] transition hover:bg-white"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#F5F6F7] px-5 text-sm font-medium text-[#08090A] shadow-[0_1px_12px_rgba(255,255,255,0.14)] transition duration-150 hover:bg-white active:scale-[0.98]"
             >
               Start building
             </Link>
             <Link
               href="/issues?issue=NEX-1"
-              className="group inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm font-medium text-[#D0D6E0] transition hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-white"
+              className="group inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm font-medium text-[#D0D6E0] transition duration-150 hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-white active:scale-[0.98]"
             >
               <span>Inspect live issue NEX-1</span>
               <ChevronRightIcon className="h-3.5 w-3.5 text-[#8A8F98] transition-transform group-hover:translate-x-0.5" />
@@ -154,7 +154,7 @@ export function HeroSection() {
         </div>
 
         {/* Interactive Linear-Style App Showcase Frame */}
-        <div className="relative mt-14 sm:mt-18">
+        <div className="animate-fade-up-delay-3 relative mt-14 sm:mt-18">
           {/* Top Rim Spotlight */}
           <div
             aria-hidden="true"

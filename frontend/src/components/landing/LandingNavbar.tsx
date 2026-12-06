@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { NexusLogo } from "@/components/icons/NexusLogo";
-import { XIcon } from "@/components/icons/IssueIcons";
+import { MenuIcon, XIcon } from "@/components/icons/IssueIcons";
 
 const NAV_LINKS = [
   { label: "Features", href: "#features" },
@@ -66,20 +66,13 @@ export function LandingNavbar() {
           {mobileMenuOpen ? (
             <XIcon className="h-4 w-4" />
           ) : (
-            <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4">
-              <path
-                d="M2.5 5h11M2.5 11h11"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <MenuIcon className="h-4 w-4" />
           )}
         </button>
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t border-white/[0.06] bg-[#0B0C0E] px-5 py-4 md:hidden">
+        <div className="animate-fade-up border-t border-white/[0.06] bg-[#0B0C0E] px-5 py-4 md:hidden">
           <nav className="flex flex-col space-y-2">
             {NAV_LINKS.map((item) => (
               <Link

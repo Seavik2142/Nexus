@@ -201,14 +201,14 @@ function AuthSessionDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-xs"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Account and Workspace Sessions"
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-white/[0.12] bg-[#111215] shadow-[0_28px_100px_rgba(0,0,0,0.9)]"
+        className="animate-modal-in w-full max-w-lg overflow-hidden rounded-xl border border-white/[0.12] bg-[#111215] shadow-[0_28px_100px_rgba(0,0,0,0.9)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
