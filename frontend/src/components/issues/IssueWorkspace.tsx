@@ -800,7 +800,9 @@ export function IssueWorkspace() {
               <InboxView
                 issues={issues}
                 users={users}
+                workspaceLabels={workspaceLabels}
                 currentUserId={currentUserId}
+                currentUserName={authState?.user.name ?? null}
                 onSelectIssue={handleSelectIssue}
                 onOpenCreate={() => {
                   setCreateOpen(true);
