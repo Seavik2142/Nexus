@@ -711,18 +711,51 @@ export function IssueWorkspace() {
             ) : activeSection === "home" ? (
               <HomeDashboardView
                 userName={authState?.user.name ?? null}
+                currentUserId={currentUserId}
                 workspaceName={
                   authState?.workspaces[0]?.name ?? "Nexus Engineering"
                 }
                 issues={issues}
+                users={users}
+                projects={projects}
+                projectProgressMap={projectProgressMap}
                 onSelectIssue={handleSelectIssue}
-                onOpenCreate={() => setCreateOpen(true)}
+                onSelectProject={(projectId) => {
+                  setActiveProjectId(projectId);
+                  setLabelFilter("");
+                  setStatusFilter("all");
+                  setActiveSection("work_items");
+                  handleCloseDetail();
+                }}
+                onOpenCreate={() => {
+                  setCreateOpen(true);
+                  setCreateError(null);
+                }}
+                onOpenCreateProject={() => setCreateProjectOpen(true)}
                 onJumpToStatus={(status) => {
                   setStatusFilter(status);
                   setActiveSection("work_items");
                   setLayoutMode("list");
                 }}
                 onOpenWorkItems={() => setActiveSection("work_items")}
+                onOpenBoard={() => {
+                  setActiveSection("work_items");
+                  setLayoutMode("board");
+                  handleCloseDetail();
+                }}
+                onOpenMyTasks={() => {
+                  setActiveSection("my_tasks");
+                  setStatusFilter("all");
+                  handleCloseDetail();
+                }}
+                onOpenInbox={() => {
+                  setActiveSection("inbox");
+                  handleCloseDetail();
+                }}
+                onOpenMembers={() => {
+                  setActiveSection("members");
+                  handleCloseDetail();
+                }}
               />
             ) : activeSection === "inbox" ? (
               <IntakeView
