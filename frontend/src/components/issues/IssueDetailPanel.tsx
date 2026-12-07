@@ -295,8 +295,8 @@ function IssueDetailLoaded({
 
   return (
     <div className="animate-panel-in flex h-full flex-col bg-[var(--plane-canvas)]">
-      {/* Detail Breadcrumb Header (52px aligned with workspace topbar) */}
-      <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-5">
+      {/* Detail Breadcrumb Header (54px aligned with workspace navbar) */}
+      <header className="flex h-[54px] shrink-0 items-center justify-between gap-3 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-5">
         <div className="flex min-w-0 items-center gap-1.5 text-xs">
           {issue.parent && (
             <>
