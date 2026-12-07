@@ -3,20 +3,15 @@
 import { useMemo, useState } from "react";
 import {
   AnalyticsIcon,
-  CheckIcon,
   EditIcon,
   FilterSlidersIcon,
-  IntakeIcon,
   PageDocIcon,
   PlusIcon,
   PriorityIcon,
   SearchIcon,
-  SpinnerIcon,
   StatusIcon,
   TrashIcon,
 } from "@/components/icons/IssueIcons";
-import { EmptyState, ErrorBanner } from "@/components/ui/StateViews";
-import { getErrorMessage, issuesApi } from "@/lib/api";
 import {
   getInitials,
   ISSUE_PRIORITIES,
@@ -24,153 +19,7 @@ import {
 } from "@/lib/issue-meta";
 import type { IssueStatus, IssueSummary, TeamMember } from "@/types/issue";
 
-/* ------------------------- 1. INTAKE (TRIAGE) VIEW ------------------------ */
-
-interface IntakeViewProps {
-  issues: IssueSummary[];
-  onSelectIssue: (key: string) => void;
-  onMutated: () => Promise<void>;
-}
-
-export function IntakeView({
-  issues,
-  onSelectIssue,
-  onMutated,
-}: IntakeViewProps) {
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-
-  const queue = issues.filter(
-    (i) => i.status === "backlog" || i.assignee_id === null,
-  );
-
-  async function triageItem(
-    item: IssueSummary,
-    nextStatus: IssueStatus,
-    label: string,
-  ) {
-    setError(null);
-    setFeedback(null);
-    setBusyId(item.id);
-    try {
-      await issuesApi.update(item.id, { status: nextStatus });
-      setFeedback(`${item.key} ${label}.`);
-      await onMutated();
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  return (
-    <div className="animate-fade-up mx-auto max-w-[1100px] space-y-5 p-5 sm:p-7">
-      <div>
-        <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--plane-text)]">
-          Intake &amp; Triage Queue
-        </h2>
-        <p className="mt-1 text-[13px] text-[var(--plane-text-secondary)]">
-          Review backlog or unassigned work items before committing them to your
-          active sprint.
-        </p>
-      </div>
-
-      {error && (
-        <ErrorBanner compact message={error} onDismiss={() => setError(null)} />
-      )}
-      {feedback && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-300">
-          <CheckIcon className="h-3.5 w-3.5" />
-          {feedback}
-        </div>
-      )}
-
-      {queue.length === 0 ? (
-        <EmptyState
-          icon={<IntakeIcon className="h-5 w-5" />}
-          title="Intake queue is empty"
-          description="Every work item has been triaged and assigned to an active workflow state."
-        />
-      ) : (
-        <div className="space-y-3">
-          {queue.map((item) => {
-            const isBusy = busyId === item.id;
-            return (
-              <div
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] p-4 transition hover:border-[var(--plane-border-strong)]"
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelectIssue(item.key)}
-                  className="min-w-0 flex-1 text-left"
-                >
-                  <div className="flex items-center gap-2 text-xs text-[var(--plane-text-muted)]">
-                    <StatusIcon status={item.status} className="h-3.5 w-3.5" />
-                    <span className="font-mono">{item.key}</span>
-                    <PriorityIcon
-                      priority={item.priority}
-                      className="h-3.5 w-3.5"
-                    />
-                    {!item.assignee && (
-                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-medium text-amber-600 dark:text-amber-300">
-                        Unassigned
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1.5 text-[14px] font-medium text-[var(--plane-text)] hover:text-[var(--plane-accent-text)]">
-                    {item.title}
-                  </p>
-                </button>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() =>
-                      void triageItem(item, "todo", "accepted to Todo")
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--plane-accent)] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)] disabled:opacity-50"
-                  >
-                    {isBusy && <SpinnerIcon className="h-3 w-3" />}
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() =>
-                      void triageItem(
-                        item,
-                        "in_progress",
-                        "started (In Progress)",
-                      )
-                    }
-                    className="rounded-lg border border-[var(--plane-border)] bg-[var(--plane-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)] disabled:opacity-50"
-                  >
-                    Start
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() =>
-                      void triageItem(item, "canceled", "declined (Canceled)")
-                    }
-                    className="rounded-lg border border-[var(--plane-border)] px-3 py-1.5 text-xs text-[var(--plane-text-secondary)] transition hover:border-rose-500/35 hover:text-rose-500 disabled:opacity-50"
-                  >
-                    Decline
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ---------------------------- 2. ANALYTICS VIEW --------------------------- */
+/* ---------------------------- 1. ANALYTICS VIEW --------------------------- */
 
 interface AnalyticsViewProps {
   issues: IssueSummary[];
