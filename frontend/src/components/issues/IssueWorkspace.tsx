@@ -3,27 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AnalyticsIcon,
-  BoardViewIcon,
-  CalendarIcon,
   CommentIcon,
-  CycleIcon,
-  FilterSlidersIcon,
-  LayersIcon,
-  ListViewIcon,
-  MenuIcon,
-  ModuleIcon,
-  PageDocIcon,
   PlusIcon,
   PriorityIcon,
-  RefreshIcon,
   SearchIcon,
   SpinnerIcon,
-  SpreadsheetIcon,
   StatusIcon,
   SubIssueIcon,
-  TagIcon,
-  TimelineIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
@@ -32,6 +18,11 @@ import {
   type CommandViewMode,
 } from "@/components/issues/CommandPalette";
 import { IssueDetailPanel } from "@/components/issues/IssueDetailPanel";
+import {
+  PROJECT_SECTION_SET,
+  SECTION_TITLES,
+  WorkspaceNavbar,
+} from "@/components/issues/WorkspaceNavbar";
 import {
   type PlaneSection,
   WorkspaceSidebar,
@@ -100,61 +91,6 @@ const GROUP_ORDER: IssueStatus[] = [
   "done",
   "canceled",
 ];
-
-const SECTION_TITLES: Record<PlaneSection, string> = {
-  home: "Home",
-  inbox: "Inbox",
-  my_tasks: "My tasks",
-  members: "Members",
-  work_items: "Work Items",
-  cycles: "Cycles",
-  modules: "Modules",
-  views: "Views",
-  pages: "Pages",
-  analytics: "Analytics",
-  settings: "Settings",
-};
-
-const PROJECT_SUB_TABS: Array<{
-  id: PlaneSection;
-  label: string;
-  icon: React.ReactNode;
-}> = [
-  {
-    id: "work_items",
-    label: "Work Items",
-    icon: <LayersIcon className="h-3.5 w-3.5" />,
-  },
-  {
-    id: "cycles",
-    label: "Cycles",
-    icon: <CycleIcon className="h-3.5 w-3.5" />,
-  },
-  {
-    id: "modules",
-    label: "Modules",
-    icon: <ModuleIcon className="h-3.5 w-3.5" />,
-  },
-  {
-    id: "views",
-    label: "Views",
-    icon: <FilterSlidersIcon className="h-3.5 w-3.5" />,
-  },
-  {
-    id: "pages",
-    label: "Pages",
-    icon: <PageDocIcon className="h-3.5 w-3.5" />,
-  },
-  {
-    id: "analytics",
-    label: "Analytics",
-    icon: <AnalyticsIcon className="h-3.5 w-3.5" />,
-  },
-];
-
-const PROJECT_SECTION_SET = new Set<PlaneSection>(
-  PROJECT_SUB_TABS.map((t) => t.id),
-);
 
 function filterIssuesForProject(
   issues: IssueSummary[],
@@ -655,211 +591,45 @@ export function IssueWorkspace() {
 
       {/* Right Workspace Area */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Top Breadcrumb & Controls Header (54px aligned with sidebar) */}
-        <header className="flex h-[54px] shrink-0 items-center justify-between gap-3 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setMobileRailOpen(true)}
-              aria-label="Open workspace navigation"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--plane-border)] text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-border-strong)] hover:text-[var(--plane-text)] lg:hidden"
-            >
-              <MenuIcon className="h-4 w-4" />
-            </button>
-
-            <div className="flex min-w-0 items-center gap-2">
-              {isInProjectView ? (
-                <>
-                  <span className="hidden rounded bg-[var(--plane-accent-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--plane-accent-text)] sm:inline-block">
-                    {activeProject.key}
-                  </span>
-                  <span className="hidden truncate text-[13.5px] font-medium text-[var(--plane-text-secondary)] sm:inline">
-                    {activeProject.name}
-                  </span>
-                  <span className="hidden text-[var(--plane-text-muted)] sm:inline">
-                    /
-                  </span>
-                </>
-              ) : null}
-              <h1 className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--plane-text)]">
-                {SECTION_TITLES[activeSection]}
-              </h1>
-            </div>
-
-            {showWorkItemControls && (
-              <span className="rounded-md bg-[var(--plane-elevated)] px-2 py-0.5 font-mono text-[12px] tabular-nums text-[var(--plane-text-secondary)]">
-                {filteredIssues.length}
-              </span>
-            )}
-
-            {labelFilter && (
-              <span className="hidden items-center gap-1 rounded-full border border-[var(--plane-accent)]/35 bg-[var(--plane-accent-soft)] px-2 py-0.5 text-[11px] text-[var(--plane-accent-text)] sm:inline-flex">
-                <TagIcon className="h-3 w-3" />
-                {workspaceLabels.find((l) => String(l.id) === labelFilter)
-                  ?.name ?? "Label"}
-                <button
-                  type="button"
-                  onClick={() => setLabelFilter("")}
-                  aria-label="Clear label filter"
-                  className="ml-0.5 hover:text-[var(--plane-text)]"
-                >
-                  <XIcon className="h-3 w-3" />
-                </button>
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {showWorkItemControls && (
-              <>
-                <div className="relative hidden w-40 md:block xl:w-48">
-                  <SearchIcon className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[var(--plane-text-muted)]" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filter work items..."
-                    className="w-full rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] py-1.5 pl-8 pr-6 text-xs text-[var(--plane-text)] placeholder:text-[var(--plane-text-muted)] focus:border-[var(--plane-accent)] focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
-                      className="absolute right-1.5 top-1.5 rounded p-0.5 text-[var(--plane-text-muted)] hover:text-[var(--plane-text)]"
-                    >
-                      <XIcon className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-
-                {/* 5-Way Layout Switcher: List | Kanban | Table | Calendar | Timeline */}
-                <div
-                  role="tablist"
-                  aria-label="Work items layout"
-                  className="flex items-center rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] p-0.5 text-[11.5px]"
-                >
-                  {(
-                    [
-                      {
-                        id: "list",
-                        label: "List",
-                        icon: <ListViewIcon className="h-3.5 w-3.5" />,
-                      },
-                      {
-                        id: "board",
-                        label: "Kanban",
-                        icon: <BoardViewIcon className="h-3.5 w-3.5" />,
-                      },
-                      {
-                        id: "spreadsheet",
-                        label: "Table",
-                        icon: <SpreadsheetIcon className="h-3.5 w-3.5" />,
-                      },
-                      {
-                        id: "calendar",
-                        label: "Calendar",
-                        icon: <CalendarIcon className="h-3.5 w-3.5" />,
-                      },
-                      {
-                        id: "timeline",
-                        label: "Timeline",
-                        icon: <TimelineIcon className="h-3.5 w-3.5" />,
-                      },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={layoutMode === tab.id}
-                      title={tab.label}
-                      onClick={() => {
-                        setLayoutMode(tab.id);
-                        if (tab.id !== "list") {
-                          handleCloseDetail();
-                        }
-                      }}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium transition duration-150 ${
-                        layoutMode === tab.id
-                          ? "bg-[var(--plane-accent)] text-white shadow-xs"
-                          : "text-[var(--plane-text-secondary)] hover:text-[var(--plane-text)]"
-                      }`}
-                    >
-                      {tab.icon}
-                      <span className="hidden 2xl:inline">{tab.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void loadIssues(undefined, false)}
-              title="Refresh data"
-              aria-label="Refresh data"
-              className="rounded-lg p-1.5 text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
-            >
-              <RefreshIcon className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCreateOpen(true);
-                setCreateError(null);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--plane-accent)] px-3 py-1.5 text-xs font-medium text-white shadow-[0_1px_10px_rgba(63,118,255,0.35)] transition hover:bg-[var(--plane-accent-hover)] active:scale-[0.98]"
-            >
-              <PlusIcon className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Add Work Item</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Sleek Project Sub-Navigation Bar when viewing any Project */}
-        {isInProjectView && (
-          <div
-            role="tablist"
-            aria-label={`${activeProject.name} views`}
-            className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4 py-1.5"
-          >
-            {PROJECT_SUB_TABS.map((tab) => {
-              const active = activeSection === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setActiveSection(tab.id);
-                    if (tab.id !== "work_items") {
-                      handleCloseDetail();
-                    }
-                  }}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                    active
-                      ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
-                      : "text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
-                  }`}
-                >
-                  <span
-                    className={
-                      active
-                        ? "text-[var(--plane-accent-text)]"
-                        : "text-[var(--plane-text-muted)]"
-                    }
-                  >
-                    {tab.icon}
-                  </span>
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <WorkspaceNavbar
+          activeSection={activeSection}
+          activeProject={activeProject}
+          isInProjectView={isInProjectView}
+          showWorkItemControls={showWorkItemControls}
+          filteredCount={filteredIssues.length}
+          searchQuery={searchQuery}
+          statusFilter={statusFilter}
+          labelFilter={labelFilter}
+          workspaceLabels={workspaceLabels}
+          layoutMode={layoutMode}
+          theme={theme}
+          refreshing={issuesLoading}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
+          onOpenMobileMenu={() => setMobileRailOpen(true)}
+          onSelectSection={(section) => {
+            setActiveSection(section);
+            if (section !== "work_items") {
+              handleCloseDetail();
+            }
+          }}
+          onSearchChange={setSearchQuery}
+          onStatusFilterChange={setStatusFilter}
+          onLabelFilterChange={setLabelFilter}
+          onLayoutModeChange={(mode) => {
+            setLayoutMode(mode);
+            if (mode !== "list") {
+              handleCloseDetail();
+            }
+          }}
+          onToggleTheme={toggleTheme}
+          onRefresh={() => void loadIssues(undefined, false)}
+          onOpenCommand={() => setCommandOpen(true)}
+          onOpenCreate={() => {
+            setCreateOpen(true);
+            setCreateError(null);
+          }}
+        />
 
         {/* Main Content + Optional Right Work Item Detail Drawer */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
