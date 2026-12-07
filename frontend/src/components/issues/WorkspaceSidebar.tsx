@@ -3,26 +3,31 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  CheckCircleIcon,
+  AgentPlaneIcon,
+  AutomationsIcon,
   ChevronDownIcon,
   ComposeIcon,
+  CubeIcon,
+  CustomizeIcon,
+  FocusTargetIcon,
   HomeIcon,
   IntakeIcon,
+  IssuesStackIcon,
+  LayersIcon,
   MoonIcon,
-  PlusIcon,
-  ProjectProgressPie,
+  MoreDotsIcon,
+  PageDocIcon,
+  PullRequestIcon,
   SearchIcon,
   SettingsIcon,
   SidebarPanelIcon,
   SunIcon,
+  TeamSquareIcon,
   UserPlusIcon,
   UsersGroupIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
-import {
-  ProjectIcon,
-  type WorkspaceProject,
-} from "@/components/plane/SidebarActionModals";
+import type { SidebarPreferences } from "@/components/workspace/SidebarFeatureViews";
 import { getInitials } from "@/lib/issue-meta";
 import type { PlaneTheme } from "@/lib/use-plane-theme";
 import type { AuthMeResponse } from "@/types/auth";
@@ -31,13 +36,18 @@ export type PlaneSection =
   | "home"
   | "inbox"
   | "my_tasks"
-  | "members"
+  | "reviews"
+  | "pages"
+  | "agent"
+  | "projects"
   | "work_items"
   | "cycles"
   | "modules"
   | "views"
-  | "pages"
+  | "automations"
   | "analytics"
+  | "members"
+  | "teams"
   | "settings";
 
 export const APP_VERSION = "v0.1.0";
@@ -46,45 +56,32 @@ interface WorkspaceSidebarProps {
   collapsed: boolean;
   mobileOpen: boolean;
   activeSection: PlaneSection;
-  projects: WorkspaceProject[];
-  activeProjectId: string;
-  projectProgressMap: Record<string, number>;
+  prefs: SidebarPreferences;
   authState: AuthMeResponse | null;
   apiOnline: boolean;
   theme: PlaneTheme;
   counts: {
     inbox: number;
     myTasks: number;
+    reviews: number;
     members: number;
   };
   onToggleCollapse: () => void;
   onToggleTheme: () => void;
   onCloseMobile: () => void;
   onSelectSection: (section: PlaneSection) => void;
-  onSelectProject: (projectId: string) => void;
-  onOpenCreateProject: () => void;
   onOpenCreateWorkItem: () => void;
   onOpenInvitePeople: () => void;
+  onOpenCustomizeSidebar: () => void;
   onOpenCommand: () => void;
   onOpenAuth: () => void;
 }
-
-const PROJECT_SECTIONS: Set<PlaneSection> = new Set([
-  "work_items",
-  "cycles",
-  "modules",
-  "views",
-  "pages",
-  "analytics",
-]);
 
 export function WorkspaceSidebar({
   collapsed,
   mobileOpen,
   activeSection,
-  projects,
-  activeProjectId,
-  projectProgressMap,
+  prefs,
   authState,
   apiOnline,
   theme,
@@ -93,22 +90,28 @@ export function WorkspaceSidebar({
   onToggleTheme,
   onCloseMobile,
   onSelectSection,
-  onSelectProject,
-  onOpenCreateProject,
   onOpenCreateWorkItem,
   onOpenInvitePeople,
+  onOpenCustomizeSidebar,
   onOpenCommand,
   onOpenAuth,
 }: WorkspaceSidebarProps) {
-  const [projectsOpen, setProjectsOpen] = useState(true);
+  const [workspaceGroupOpen, setWorkspaceGroupOpen] = useState(true);
+  const [teamsGroupOpen, setTeamsGroupOpen] = useState(true);
+  const [primaryTeamOpen, setPrimaryTeamOpen] = useState(true);
+  const [activeNavScope, setActiveNavScope] = useState<"workspace" | "team">(
+    "workspace",
+  );
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const moreRef = useRef<HTMLDivElement | null>(null);
 
   const workspaceName = authState?.workspaces[0]?.name ?? "Nexus Engineering";
   const workspaceRole = authState?.workspaces[0]?.role ?? null;
-  const userName = authState?.user.name ?? "Nexus Admin";
+  const userName = authState?.user.name ?? "Mao Seavik";
   const userInitials = getInitials(userName);
-  const isInProjectView = PROJECT_SECTIONS.has(activeSection);
 
   useEffect(() => {
     if (!workspaceMenuOpen) return;
@@ -128,37 +131,125 @@ export function WorkspaceSidebar({
     };
   }, [workspaceMenuOpen]);
 
-  const primaryNav: Array<{
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+    function handleOutsideClick(e: MouseEvent) {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreMenuOpen(false);
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setMoreMenuOpen(false);
+    }
+    window.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [moreMenuOpen]);
+
+  type SidebarNavItem = {
     id: PlaneSection;
     label: string;
     icon: React.ReactNode;
     badge?: number;
-    pillBadge?: boolean;
+    visible: boolean;
+  };
+
+  const allPersonalItems: SidebarNavItem[] = [
+    {
+      id: "inbox",
+      label: "Inbox",
+      icon: <IntakeIcon className="h-[16px] w-[16px] shrink-0" />,
+      badge: counts.inbox,
+      visible: true,
+    },
+    {
+      id: "my_tasks",
+      label: "My issues",
+      icon: <FocusTargetIcon className="h-[16px] w-[16px] shrink-0" />,
+      visible: true,
+    },
+    {
+      id: "reviews",
+      label: "Reviews",
+      icon: <PullRequestIcon className="h-[16px] w-[16px] shrink-0" />,
+      badge: counts.reviews,
+      visible: prefs.showReviews,
+    },
+    {
+      id: "pages",
+      label: "Documents",
+      icon: <PageDocIcon className="h-[16px] w-[16px] shrink-0" />,
+      visible: prefs.showDocuments,
+    },
+    {
+      id: "agent",
+      label: "Agent",
+      icon: <AgentPlaneIcon className="h-[16px] w-[16px] shrink-0" />,
+      visible: prefs.showAgent,
+    },
+  ];
+  const personalItems = allPersonalItems.filter((item) => item.visible);
+
+  const allWorkspaceItems: SidebarNavItem[] = [
+    {
+      id: "home",
+      label: "Home",
+      icon: <HomeIcon className="h-[16px] w-[16px] shrink-0" />,
+      visible: true,
+    },
+    {
+      id: "projects",
+      label: "Projects",
+      icon: <CubeIcon className="h-[16px] w-[16px] shrink-0" />,
+      visible: true,
+    },
+    {
+      id: "views",
+      label: "Views",
+      icon: <LayersIcon className="h-[16px] w-[16px] shrink-0" />,
+      visible: prefs.showViews,
+    },
+    {
+      id: "automations",
+      label: "Automations",
+      icon: <AutomationsIcon className="h-[16px] w-[16px] shrink-0" />,
+      visible: prefs.showAutomations,
+    },
+  ];
+  const workspaceItems = allWorkspaceItems.filter((item) => item.visible);
+
+  const teamItems: Array<{
+    id: PlaneSection;
+    label: string;
+    icon: React.ReactNode;
   }> = [
     {
       id: "home",
       label: "Home",
-      icon: <HomeIcon className="h-[17px] w-[17px] shrink-0" />,
+      icon: <HomeIcon className="h-[15px] w-[15px] shrink-0" />,
     },
     {
-      id: "inbox",
-      label: "Inbox",
-      icon: <IntakeIcon className="h-[17px] w-[17px] shrink-0" />,
-      badge: counts.inbox,
-      pillBadge: true,
+      id: "work_items",
+      label: "Issues",
+      icon: <IssuesStackIcon className="h-[15px] w-[15px] shrink-0" />,
     },
     {
-      id: "my_tasks",
-      label: "My tasks",
-      icon: <CheckCircleIcon className="h-[17px] w-[17px] shrink-0" />,
-      badge: counts.myTasks,
+      id: "projects",
+      label: "Projects",
+      icon: <CubeIcon className="h-[15px] w-[15px] shrink-0" />,
     },
     {
-      id: "members",
-      label: "Members",
-      icon: <UsersGroupIcon className="h-[17px] w-[17px] shrink-0" />,
+      id: "views",
+      label: "Views",
+      icon: <LayersIcon className="h-[15px] w-[15px] shrink-0" />,
     },
   ];
+
+  const isMoreActive =
+    moreMenuOpen || activeSection === "members" || activeSection === "teams";
 
   return (
     <>
@@ -173,13 +264,13 @@ export function WorkspaceSidebar({
         aria-label="Workspace sidebar"
         className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r border-[var(--plane-border)] bg-[var(--plane-sidebar)] transition-[width,transform] duration-200 ease-out lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
-        } ${collapsed ? "w-[260px] lg:w-[68px]" : "w-[260px]"}`}
+        } ${collapsed ? "w-[256px] lg:w-[64px]" : "w-[256px]"}`}
       >
-        {/* Top Row: Workspace Switcher (left) + Search & User Initials Avatar (right) */}
+        {/* Top Row: Workspace Switcher (left) + Search & User Avatar (right) */}
         <div
           ref={menuRef}
           className={`relative flex h-[54px] shrink-0 items-center ${
-            collapsed ? "justify-center px-2.5" : "justify-between gap-2 px-3.5"
+            collapsed ? "justify-center px-2" : "justify-between gap-2 px-3"
           }`}
         >
           {!collapsed ? (
@@ -195,17 +286,19 @@ export function WorkspaceSidebar({
                     : "hover:bg-[var(--plane-hover)]"
                 }`}
               >
-                <span className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--plane-text)]">
+                <span className="truncate text-[13.5px] font-semibold tracking-[-0.015em] text-[var(--plane-text)]">
                   {workspaceName}
                 </span>
                 <ChevronDownIcon
                   className={`h-3.5 w-3.5 shrink-0 text-[var(--plane-text-muted)] transition-transform duration-150 group-hover:text-[var(--plane-text)] ${
-                    workspaceMenuOpen ? "rotate-180 text-[var(--plane-text)]" : "rotate-0"
+                    workspaceMenuOpen
+                      ? "rotate-180 text-[var(--plane-text)]"
+                      : "rotate-0"
                   }`}
                 />
               </button>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={onOpenCommand}
@@ -213,25 +306,21 @@ export function WorkspaceSidebar({
                   aria-label="Search workspace"
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 >
-                  <SearchIcon className="h-[17px] w-[17px]" />
+                  <SearchIcon className="h-[16px] w-[16px]" />
                 </button>
 
                 <button
                   type="button"
                   onClick={onOpenAuth}
-                  title={
-                    authState
-                      ? `${authState.user.name} · Account & sessions`
-                      : "Sign in & manage sessions"
-                  }
+                  title={`${userName} · Account & sessions`}
                   aria-label="Account and sessions"
-                  className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[var(--plane-elevated)] text-[11.5px] font-semibold text-[var(--plane-text)] ring-1 ring-[var(--plane-border)] transition hover:ring-[var(--plane-border-strong)]"
+                  className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[var(--plane-elevated)] text-[11px] font-semibold text-[var(--plane-text)] ring-1 ring-[var(--plane-border)] transition hover:ring-[var(--plane-border-strong)]"
                 >
                   {userInitials}
                   {authState && (
                     <span
                       aria-hidden="true"
-                      className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--plane-sidebar)]"
+                      className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[var(--plane-sidebar)]"
                     />
                   )}
                 </button>
@@ -252,7 +341,7 @@ export function WorkspaceSidebar({
               onClick={onToggleCollapse}
               title="Expand sidebar ([)"
               aria-label="Expand sidebar"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--plane-elevated)] text-[12px] font-semibold text-[var(--plane-text)] ring-1 ring-[var(--plane-border)] transition hover:ring-[var(--plane-accent)]"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--plane-elevated)] text-[11.5px] font-semibold text-[var(--plane-text)] ring-1 ring-[var(--plane-border)] transition hover:ring-[var(--plane-accent)]"
             >
               {userInitials}
             </button>
@@ -262,9 +351,8 @@ export function WorkspaceSidebar({
           {workspaceMenuOpen && !collapsed && (
             <div
               role="menu"
-              className="animate-modal-in absolute top-[52px] left-2.5 z-50 w-[244px] overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
+              className="animate-modal-in absolute top-[52px] left-2.5 z-50 w-[240px] overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
             >
-              {/* Workspace Identity Header */}
               <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#3F76FF] to-[#2758D8] text-[12px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
                   {getInitials(workspaceName).slice(0, 1)}
@@ -297,7 +385,6 @@ export function WorkspaceSidebar({
 
               <div className="my-1 border-t border-[var(--plane-border)]" />
 
-              {/* Workspace Management Group */}
               <div className="space-y-0.5">
                 <button
                   type="button"
@@ -308,7 +395,7 @@ export function WorkspaceSidebar({
                   }}
                   className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 >
-                  <SettingsIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                  <SettingsIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                   <span>Workspace settings</span>
                 </button>
 
@@ -321,7 +408,7 @@ export function WorkspaceSidebar({
                   }}
                   className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 >
-                  <UserPlusIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                  <UserPlusIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                   <span>Invite &amp; manage people</span>
                 </button>
 
@@ -334,14 +421,13 @@ export function WorkspaceSidebar({
                   }}
                   className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 >
-                  <UsersGroupIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                  <UsersGroupIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                   <span>Switch workspace &amp; account</span>
                 </button>
               </div>
 
               <div className="my-1 border-t border-[var(--plane-border)]" />
 
-              {/* Quick Actions & Preferences Group */}
               <div className="space-y-0.5">
                 <button
                   type="button"
@@ -353,7 +439,7 @@ export function WorkspaceSidebar({
                   className="group flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 >
                   <span className="inline-flex items-center gap-2.5">
-                    <ComposeIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                    <ComposeIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                     <span>New work item</span>
                   </span>
                   <kbd className="rounded border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--plane-text-muted)]">
@@ -372,9 +458,9 @@ export function WorkspaceSidebar({
                 >
                   <span className="inline-flex items-center gap-2.5">
                     {theme === "dark" ? (
-                      <SunIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                      <SunIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                     ) : (
-                      <MoonIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                      <MoonIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                     )}
                     <span>Appearance</span>
                   </span>
@@ -393,7 +479,7 @@ export function WorkspaceSidebar({
                   className="group hidden w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] lg:flex"
                 >
                   <span className="inline-flex items-center gap-2.5">
-                    <SidebarPanelIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                    <SidebarPanelIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                     <span>Collapse sidebar</span>
                   </span>
                   <kbd className="rounded border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--plane-text-muted)]">
@@ -404,43 +490,29 @@ export function WorkspaceSidebar({
 
               <div className="my-1 border-t border-[var(--plane-border)]" />
 
-              {/* Footer Navigation */}
               <Link
                 href="/"
                 role="menuitem"
                 onClick={() => setWorkspaceMenuOpen(false)}
                 className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
               >
-                <HomeIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                <HomeIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
                 <span>Product Home</span>
               </Link>
             </div>
           )}
         </div>
 
-        {/* Scrollable Primary Nav + Projects */}
+        {/* Main Scrollable Navigation */}
         <nav
-          aria-label="Main workspace navigation"
-          className={`min-h-0 flex-1 overflow-y-auto pt-2 pb-4 ${
-            collapsed ? "space-y-3 px-2.5" : "space-y-6 px-3"
+          aria-label="Primary sidebar navigation"
+          className={`min-h-0 flex-1 overflow-y-auto pt-1 pb-4 ${
+            collapsed ? "space-y-3 px-2" : "space-y-5 px-2.5"
           }`}
         >
-          {/* Collapsed quick search trigger */}
-          {collapsed && (
-            <button
-              type="button"
-              onClick={onOpenCommand}
-              title="Search & commands (⌘K)"
-              aria-label="Search workspace"
-              className="flex h-9 w-full items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
-            >
-              <SearchIcon className="h-4 w-4" />
-            </button>
-          )}
-
-          {/* Primary 4 Items: Home, Inbox, My tasks, Members */}
-          <div className="space-y-1">
-            {primaryNav.map((item) => {
+          {/* Section 1: Personal Stack (Inbox, My issues, Reviews, Documents, Agent) */}
+          <div className="space-y-0.5">
+            {personalItems.map((item) => {
               const active = activeSection === item.id;
               return (
                 <button
@@ -450,12 +522,12 @@ export function WorkspaceSidebar({
                   title={collapsed ? item.label : undefined}
                   className={`group relative flex w-full items-center rounded-lg transition duration-150 ${
                     collapsed
-                      ? "h-9 justify-center px-0"
-                      : "h-9 gap-3 px-2.5 text-left"
+                      ? "h-8 justify-center px-0"
+                      : "h-[34px] gap-2.5 px-2.5 text-left"
                   } ${
                     active
-                      ? "bg-[var(--plane-elevated)] font-semibold text-[var(--plane-text)]"
-                      : "font-medium text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                      ? "bg-[var(--plane-elevated)] font-medium text-[var(--plane-text)]"
+                      : "font-normal text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                   }`}
                 >
                   <span
@@ -473,28 +545,20 @@ export function WorkspaceSidebar({
                       <span className="min-w-0 flex-1 truncate text-[13.5px] leading-5 tracking-[-0.008em]">
                         {item.label}
                       </span>
-
-                      {typeof item.badge === "number" &&
-                        item.badge > 0 &&
-                        (item.pillBadge ? (
-                          <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#111827] px-1.5 font-mono text-[11px] font-semibold tabular-nums text-white dark:bg-[#F4F6F9] dark:text-[#111317]">
-                            {item.badge}
-                          </span>
-                        ) : (
-                          <span className="pr-0.5 font-mono text-[12px] font-medium tabular-nums text-[var(--plane-text-muted)]">
-                            {item.badge}
-                          </span>
-                        ))}
+                      {typeof item.badge === "number" && item.badge > 0 && (
+                        <span className="pr-0.5 font-mono text-[12px] font-normal tabular-nums text-[var(--plane-text-muted)]">
+                          {item.badge}
+                        </span>
+                      )}
                     </>
                   )}
 
                   {collapsed &&
-                    item.pillBadge &&
                     typeof item.badge === "number" &&
                     item.badge > 0 && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-1.5 right-2 h-2 w-2 rounded-full bg-[#111827] dark:bg-[#F4F6F9]"
+                        className="absolute top-1.5 right-2 h-1.5 w-1.5 rounded-full bg-[var(--plane-accent)]"
                       />
                     )}
                 </button>
@@ -502,51 +566,40 @@ export function WorkspaceSidebar({
             })}
           </div>
 
-          {/* Projects Section: Projects ⌄  + */}
+          {/* Section 2: Workspace Group (Home, Projects, Views, Automations, ••• More) */}
           {!collapsed ? (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between px-2.5">
-                <button
-                  type="button"
-                  onClick={() => setProjectsOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 py-1 text-[13px] font-semibold tracking-[-0.01em] text-[var(--plane-text)] transition hover:opacity-85"
-                >
-                  <span>Projects</span>
-                  <ChevronDownIcon
-                    className={`h-3.5 w-3.5 text-[var(--plane-text-muted)] transition-transform duration-200 ${
-                      projectsOpen ? "rotate-0" : "-rotate-90"
-                    }`}
-                  />
-                </button>
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => setWorkspaceGroupOpen((prev) => !prev)}
+                className="group flex w-full items-center gap-1 rounded-md px-2.5 py-1 text-left text-[12px] font-medium text-[var(--plane-text-muted)] transition hover:text-[var(--plane-text-secondary)]"
+              >
+                <span>Workspace</span>
+                <ChevronDownIcon
+                  className={`h-3 w-3 transition-transform duration-150 ${
+                    workspaceGroupOpen ? "rotate-0" : "-rotate-90"
+                  }`}
+                />
+              </button>
 
-                <button
-                  type="button"
-                  onClick={onOpenCreateProject}
-                  title="Create new project"
-                  aria-label="Create new project"
-                  className="rounded-md p-1 text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
-                >
-                  <PlusIcon className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="collapsible-grid" data-open={projectsOpen}>
-                <div className="collapsible-inner space-y-1 pt-0.5">
-                  {projects.map((project) => {
+              {workspaceGroupOpen && (
+                <div className="space-y-0.5">
+                  {workspaceItems.map((item) => {
                     const active =
-                      isInProjectView && activeProjectId === project.id;
-                    const progressPct = projectProgressMap[project.id] ?? 0;
-
+                      activeSection === item.id &&
+                      activeNavScope === "workspace";
                     return (
                       <button
-                        key={project.id}
+                        key={item.id}
                         type="button"
-                        onClick={() => onSelectProject(project.id)}
-                        title={`${project.name} (${project.key}) · ${progressPct}% completed`}
-                        className={`group flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left transition duration-150 ${
+                        onClick={() => {
+                          setActiveNavScope("workspace");
+                          onSelectSection(item.id);
+                        }}
+                        className={`group flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition duration-150 ${
                           active
-                            ? "bg-[var(--plane-elevated)] font-semibold text-[var(--plane-text)]"
-                            : "font-medium text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                            ? "bg-[var(--plane-elevated)] font-medium text-[var(--plane-text)]"
+                            : "font-normal text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                         }`}
                       >
                         <span
@@ -556,85 +609,225 @@ export function WorkspaceSidebar({
                               : "text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]"
                           }
                         >
-                          <ProjectIcon
-                            icon={project.icon}
-                            className="h-[17px] w-[17px] shrink-0"
-                          />
+                          {item.icon}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-[13.5px] leading-5 tracking-[-0.008em]">
-                          {project.name}
+                          {item.label}
                         </span>
-                        <ProjectProgressPie
-                          percent={progressPct}
-                          className={`h-4 w-4 shrink-0 transition ${
-                            active
-                              ? "text-[var(--plane-text-secondary)]"
-                              : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text-secondary)]"
-                          }`}
-                        />
                       </button>
                     );
                   })}
+
+                  {/* ••• More Button + Floating Popover (Members, Teams, Customize sidebar...) */}
+                  <div ref={moreRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setMoreMenuOpen((prev) => !prev)}
+                      aria-expanded={moreMenuOpen}
+                      aria-haspopup="menu"
+                      className={`group flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition duration-150 ${
+                        isMoreActive
+                          ? "bg-[var(--plane-elevated)] font-medium text-[var(--plane-text)]"
+                          : "font-normal text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                      }`}
+                    >
+                      <MoreDotsIcon
+                        className={`h-[16px] w-[16px] shrink-0 transition ${
+                          isMoreActive
+                            ? "text-[var(--plane-text)]"
+                            : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]"
+                        }`}
+                      />
+                      <span className="min-w-0 flex-1 truncate text-[13.5px] leading-5 tracking-[-0.008em]">
+                        More
+                      </span>
+                    </button>
+
+                    {moreMenuOpen && (
+                      <div
+                        role="menu"
+                        className="animate-modal-in absolute top-[38px] left-0 z-50 w-[212px] overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
+                      >
+                        <div className="space-y-0.5">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setMoreMenuOpen(false);
+                              onSelectSection("members");
+                            }}
+                            className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
+                              activeSection === "members"
+                                ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
+                                : "text-[var(--plane-text)] hover:bg-[var(--plane-hover)]"
+                            }`}
+                          >
+                            <UsersGroupIcon className="h-4 w-4 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
+                            <span>Members</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setMoreMenuOpen(false);
+                              onSelectSection("teams");
+                            }}
+                            className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
+                              activeSection === "teams"
+                                ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
+                                : "text-[var(--plane-text)] hover:bg-[var(--plane-hover)]"
+                            }`}
+                          >
+                            <TeamSquareIcon className="h-4 w-4 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
+                            <span>Teams</span>
+                          </button>
+                        </div>
+
+                        <div className="my-1.5 border-t border-[var(--plane-border)]" />
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreMenuOpen(false);
+                            onOpenCustomizeSidebar();
+                          }}
+                          className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-[var(--plane-text)] transition hover:bg-[var(--plane-hover)]"
+                        >
+                          <CustomizeIcon className="h-4 w-4 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
+                          <span>Customize sidebar...</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           ) : (
-            <div className="space-y-1 border-t border-[var(--plane-border)] pt-2.5">
-              {projects.map((project) => {
-                const active =
-                  isInProjectView && activeProjectId === project.id;
+            <div className="space-y-0.5 border-t border-[var(--plane-border)] pt-2.5">
+              {workspaceItems.map((item) => {
+                const active = activeSection === item.id;
                 return (
                   <button
-                    key={project.id}
+                    key={item.id}
                     type="button"
-                    onClick={() => onSelectProject(project.id)}
-                    title={`${project.name} (${project.key})`}
-                    aria-label={project.name}
-                    className={`flex h-9 w-full items-center justify-center rounded-lg transition ${
+                    onClick={() => onSelectSection(item.id)}
+                    title={item.label}
+                    aria-label={item.label}
+                    className={`flex h-8 w-full items-center justify-center rounded-lg transition ${
                       active
                         ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
                         : "text-[var(--plane-text-muted)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                     }`}
                   >
-                    <ProjectIcon icon={project.icon} className="h-4 w-4" />
+                    {item.icon}
                   </button>
                 );
               })}
+            </div>
+          )}
 
+          {/* Section 3: Your teams Tree */}
+          {prefs.showTeams && !collapsed && (
+            <div className="space-y-1">
               <button
                 type="button"
-                onClick={onOpenCreateProject}
-                title="Create project"
-                aria-label="Create project"
-                className="flex h-9 w-full items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                onClick={() => setTeamsGroupOpen((prev) => !prev)}
+                className="group flex w-full items-center gap-1 rounded-md px-2.5 py-1 text-left text-[12px] font-medium text-[var(--plane-text-muted)] transition hover:text-[var(--plane-text-secondary)]"
               >
-                <PlusIcon className="h-4 w-4" />
+                <span>Your teams</span>
+                <ChevronDownIcon
+                  className={`h-3 w-3 transition-transform duration-150 ${
+                    teamsGroupOpen ? "rotate-0" : "-rotate-90"
+                  }`}
+                />
               </button>
+
+              {teamsGroupOpen && (
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setPrimaryTeamOpen((prev) => !prev)}
+                    className="group flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition hover:bg-[var(--plane-hover)]"
+                  >
+                    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/35">
+                      <TeamSquareIcon className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="min-w-0 truncate text-[13.5px] font-medium text-[var(--plane-text)]">
+                      {userName}
+                    </span>
+                    <ChevronDownIcon
+                      className={`h-3 w-3 shrink-0 text-[var(--plane-text-muted)] transition-transform duration-150 ${
+                        primaryTeamOpen ? "rotate-0" : "-rotate-90"
+                      }`}
+                    />
+                  </button>
+
+                  <div className="collapsible-grid" data-open={primaryTeamOpen}>
+                    <div className="collapsible-inner space-y-0.5 pl-4 pt-0.5">
+                      {teamItems.map((item) => {
+                        const active =
+                          item.id === "work_items"
+                            ? activeSection === "work_items"
+                            : activeSection === item.id &&
+                              activeNavScope === "team";
+                        return (
+                          <button
+                            key={`team-${item.id}`}
+                            type="button"
+                            onClick={() => {
+                              setActiveNavScope("team");
+                              onSelectSection(item.id);
+                            }}
+                            className={`group flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left transition duration-150 ${
+                              active
+                                ? "bg-[var(--plane-elevated)] font-medium text-[var(--plane-text)]"
+                                : "font-normal text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                            }`}
+                          >
+                            <span
+                              className={
+                                active
+                                  ? "text-[var(--plane-text)]"
+                                  : "text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]"
+                              }
+                            >
+                              {item.icon}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-[13px] leading-5 tracking-[-0.006em]">
+                              {item.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </nav>
 
-        {/* Bottom Dock: Invite people, Settings, Version Footer */}
+        {/* Compact Bottom Dock: Invite people & Settings */}
         <div
-          className={`shrink-0 pt-2 pb-4 ${
-            collapsed ? "space-y-1 px-2.5" : "space-y-1 px-3"
+          className={`shrink-0 border-t border-[var(--plane-border)] py-2 ${
+            collapsed ? "space-y-1 px-2" : "space-y-0.5 px-2.5"
           }`}
         >
           <button
             type="button"
             onClick={onOpenInvitePeople}
             title={collapsed ? "Invite people" : undefined}
-            className={`group flex w-full items-center rounded-lg font-medium text-[var(--plane-text-secondary)] transition duration-150 hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] ${
+            className={`group flex w-full items-center rounded-lg font-normal text-[var(--plane-text-secondary)] transition duration-150 hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] ${
               collapsed
-                ? "h-9 justify-center px-0"
-                : "h-9 gap-3 px-2.5 text-left"
+                ? "h-8 justify-center px-0"
+                : "h-[32px] gap-2.5 px-2.5 text-left"
             }`}
           >
-            <UserPlusIcon className="h-[17px] w-[17px] shrink-0 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+            <UserPlusIcon className="h-[15px] w-[15px] shrink-0 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
             {!collapsed && (
-              <span className="truncate text-[13.5px] leading-5 tracking-[-0.008em]">
-                Invite people
-              </span>
+              <span className="truncate text-[13px]">Invite people</span>
             )}
           </button>
 
@@ -644,56 +837,25 @@ export function WorkspaceSidebar({
             title={collapsed ? "Settings" : undefined}
             className={`group flex w-full items-center rounded-lg transition duration-150 ${
               collapsed
-                ? "h-9 justify-center px-0"
-                : "h-9 gap-3 px-2.5 text-left"
+                ? "h-8 justify-center px-0"
+                : "h-[32px] gap-2.5 px-2.5 text-left"
             } ${
               activeSection === "settings"
-                ? "bg-[var(--plane-elevated)] font-semibold text-[var(--plane-text)]"
-                : "font-medium text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                ? "bg-[var(--plane-elevated)] font-medium text-[var(--plane-text)]"
+                : "font-normal text-[var(--plane-text-secondary)] hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
             }`}
           >
             <SettingsIcon
-              className={`h-[17px] w-[17px] shrink-0 transition ${
+              className={`h-[15px] w-[15px] shrink-0 transition ${
                 activeSection === "settings"
                   ? "text-[var(--plane-text)]"
                   : "text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]"
               }`}
             />
             {!collapsed && (
-              <span className="truncate text-[13.5px] leading-5 tracking-[-0.008em]">
-                Settings
-              </span>
+              <span className="truncate text-[13px]">Settings</span>
             )}
           </button>
-
-          {!collapsed ? (
-            <div className="flex items-center justify-center pt-3">
-              <span
-                title={`Nexus ${APP_VERSION}${apiOnline ? "" : " · Offline"}`}
-                className="font-mono text-[12px] tracking-[0.01em] text-[var(--plane-text-muted)]"
-              >
-                {APP_VERSION}
-              </span>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              title={
-                theme === "dark"
-                  ? "Switch to Light mode"
-                  : "Switch to Dark mode"
-              }
-              aria-label="Toggle color theme"
-              className="flex h-9 w-full items-center justify-center rounded-lg text-[var(--plane-text-muted)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
-            >
-              {theme === "dark" ? (
-                <SunIcon className="h-4 w-4" />
-              ) : (
-                <MoonIcon className="h-4 w-4" />
-              )}
-            </button>
-          )}
         </div>
       </aside>
     </>

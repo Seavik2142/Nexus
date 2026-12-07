@@ -2,14 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  AgentPlaneIcon,
   AnalyticsIcon,
+  AutomationsIcon,
   BoardViewIcon,
   CalendarIcon,
-  CheckCircleIcon,
   CheckIcon,
   ChevronRightIcon,
+  CubeIcon,
   CycleIcon,
   FilterSlidersIcon,
+  FocusTargetIcon,
   HomeIcon,
   IntakeIcon,
   LayersIcon,
@@ -19,6 +22,7 @@ import {
   MoonIcon,
   PageDocIcon,
   PlusIcon,
+  PullRequestIcon,
   RefreshIcon,
   SearchIcon,
   SettingsIcon,
@@ -27,6 +31,7 @@ import {
   StatusIcon,
   SunIcon,
   TagIcon,
+  TeamSquareIcon,
   TimelineIcon,
   UsersGroupIcon,
   XIcon,
@@ -85,14 +90,19 @@ export const PROJECT_SECTION_SET = new Set<PlaneSection>(
 export const SECTION_TITLES: Record<PlaneSection, string> = {
   home: "Home",
   inbox: "Inbox",
-  my_tasks: "My tasks",
-  members: "Members",
-  work_items: "Work Items",
+  my_tasks: "My issues",
+  reviews: "Reviews",
+  pages: "Documents",
+  agent: "Agent",
+  projects: "Projects",
+  work_items: "Issues",
   cycles: "Cycles",
   modules: "Modules",
   views: "Views",
-  pages: "Pages",
+  automations: "Automations",
   analytics: "Analytics",
+  members: "Members",
+  teams: "Teams",
   settings: "Settings",
 };
 
@@ -132,9 +142,19 @@ function renderSectionIcon(section: PlaneSection) {
     case "inbox":
       return <IntakeIcon className={cls} />;
     case "my_tasks":
-      return <CheckCircleIcon className={cls} />;
+      return <FocusTargetIcon className={cls} />;
+    case "reviews":
+      return <PullRequestIcon className={cls} />;
+    case "agent":
+      return <AgentPlaneIcon className={cls} />;
+    case "projects":
+      return <CubeIcon className={cls} />;
+    case "automations":
+      return <AutomationsIcon className={cls} />;
     case "members":
       return <UsersGroupIcon className={cls} />;
+    case "teams":
+      return <TeamSquareIcon className={cls} />;
     case "settings":
       return <SettingsIcon className={cls} />;
     default:
