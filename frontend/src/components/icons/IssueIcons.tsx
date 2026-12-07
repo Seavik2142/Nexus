@@ -1026,3 +1026,178 @@ export function ProjectProgressPie({
     </svg>
   );
 }
+
+export function FocusTargetIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M2.5 5.25V3.5a1 1 0 0 1 1-1h1.75M10.75 2.5h1.75a1 1 0 0 1 1 1v1.75M13.5 10.75v1.75a1 1 0 0 1-1 1h-1.75M5.25 13.5H3.5a1 1 0 0 1-1-1v-1.75"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="8" cy="8" r="1.75" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function PullRequestIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="4.5" cy="4" r="1.5" stroke="currentColor" strokeWidth="1.35" />
+      <circle cx="4.5" cy="12" r="1.5" stroke="currentColor" strokeWidth="1.35" />
+      <circle cx="11.5" cy="12" r="1.5" stroke="currentColor" strokeWidth="1.35" />
+      <path
+        d="M4.5 5.5v5M7.5 4h2.5a1.5 1.5 0 0 1 1.5 1.5v5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function AgentPlaneIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M2.5 3.25 13.5 7.5 8 9.25 6.25 13.5 2.5 3.25Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 9.25 13.5 7.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function CubeIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8 2.25 13 5.1v5.8L8 13.75 3 10.9V5.1L8 2.25Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M3.2 5.2 8 8l4.8-2.8M8 8v5.6"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function AutomationsIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <ellipse
+        cx="8"
+        cy="8"
+        rx="6"
+        ry="2.6"
+        transform="rotate(45 8 8)"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <ellipse
+        cx="8"
+        cy="8"
+        rx="6"
+        ry="2.6"
+        transform="rotate(-45 8 8)"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <circle cx="8" cy="8" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function MoreDotsIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle cx="3.5" cy="8" r="1.15" fill="currentColor" />
+      <circle cx="8" cy="8" r="1.15" fill="currentColor" />
+      <circle cx="12.5" cy="8" r="1.15" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function TeamSquareIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2.25"
+        y="2.25"
+        width="11.5"
+        height="11.5"
+        rx="2.25"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <circle cx="8" cy="6.25" r="1.65" fill="currentColor" />
+      <path
+        d="M5 11.4c.55-1.35 1.65-2.05 3-2.05s2.45.7 3 2.05"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function IssuesStackIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2.25"
+        y="2.5"
+        width="8.25"
+        height="8.25"
+        rx="1.75"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M10.5 5.75h1.5a1.75 1.75 0 0 1 1.75 1.75v4.5a1.75 1.75 0 0 1-1.75 1.75h-4.5a1.75 1.75 0 0 1-1.75-1.75v-1.25"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function CustomizeIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2.25"
+        y="2.75"
+        width="11.5"
+        height="10.5"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="m8.25 7.75 3.1-3.1m0 0h-2m2 0v2M5.25 10.25h5.5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
