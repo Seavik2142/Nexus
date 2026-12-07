@@ -217,7 +217,7 @@ function AuthSessionDialog({
               {authState ? "Account, Workspaces & Sessions" : "Sign in to Nexus"}
             </h2>
             <p className="text-[11px] text-[var(--plane-text-muted)]">
-              Powered by Laravel `/api/v1/auth` &amp; `/api/v1/workspaces`
+              Manage your account, workspaces, and active devices
             </p>
           </div>
           <button

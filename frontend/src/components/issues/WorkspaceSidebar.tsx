@@ -23,7 +23,6 @@ import {
   ProjectIcon,
   type WorkspaceProject,
 } from "@/components/plane/SidebarActionModals";
-import { API_BASE_URL } from "@/lib/api";
 import { getInitials } from "@/lib/issue-meta";
 import type { PlaneTheme } from "@/lib/use-plane-theme";
 import type { AuthMeResponse } from "@/types/auth";
@@ -106,6 +105,7 @@ export function WorkspaceSidebar({
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const workspaceName = authState?.workspaces[0]?.name ?? "Nexus Engineering";
+  const workspaceRole = authState?.workspaces[0]?.role ?? null;
   const userName = authState?.user.name ?? "Nexus Admin";
   const userInitials = getInitials(userName);
   const isInProjectView = PROJECT_SECTIONS.has(activeSection);
@@ -117,8 +117,15 @@ export function WorkspaceSidebar({
         setWorkspaceMenuOpen(false);
       }
     }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setWorkspaceMenuOpen(false);
+    }
     window.addEventListener("mousedown", handleOutsideClick);
-    return () => window.removeEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleEsc);
+    };
   }, [workspaceMenuOpen]);
 
   const primaryNav: Array<{
@@ -182,14 +189,18 @@ export function WorkspaceSidebar({
                 onClick={() => setWorkspaceMenuOpen((prev) => !prev)}
                 aria-expanded={workspaceMenuOpen}
                 aria-haspopup="menu"
-                className="group flex min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-[var(--plane-hover)]"
+                className={`group flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition ${
+                  workspaceMenuOpen
+                    ? "bg-[var(--plane-elevated)]"
+                    : "hover:bg-[var(--plane-hover)]"
+                }`}
               >
                 <span className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--plane-text)]">
                   {workspaceName}
                 </span>
                 <ChevronDownIcon
                   className={`h-3.5 w-3.5 shrink-0 text-[var(--plane-text-muted)] transition-transform duration-150 group-hover:text-[var(--plane-text)] ${
-                    workspaceMenuOpen ? "rotate-180" : "rotate-0"
+                    workspaceMenuOpen ? "rotate-180 text-[var(--plane-text)]" : "rotate-0"
                   }`}
                 />
               </button>
@@ -251,23 +262,87 @@ export function WorkspaceSidebar({
           {workspaceMenuOpen && !collapsed && (
             <div
               role="menu"
-              className="animate-modal-in absolute top-[50px] left-3 right-3 z-50 overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-2xl"
+              className="animate-modal-in absolute top-[52px] left-2.5 z-50 w-[244px] overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
             >
-              <div className="border-b border-[var(--plane-border)] px-2.5 py-2">
-                <p className="truncate text-xs font-semibold text-[var(--plane-text)]">
-                  {workspaceName}
-                </p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--plane-text-muted)]">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      apiOnline ? "bg-emerald-500" : "bg-rose-500"
-                    }`}
-                  />
-                  {apiOnline ? "Connected to Laravel API" : "API Offline"}
-                </p>
+              {/* Workspace Identity Header */}
+              <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#3F76FF] to-[#2758D8] text-[12px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+                  {getInitials(workspaceName).slice(0, 1)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold leading-tight text-[var(--plane-text)]">
+                    {workspaceName}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] leading-tight text-[var(--plane-text-muted)]">
+                    {apiOnline ? (
+                      <>
+                        <span className="capitalize">
+                          {workspaceRole ?? "Workspace"}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          {counts.members}{" "}
+                          {counts.members === 1 ? "member" : "members"}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                        <span className="text-amber-500">Reconnecting...</span>
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
 
-              <div className="space-y-0.5 py-1">
+              <div className="my-1 border-t border-[var(--plane-border)]" />
+
+              {/* Workspace Management Group */}
+              <div className="space-y-0.5">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setWorkspaceMenuOpen(false);
+                    onSelectSection("settings");
+                  }}
+                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                >
+                  <SettingsIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                  <span>Workspace settings</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setWorkspaceMenuOpen(false);
+                    onOpenInvitePeople();
+                  }}
+                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                >
+                  <UserPlusIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                  <span>Invite &amp; manage people</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setWorkspaceMenuOpen(false);
+                    onOpenAuth();
+                  }}
+                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                >
+                  <UsersGroupIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                  <span>Switch workspace &amp; account</span>
+                </button>
+              </div>
+
+              <div className="my-1 border-t border-[var(--plane-border)]" />
+
+              {/* Quick Actions & Preferences Group */}
+              <div className="space-y-0.5">
                 <button
                   type="button"
                   role="menuitem"
@@ -275,13 +350,13 @@ export function WorkspaceSidebar({
                     setWorkspaceMenuOpen(false);
                     onOpenCreateWorkItem();
                   }}
-                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                  className="group flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <ComposeIcon className="h-3.5 w-3.5" />
-                    New work item
+                  <span className="inline-flex items-center gap-2.5">
+                    <ComposeIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                    <span>New work item</span>
                   </span>
-                  <kbd className="font-mono text-[10.5px] text-[var(--plane-text-muted)]">
+                  <kbd className="rounded border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--plane-text-muted)]">
                     C
                   </kbd>
                 </button>
@@ -293,17 +368,18 @@ export function WorkspaceSidebar({
                     setWorkspaceMenuOpen(false);
                     onToggleTheme();
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+                  className="group flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
                 >
-                  {theme === "dark" ? (
-                    <SunIcon className="h-3.5 w-3.5" />
-                  ) : (
-                    <MoonIcon className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {theme === "dark"
-                      ? "Switch to Light mode"
-                      : "Switch to Dark mode"}
+                  <span className="inline-flex items-center gap-2.5">
+                    {theme === "dark" ? (
+                      <SunIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                    ) : (
+                      <MoonIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                    )}
+                    <span>Appearance</span>
+                  </span>
+                  <span className="rounded-md bg-[var(--plane-elevated)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--plane-text-muted)]">
+                    {theme === "dark" ? "Dark" : "Light"}
                   </span>
                 </button>
 
@@ -314,40 +390,30 @@ export function WorkspaceSidebar({
                     setWorkspaceMenuOpen(false);
                     onToggleCollapse();
                   }}
-                  className="hidden w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] lg:flex"
+                  className="group hidden w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)] lg:flex"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <SidebarPanelIcon className="h-3.5 w-3.5" />
-                    Collapse sidebar
+                  <span className="inline-flex items-center gap-2.5">
+                    <SidebarPanelIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                    <span>Collapse sidebar</span>
                   </span>
-                  <kbd className="font-mono text-[10.5px] text-[var(--plane-text-muted)]">
+                  <kbd className="rounded border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--plane-text-muted)]">
                     [
                   </kbd>
                 </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setWorkspaceMenuOpen(false);
-                    onOpenAuth();
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
-                >
-                  <UsersGroupIcon className="h-3.5 w-3.5" />
-                  <span>Workspaces &amp; sessions</span>
-                </button>
-
-                <Link
-                  href="/"
-                  role="menuitem"
-                  onClick={() => setWorkspaceMenuOpen(false)}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
-                >
-                  <HomeIcon className="h-3.5 w-3.5" />
-                  <span>Product Home</span>
-                </Link>
               </div>
+
+              <div className="my-1 border-t border-[var(--plane-border)]" />
+
+              {/* Footer Navigation */}
+              <Link
+                href="/"
+                role="menuitem"
+                onClick={() => setWorkspaceMenuOpen(false)}
+                className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+              >
+                <HomeIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] transition group-hover:text-[var(--plane-text)]" />
+                <span>Product Home</span>
+              </Link>
             </div>
           )}
         </div>
@@ -603,7 +669,7 @@ export function WorkspaceSidebar({
           {!collapsed ? (
             <div className="flex items-center justify-center pt-3">
               <span
-                title={`Nexus ${APP_VERSION} · API: ${API_BASE_URL} (${apiOnline ? "Online" : "Offline"})`}
+                title={`Nexus ${APP_VERSION}${apiOnline ? "" : " · Offline"}`}
                 className="font-mono text-[12px] tracking-[0.01em] text-[var(--plane-text-muted)]"
               >
                 {APP_VERSION}

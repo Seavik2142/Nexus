@@ -163,7 +163,7 @@ export function LandingNavbar() {
                 </div>
                 <div className="mt-1.5 flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11.5px]">
                   <span className="text-[#8B94A5]">
-                    Next.js 16 + Laravel 13 full-stack workspace
+                    Plan, track, and ship products in one workspace
                   </span>
                   <Link
                     href="/issues"
