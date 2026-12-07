@@ -17,7 +17,7 @@ const FOOTER_COLUMNS = [
       { label: "Issue Detail Panel", href: "/issues?issue=NEX-1" },
       { label: "Sub-issues & Progress", href: "/issues?issue=NEX-1" },
       { label: "Labels & Relations", href: "/issues?issue=NEX-1" },
-      { label: "Auth & Sessions", href: "/issues?auth=login" },
+      { label: "Sign in", href: "/login" },
     ],
   },
   {

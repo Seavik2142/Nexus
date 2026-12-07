@@ -110,8 +110,7 @@ function AuthSessionDialog({
       }
       const me = await authApi.me();
       onAuthChanged(me);
-      setNotice("Signed in with an active session.");
-      await loadSessions();
+      onClose();
     } catch (err) {
       setError({ message: getErrorMessage(err), details: getFieldErrors(err) });
     } finally {

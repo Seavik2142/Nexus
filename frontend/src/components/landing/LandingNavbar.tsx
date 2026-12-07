@@ -192,16 +192,16 @@ export function LandingNavbar() {
         {/* Right Action Buttons */}
         <div className="hidden items-center gap-2 md:flex">
           <Link
-            href="/issues?auth=login"
+            href="/login"
             className="rounded-lg px-3.5 py-1.5 text-[13px] font-medium text-[#9AA3B2] transition hover:bg-white/[0.05] hover:text-[#F4F6F9]"
           >
             Log in
           </Link>
           <Link
-            href="/issues"
+            href="/signup"
             className="group inline-flex items-center gap-1.5 rounded-lg bg-[#3F76FF] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-[0_1px_14px_rgba(63,118,255,0.4),inset_0_1px_0_rgba(255,255,255,0.2)] transition hover:bg-[#3264E8] active:scale-[0.98]"
           >
-            <span>Open App</span>
+            <span>Get started</span>
             <ChevronRightIcon className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
           </Link>
         </div>
@@ -254,18 +254,18 @@ export function LandingNavbar() {
 
           <div className="mt-4 flex items-center gap-2.5 border-t border-white/[0.06] pt-4">
             <Link
-              href="/issues?auth=login"
+              href="/login"
               onClick={() => setMobileMenuOpen(false)}
               className="flex-1 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-2 text-center text-xs font-medium text-[#D5DCE6] transition hover:bg-white/[0.06]"
             >
               Log in
             </Link>
             <Link
-              href="/issues"
+              href="/signup"
               onClick={() => setMobileMenuOpen(false)}
               className="flex-1 rounded-lg bg-[#3F76FF] px-3 py-2 text-center text-xs font-medium text-white shadow-[0_2px_12px_rgba(63,118,255,0.35)]"
             >
-              Open App
+              Get started
             </Link>
           </div>
         </div>

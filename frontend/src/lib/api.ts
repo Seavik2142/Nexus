@@ -55,9 +55,43 @@ export class ApiError extends Error {
   }
 }
 
+const AUTH_TOKEN_STORAGE_KEY = "nexus-auth-token";
+
 let runtimeApiBaseUrl = API_BASE_URL;
 let runtimeAuthToken: string | null = null;
+let hasHydratedToken = false;
 let unauthorizedHandler: ((error: ApiError) => void) | null = null;
+
+function readStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const saved = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    return saved && saved.trim().length > 0 ? saved.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function hydrateTokenIfNeeded(): void {
+  if (hasHydratedToken) return;
+  hasHydratedToken = true;
+  if (runtimeAuthToken === null) {
+    runtimeAuthToken = readStoredToken();
+  }
+}
 
 export function setApiBaseUrl(url: string): void {
   runtimeApiBaseUrl = url.replace(/\/+$/, "");
@@ -68,10 +102,13 @@ export function resetApiBaseUrl(): void {
 }
 
 export function setAuthToken(token: string | null): void {
+  hasHydratedToken = true;
   runtimeAuthToken = token && token.trim().length > 0 ? token.trim() : null;
+  writeStoredToken(runtimeAuthToken);
 }
 
 export function getAuthToken(): string | null {
+  hydrateTokenIfNeeded();
   return runtimeAuthToken;
 }
 
@@ -113,6 +150,7 @@ async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const { method = "GET", body, signal } = options;
+  hydrateTokenIfNeeded();
   const effectiveToken =
     options.token !== undefined ? options.token : runtimeAuthToken;
   const url = `${runtimeApiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`;
@@ -168,7 +206,7 @@ async function request<T>(
 
     if (response.status === 401) {
       if (effectiveToken && effectiveToken === runtimeAuthToken) {
-        runtimeAuthToken = null;
+        setAuthToken(null);
       }
       unauthorizedHandler?.(apiError);
     }

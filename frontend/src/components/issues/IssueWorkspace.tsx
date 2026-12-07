@@ -12,6 +12,7 @@ import {
   SubIssueIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
+import { NexusLogo } from "@/components/icons/NexusLogo";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
 import {
   CommandPalette,
@@ -125,9 +126,8 @@ export function IssueWorkspace() {
     DEFAULT_PROJECTS[0].id,
   );
 
-  // Navigation & Multi-layout Controls
-  const [activeSection, setActiveSection] =
-    useState<PlaneSection>("work_items");
+  // Navigation & Multi-layout Controls (defaults to Home Dashboard after sign-in)
+  const [activeSection, setActiveSection] = useState<PlaneSection>("home");
   const [layoutMode, setLayoutMode] = useState<WorkLayoutMode>("list");
   const [statusFilter, setStatusFilter] = useState<IssueStatus | "all">("all");
   const [labelFilter, setLabelFilter] = useState<string>("");
@@ -138,11 +138,14 @@ export function IssueWorkspace() {
   // Selected Work Item
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
-  // Modals: Command Palette, Auth, Create Project, Invite People
+  // Modals & Authentication Gate State
   const [commandOpen, setCommandOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [authStatus, setAuthStatus] = useState<
+    "checking" | "authenticated" | "unauthenticated"
+  >("checking");
   const [authState, setAuthState] = useState<AuthMeResponse | null>(null);
 
   // Create Work Item Modal
@@ -199,7 +202,22 @@ export function IssueWorkspace() {
     [],
   );
 
-  // Mount: load issues, labels, users, auth session, projects, and URL params
+  const handleAuthChanged = useCallback(
+    (next: AuthMeResponse | null) => {
+      if (!next) {
+        setAuthModalOpen(false);
+        setAuthState(null);
+        setAuthStatus("unauthenticated");
+        router.replace("/login");
+        return;
+      }
+      setAuthState(next);
+      setAuthStatus("authenticated");
+    },
+    [router],
+  );
+
+  // Mount: verify session first; redirect to /login if unauthenticated
   useEffect(() => {
     const controller = new AbortController();
 
@@ -215,76 +233,96 @@ export function IssueWorkspace() {
       // Ignore storage errors
     }
 
-    issuesApi
-      .list({}, controller.signal)
-      .then((data) => {
-        setIssues(data);
-        setIssuesError(null);
+    authApi
+      .me(controller.signal)
+      .then((me) => {
+        if (controller.signal.aborted) return;
+        setAuthState(me);
+        setAuthStatus("authenticated");
+
         if (typeof window !== "undefined") {
           const params = new URLSearchParams(window.location.search);
           const issueParam = params.get("issue");
+          const viewParam = params.get("section") as PlaneSection | null;
           if (issueParam) {
             setSelectedKey(issueParam);
             setActiveSection("work_items");
+          } else if (viewParam && viewParam in SECTION_TITLES) {
+            setActiveSection(viewParam);
           }
         }
+
+        issuesApi
+          .list({}, controller.signal)
+          .then((data) => {
+            setIssues(data);
+            setIssuesError(null);
+          })
+          .catch((err: unknown) => {
+            if (err instanceof DOMException && err.name === "AbortError")
+              return;
+            setIssuesError(getErrorMessage(err));
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) {
+              setIssuesLoading(false);
+            }
+          });
+
+        labelsApi
+          .list(controller.signal)
+          .then((data) => {
+            setWorkspaceLabels(data);
+            setLabelsError(null);
+          })
+          .catch((err: unknown) => {
+            if (err instanceof DOMException && err.name === "AbortError")
+              return;
+            setLabelsError(getErrorMessage(err));
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) {
+              setLabelsLoading(false);
+            }
+          });
+
+        usersApi
+          .list(controller.signal)
+          .then((data) => setUsers(data))
+          .catch(() => {
+            // Non-blocking
+          });
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setIssuesError(getErrorMessage(err));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIssuesLoading(false);
+        setAuthState(null);
+        setAuthStatus("unauthenticated");
+        let loginPath = "/login";
+        if (typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          params.delete("auth");
+          const qs = params.toString();
+          const target = qs
+            ? `${window.location.pathname}?${qs}`
+            : window.location.pathname;
+          if (target !== "/issues") {
+            loginPath = `/login?next=${encodeURIComponent(target)}`;
+          }
         }
+        router.replace(loginPath);
       });
 
-    labelsApi
-      .list(controller.signal)
-      .then((data) => {
-        setWorkspaceLabels(data);
-        setLabelsError(null);
-      })
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setLabelsError(getErrorMessage(err));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLabelsLoading(false);
-        }
-      });
-
-    usersApi
-      .list(controller.signal)
-      .then((data) => setUsers(data))
-      .catch(() => {
-        // Non-blocking
-      });
-
-    authApi
-      .me(controller.signal)
-      .then((me) => setAuthState(me))
-      .catch(() => setAuthState(null));
-
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("auth") === "login") {
-        setTimeout(() => setAuthModalOpen(true), 0);
-      }
-      const viewParam = params.get("section") as PlaneSection | null;
-      if (viewParam && viewParam in SECTION_TITLES) {
-        setTimeout(() => setActiveSection(viewParam), 0);
-      }
-    }
-
-    setUnauthorizedHandler(() => setAuthState(null));
+    setUnauthorizedHandler(() => {
+      setAuthState(null);
+      setAuthStatus("unauthenticated");
+      router.replace("/login");
+    });
 
     return () => {
       controller.abort();
       setUnauthorizedHandler(null);
     };
-  }, []);
+  }, [router]);
 
   // Global keyboard shortcuts: ⌘K, C, [, Esc
   useEffect(() => {
@@ -528,6 +566,26 @@ export function IssueWorkspace() {
   const hasActiveFilters =
     statusFilter !== "all" || labelFilter !== "" || searchQuery.trim() !== "";
 
+  if (authStatus !== "authenticated") {
+    return (
+      <div className="flex h-dvh flex-col items-center justify-center bg-[var(--plane-canvas)] text-[var(--plane-text)]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)]">
+            <NexusLogo className="h-6 w-6 text-[var(--plane-accent)]" />
+          </div>
+          <div className="flex items-center gap-2 text-sm text-[var(--plane-text-secondary)]">
+            <SpinnerIcon className="h-4 w-4 text-[var(--plane-accent)]" />
+            <span>
+              {authStatus === "checking"
+                ? "Verifying your session..."
+                : "Redirecting to sign in..."}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-dvh overflow-hidden bg-[var(--plane-canvas)] text-[var(--plane-text)]">
       {/* Minimal Clean Workspace Sidebar */}
@@ -682,7 +740,7 @@ export function IssueWorkspace() {
                 users={users}
                 workspaceLabels={workspaceLabels}
                 onLabelsChanged={() => loadWorkspaceLabels()}
-                onAuthChanged={(next) => setAuthState(next)}
+                onAuthChanged={handleAuthChanged}
                 onOpenAuth={() => setAuthModalOpen(true)}
               />
             ) : activeSection === "cycles" ? (
@@ -725,7 +783,7 @@ export function IssueWorkspace() {
                 users={users}
                 workspaceLabels={workspaceLabels}
                 onLabelsChanged={() => loadWorkspaceLabels()}
-                onAuthChanged={(next) => setAuthState(next)}
+                onAuthChanged={handleAuthChanged}
                 onOpenAuth={() => setAuthModalOpen(true)}
               />
             ) : filteredIssues.length === 0 ? (
