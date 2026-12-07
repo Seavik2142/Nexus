@@ -190,7 +190,7 @@ export function AnalyticsView({ issues, users }: AnalyticsViewProps) {
             Workspace Analytics
           </h2>
           <p className="mt-1 text-[13px] text-[var(--plane-text-secondary)]">
-            Real-time metrics computed directly from your Laravel work items.
+            Live metrics and team workload across your workspace.
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--plane-accent)]/30 bg-[var(--plane-accent-soft)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--plane-accent-text)]">

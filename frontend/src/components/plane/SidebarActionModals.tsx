@@ -484,7 +484,7 @@ function InvitePeopleDialog({
                 <code className="rounded bg-[var(--plane-elevated)] px-1 py-0.5 font-mono text-[11px]">
                   seavik@nexus.dev
                 </code>
-                ) to add members directly via Laravel RBAC.
+                ) to invite teammates and assign workspace roles.
               </p>
               <button
                 type="button"
