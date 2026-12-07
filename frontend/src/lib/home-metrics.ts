@@ -58,13 +58,12 @@ export function computeHomeSummary(
     (i) => i.status === "in_progress" || i.status === "in_review",
   ).length;
   const completed = issues.filter((i) => i.status === "done").length;
-  const inbox = issues.filter(
-    (i) => i.status === "backlog" || i.assignee_id === null,
-  ).length;
-
   const openIssues = issues.filter(
     (i) => i.status !== "done" && i.status !== "canceled",
   );
+  const inbox = openIssues.filter(
+    (i) => i.status === "backlog" || i.assignee_id === null,
+  ).length;
 
   const myTasks = currentUserId
     ? openIssues.filter((i) => i.assignee_id === currentUserId)

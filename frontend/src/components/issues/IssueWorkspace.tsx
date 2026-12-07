@@ -13,6 +13,7 @@ import {
   XIcon,
 } from "@/components/icons/IssueIcons";
 import { NexusLogo } from "@/components/icons/NexusLogo";
+import { InboxView, isInboxItem } from "@/components/inbox/InboxView";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
 import {
   CommandPalette,
@@ -36,7 +37,6 @@ import { CyclesView, ModulesView } from "@/components/plane/CyclesModulesView";
 import { HomeDashboardView } from "@/components/plane/HomeDashboardView";
 import {
   AnalyticsView,
-  IntakeView,
   PagesView,
   SavedViewsView,
 } from "@/components/plane/IntakeAnalyticsPagesViews";
@@ -413,8 +413,7 @@ export function IssueWorkspace() {
 
   const sidebarCounts = useMemo(
     () => ({
-      inbox: issues.filter((i) => i.status === "backlog" || !i.assignee_id)
-        .length,
+      inbox: issues.filter(isInboxItem).length,
       myTasks: currentUserId
         ? issues.filter(
             (i) =>
@@ -758,9 +757,16 @@ export function IssueWorkspace() {
                 }}
               />
             ) : activeSection === "inbox" ? (
-              <IntakeView
+              <InboxView
                 issues={issues}
+                users={users}
+                currentUserId={currentUserId}
                 onSelectIssue={handleSelectIssue}
+                onOpenCreate={() => {
+                  setCreateOpen(true);
+                  setCreateError(null);
+                }}
+                onOpenWorkItems={() => setActiveSection("work_items")}
                 onMutated={() => loadIssues(undefined, true)}
               />
             ) : activeSection === "members" ? (
