@@ -74,7 +74,7 @@ const INITIAL_TRIAGE = [
 const COMMAND_PREVIEW_ITEMS = [
   { label: "Open Issue Detail Workspace", shortcut: "G I", href: "/issues" },
   { label: "Create new issue", shortcut: "C", href: "/issues" },
-  { label: "Sign in & manage active sessions", shortcut: "G A", href: "/issues?auth=login" },
+  { label: "Sign in & manage active sessions", shortcut: "G A", href: "/login" },
   { label: "Inspect NEX-1 collaboration thread", shortcut: "↵", href: "/issues?issue=NEX-1" },
 ];
 
