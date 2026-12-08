@@ -13,6 +13,7 @@ import {
   XIcon,
 } from "@/components/icons/IssueIcons";
 import { NexusLogo } from "@/components/icons/NexusLogo";
+import { AgentView } from "@/components/agent/AgentView";
 import { DocumentsView } from "@/components/documents/DocumentsView";
 import { InboxView } from "@/components/inbox/InboxView";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
@@ -52,7 +53,6 @@ import {
 import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
 import { ReviewsView } from "@/components/reviews/ReviewsView";
 import {
-  AgentView,
   AutomationsView,
   CustomizeSidebarModal,
   DEFAULT_SIDEBAR_PREFS,
