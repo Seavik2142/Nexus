@@ -10,6 +10,7 @@ use App\Http\Resources\IssueSummaryResource;
 use App\Models\Issue;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\InboxNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -87,6 +88,8 @@ class WorkspaceIssueController extends Controller
             'estimate' => $validated['estimate'] ?? null,
         ]);
 
+        app(InboxNotificationService::class)->recordIssueCreated($issue, $user);
+
         return (new IssueDetailResource($this->loadDetail($issue)))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
@@ -113,7 +116,18 @@ class WorkspaceIssueController extends Controller
             'estimate' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100'],
         ]);
 
+        $before = [
+            'assignee_id' => $issue->assignee_id,
+            'status' => $issue->status,
+            'priority' => $issue->priority,
+            'description' => $issue->description,
+        ];
+
         $issue->fill($validated)->save();
+
+        /** @var User|null $actor */
+        $actor = $request->user();
+        app(InboxNotificationService::class)->recordIssueUpdated($issue, $before, $actor);
 
         return new IssueDetailResource($this->loadDetail($issue));
     }

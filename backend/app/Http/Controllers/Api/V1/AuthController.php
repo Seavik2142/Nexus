@@ -8,6 +8,7 @@ use App\Http\Resources\UserSessionResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Models\User;
 use App\Models\UserSession;
+use App\Services\InboxNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -32,6 +33,8 @@ class AuthController extends Controller
             'email' => strtolower(trim($validated['email'])),
             'password' => $validated['password'],
         ]);
+
+        app(InboxNotificationService::class)->seedWelcomeForNewUser($user);
 
         $issued = UserSession::issueFor(
             user: $user,

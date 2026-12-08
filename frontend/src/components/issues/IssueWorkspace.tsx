@@ -13,7 +13,7 @@ import {
   XIcon,
 } from "@/components/icons/IssueIcons";
 import { NexusLogo } from "@/components/icons/NexusLogo";
-import { InboxView, isInboxItem } from "@/components/inbox/InboxView";
+import { InboxView } from "@/components/inbox/InboxView";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
 import {
   CommandPalette,
@@ -68,6 +68,7 @@ import {
   authApi,
   getErrorMessage,
   getFieldErrors,
+  inboxApi,
   issuesApi,
   labelsApi,
   setUnauthorizedHandler,
@@ -126,6 +127,7 @@ export function IssueWorkspace() {
   const [issuesError, setIssuesError] = useState<string | null>(null);
 
   const [users, setUsers] = useState<TeamMember[]>([]);
+  const [inboxUnreadCount, setInboxUnreadCount] = useState<number>(0);
   const [workspaceLabels, setWorkspaceLabels] = useState<IssueLabel[]>([]);
   const [labelsLoading, setLabelsLoading] = useState(true);
   const [labelsError, setLabelsError] = useState<string | null>(null);
@@ -198,6 +200,12 @@ export function IssueWorkspace() {
       try {
         const data = await issuesApi.list({}, signal);
         setIssues(data);
+        inboxApi
+          .list({}, signal)
+          .then((res) => setInboxUnreadCount(res.meta.counts.unread))
+          .catch(() => {
+            // Non-blocking
+          });
         setSelectedKey((current) => {
           if (current) return current;
           const urlParam =
@@ -213,6 +221,11 @@ export function IssueWorkspace() {
         setIssuesLoading(false);
       }
     },
+    [],
+  );
+
+  const handleInboxCountsChange = useCallback(
+    (next: { unread: number }) => setInboxUnreadCount(next.unread),
     [],
   );
 
@@ -313,6 +326,13 @@ export function IssueWorkspace() {
         usersApi
           .list(controller.signal)
           .then((data) => setUsers(data))
+          .catch(() => {
+            // Non-blocking
+          });
+
+        inboxApi
+          .list({}, controller.signal)
+          .then((res) => setInboxUnreadCount(res.meta.counts.unread))
           .catch(() => {
             // Non-blocking
           });
@@ -445,7 +465,7 @@ export function IssueWorkspace() {
 
   const sidebarCounts = useMemo(
     () => ({
-      inbox: issues.filter(isInboxItem).length,
+      inbox: inboxUnreadCount,
       myTasks: currentUserId
         ? issues.filter(
             (i) =>
@@ -457,7 +477,7 @@ export function IssueWorkspace() {
       reviews: issues.filter((i) => i.status === "in_review").length,
       members: users.length,
     }),
-    [issues, currentUserId, users.length],
+    [inboxUnreadCount, issues, currentUserId, users.length],
   );
 
   const filteredIssues = useMemo(() => {
@@ -798,7 +818,6 @@ export function IssueWorkspace() {
               />
             ) : activeSection === "inbox" ? (
               <InboxView
-                issues={issues}
                 users={users}
                 workspaceLabels={workspaceLabels}
                 currentUserId={currentUserId}
@@ -810,6 +829,7 @@ export function IssueWorkspace() {
                 }}
                 onOpenWorkItems={() => setActiveSection("work_items")}
                 onMutated={() => loadIssues(undefined, true)}
+                onCountsChange={handleInboxCountsChange}
               />
             ) : activeSection === "reviews" ? (
               <ReviewsView

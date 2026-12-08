@@ -11,6 +11,14 @@ import type {
   WorkspaceSummary,
 } from "@/types/auth";
 import type {
+  InboxCounts,
+  InboxFilter,
+  InboxListResponse,
+  InboxMutationResponse,
+  InboxSort,
+  UpdateInboxNotificationPayload,
+} from "@/types/inbox";
+import type {
   CreateIssuePayload,
   CreateLabelPayload,
   CreateSubIssuePayload,
@@ -638,6 +646,60 @@ export const issuesApi = {
 
   async detachSubIssue(issueId: number, subIssueId: number): Promise<void> {
     await request<void>(`/issues/${issueId}/sub-issues/${subIssueId}`, {
+      method: "DELETE",
+    });
+  },
+};
+
+export const inboxApi = {
+  async list(
+    params: {
+      filter?: InboxFilter;
+      sort?: InboxSort;
+      search?: string;
+    } = {},
+    signal?: AbortSignal,
+  ): Promise<InboxListResponse> {
+    const query = new URLSearchParams();
+    if (params.filter && params.filter !== "all") {
+      query.set("filter", params.filter);
+    }
+    if (params.sort && params.sort !== "recent") {
+      query.set("sort", params.sort);
+    }
+    if (params.search && params.search.trim().length > 0) {
+      query.set("search", params.search.trim());
+    }
+    const qs = query.toString();
+    return request<InboxListResponse>(`/inbox${qs ? `?${qs}` : ""}`, {
+      signal,
+    });
+  },
+
+  async update(
+    notificationId: number,
+    payload: UpdateInboxNotificationPayload,
+  ): Promise<InboxMutationResponse> {
+    return request<InboxMutationResponse>(`/inbox/${notificationId}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async markAllRead(): Promise<{ meta: { counts: InboxCounts } }> {
+    return request<{ meta: { counts: InboxCounts } }>("/inbox/mark-all-read", {
+      method: "POST",
+    });
+  },
+
+  async archiveRead(): Promise<{ meta: { counts: InboxCounts } }> {
+    return request<{ meta: { counts: InboxCounts } }>("/inbox/archive-read", {
+      method: "POST",
+    });
+  },
+
+  async remove(notificationId: number): Promise<void> {
+    await request<void>(`/inbox/${notificationId}`, {
       method: "DELETE",
     });
   },

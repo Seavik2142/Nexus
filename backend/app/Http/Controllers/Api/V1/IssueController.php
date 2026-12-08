@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\IssueDetailResource;
 use App\Http\Resources\IssueSummaryResource;
 use App\Models\Issue;
+use App\Services\InboxNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -106,6 +107,10 @@ class IssueController extends Controller
             $issue->labels()->sync($validated['label_ids']);
         }
 
+        $inbox = app(InboxNotificationService::class);
+        $actor = $inbox->resolveActor($request, $issue->reporter_id);
+        $inbox->recordIssueCreated($issue, $actor);
+
         return (new IssueDetailResource($this->loadDetailRelations($issue)))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
@@ -147,8 +152,19 @@ class IssueController extends Controller
             }
         }
 
+        $before = [
+            'assignee_id' => $issue->assignee_id,
+            'status' => $issue->status,
+            'priority' => $issue->priority,
+            'description' => $issue->description,
+        ];
+
         $issue->fill($validated);
         $issue->save();
+
+        $inbox = app(InboxNotificationService::class);
+        $actor = $inbox->resolveActor($request);
+        $inbox->recordIssueUpdated($issue, $before, $actor);
 
         return new IssueDetailResource($this->loadDetailRelations($issue));
     }

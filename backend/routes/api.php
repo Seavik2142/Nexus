@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\InboxController;
 use App\Http\Controllers\Api\V1\IssueCommentController;
 use App\Http\Controllers\Api\V1\IssueController;
 use App\Http\Controllers\Api\V1\IssueLabelController;
@@ -26,6 +27,12 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/sessions', [AuthController::class, 'sessions']);
         Route::delete('/auth/sessions/{session}', [AuthController::class, 'revokeSession']);
+
+        Route::get('/inbox', [InboxController::class, 'index']);
+        Route::post('/inbox/mark-all-read', [InboxController::class, 'markAllRead']);
+        Route::post('/inbox/archive-read', [InboxController::class, 'archiveRead']);
+        Route::patch('/inbox/{notification}', [InboxController::class, 'update']);
+        Route::delete('/inbox/{notification}', [InboxController::class, 'destroy']);
 
         Route::get('/workspaces', [WorkspaceController::class, 'index']);
         Route::post('/workspaces', [WorkspaceController::class, 'store']);
