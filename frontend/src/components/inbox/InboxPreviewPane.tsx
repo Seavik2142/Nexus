@@ -463,10 +463,10 @@ export function InboxPreviewPane({
               <button
                 type="button"
                 onClick={() => onSelectIssue(issue.key)}
-                title="Open full issue panel"
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2 text-xs font-medium text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-border-strong)] hover:text-[var(--plane-text)]"
+                title="Open full issue detail"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--plane-border)] bg-[var(--plane-surface)] px-2.5 text-xs font-medium text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-border-strong)] hover:text-[var(--plane-text)]"
               >
-                <span className="hidden md:inline">Open</span>
+                <span className="hidden md:inline">Full detail</span>
                 <ChevronRightIcon className="h-3.5 w-3.5" />
               </button>
             </>
