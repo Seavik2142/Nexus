@@ -52,11 +52,13 @@ import {
 import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
 import { ProjectsView } from "@/components/projects/ProjectsView";
 import { ReviewsView } from "@/components/reviews/ReviewsView";
+import { TeamHomeView } from "@/components/teams/TeamHomeView";
 import { TeamsView } from "@/components/teams/TeamsView";
 import { ViewsWorkspaceView } from "@/components/views/ViewsWorkspaceView";
 import {
   CustomizeSidebarModal,
   DEFAULT_SIDEBAR_PREFS,
+  normalizeSidebarPrefs,
   type SidebarPreferences,
 } from "@/components/workspace/SidebarFeatureViews";
 import {
@@ -93,7 +95,9 @@ import type {
 
 type WorkLayoutMode = CommandViewMode;
 
-const PROJECTS_STORAGE_KEY = "nexus-workspace-projects-v1";
+const PROJECTS_STORAGE_KEY = "nexus-workspace-projects-v2";
+const LEGACY_PROJECTS_STORAGE_KEY = "nexus-workspace-projects-v1";
+const LEGACY_DEFAULT_PROJECT_IDS = new Set(["nexus-core", "platform-launch"]);
 const SIDEBAR_PREFS_STORAGE_KEY = "nexus-sidebar-prefs-v1";
 
 const GROUP_ORDER: IssueStatus[] = [
@@ -132,9 +136,8 @@ export function IssueWorkspace() {
   const [labelsLoading, setLabelsLoading] = useState(true);
   const [labelsError, setLabelsError] = useState<string | null>(null);
 
-  // Projects state (persisted in localStorage)
-  const [projects, setProjects] =
-    useState<WorkspaceProject[]>(DEFAULT_PROJECTS);
+  // Projects state (persisted in localStorage; starts clean matching Linear Projects)
+  const [projects, setProjects] = useState<WorkspaceProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string>(
     DEFAULT_PROJECTS[0].id,
   );
@@ -254,21 +257,29 @@ export function IssueWorkspace() {
 
     try {
       const saved = window.localStorage.getItem(PROJECTS_STORAGE_KEY);
-      if (saved) {
+      if (saved !== null) {
         const parsed = JSON.parse(saved) as WorkspaceProject[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           setTimeout(() => setProjects(parsed), 0);
+        }
+      } else {
+        const legacy = window.localStorage.getItem(LEGACY_PROJECTS_STORAGE_KEY);
+        if (legacy) {
+          const parsedLegacy = JSON.parse(legacy) as WorkspaceProject[];
+          if (Array.isArray(parsedLegacy)) {
+            const customOnly = parsedLegacy.filter(
+              (p) => !LEGACY_DEFAULT_PROJECT_IDS.has(p.id),
+            );
+            if (customOnly.length > 0) {
+              setTimeout(() => setProjects(customOnly), 0);
+            }
+          }
         }
       }
       const savedPrefs = window.localStorage.getItem(SIDEBAR_PREFS_STORAGE_KEY);
       if (savedPrefs) {
-        const parsedPrefs = JSON.parse(
-          savedPrefs,
-        ) as Partial<SidebarPreferences>;
-        setTimeout(
-          () => setSidebarPrefs({ ...DEFAULT_SIDEBAR_PREFS, ...parsedPrefs }),
-          0,
-        );
+        const parsedPrefs = normalizeSidebarPrefs(JSON.parse(savedPrefs));
+        setTimeout(() => setSidebarPrefs(parsedPrefs), 0);
       }
     } catch {
       // Ignore storage errors
@@ -408,7 +419,8 @@ export function IssueWorkspace() {
         setSidebarCollapsed((prev) => !prev);
       } else if (e.key === "Escape") {
         if (customizeOpen) {
-          setCustomizeOpen(false);
+          // Handled inside CustomizeSidebarModal so open dropdowns dismiss first
+          return;
         } else if (createProjectOpen) {
           // Handled inside CreateProjectModal so inner popovers dismiss first
           return;
@@ -443,7 +455,10 @@ export function IssueWorkspace() {
   const currentUserId = authState?.user.id ?? users[0]?.id ?? null;
 
   const activeProject = useMemo(
-    () => projects.find((p) => p.id === activeProjectId) ?? projects[0],
+    () =>
+      projects.find((p) => p.id === activeProjectId) ??
+      projects[0] ??
+      DEFAULT_PROJECTS[0],
     [projects, activeProjectId],
   );
 
@@ -576,7 +591,7 @@ export function IssueWorkspace() {
     }
   }
 
-  function handleCreateProject(project: WorkspaceProject) {
+  function handleQuickCreateProject(project: WorkspaceProject) {
     setProjects((prev) => {
       const next = [...prev, project];
       try {
@@ -587,10 +602,16 @@ export function IssueWorkspace() {
       return next;
     });
     setActiveProjectId(project.id);
-    setActiveSection("work_items");
-    setLabelFilter("");
-    setStatusFilter("all");
-    handleCloseDetail();
+  }
+
+  function handleCreateProject(project: WorkspaceProject) {
+    handleQuickCreateProject(project);
+    if (activeSection !== "projects" && activeSection !== "team_projects") {
+      setActiveSection("work_items");
+      setLabelFilter("");
+      setStatusFilter("all");
+      handleCloseDetail();
+    }
   }
 
   function handleUpdateProject(updated: WorkspaceProject) {
@@ -607,7 +628,6 @@ export function IssueWorkspace() {
 
   function handleDeleteProject(projectId: string) {
     const remaining = projects.filter((p) => p.id !== projectId);
-    if (remaining.length === 0) return;
     setProjects(remaining);
     try {
       window.localStorage.setItem(
@@ -618,7 +638,7 @@ export function IssueWorkspace() {
       // Ignore storage errors
     }
     if (activeProjectId === projectId) {
-      setActiveProjectId(remaining[0].id);
+      setActiveProjectId(remaining[0]?.id ?? DEFAULT_PROJECTS[0].id);
     }
   }
 
@@ -868,6 +888,10 @@ export function IssueWorkspace() {
                   setActiveSection("reviews");
                   handleCloseDetail();
                 }}
+                onOpenDocuments={() => {
+                  setActiveSection("pages");
+                  handleCloseDetail();
+                }}
                 onOpenAgent={() => {
                   setActiveSection("agent");
                   handleCloseDetail();
@@ -876,7 +900,48 @@ export function IssueWorkspace() {
                   setActiveSection("members");
                   handleCloseDetail();
                 }}
+                onOpenSettings={() => {
+                  setActiveSection("settings");
+                  handleCloseDetail();
+                }}
                 onMutated={() => loadIssues(undefined, true)}
+              />
+            ) : activeSection === "team_home" ? (
+              <TeamHomeView
+                teamName={authState?.user.name ?? "Mao Seavik"}
+                users={users}
+                onOpenDocuments={() => {
+                  setActiveSection("pages");
+                  handleCloseDetail();
+                }}
+                onOpenAutomations={() => {
+                  setActiveSection("automations");
+                  handleCloseDetail();
+                }}
+                onOpenAgent={() => {
+                  setActiveSection("agent");
+                  handleCloseDetail();
+                }}
+                onOpenIssues={() => {
+                  setActiveSection("work_items");
+                  handleCloseDetail();
+                }}
+                onOpenProjects={() => {
+                  setActiveSection("projects");
+                  handleCloseDetail();
+                }}
+                onOpenMembers={() => {
+                  setActiveSection("members");
+                  handleCloseDetail();
+                }}
+                onOpenTeams={() => {
+                  setActiveSection("teams");
+                  handleCloseDetail();
+                }}
+                onOpenCreateIssue={() => {
+                  setCreateOpen(true);
+                  setCreateError(null);
+                }}
               />
             ) : activeSection === "inbox" ? (
               <InboxView
@@ -931,8 +996,12 @@ export function IssueWorkspace() {
                 onSelectIssue={handleSelectIssue}
                 onMutated={() => loadIssues(undefined, true)}
               />
-            ) : activeSection === "projects" ? (
+            ) : activeSection === "projects" ||
+              activeSection === "team_projects" ? (
               <ProjectsView
+                key={activeSection}
+                scope={activeSection === "team_projects" ? "team" : "workspace"}
+                teamName={authState?.user.name ?? "Mao Seavik"}
                 projects={projects}
                 users={users}
                 projectProgressMap={projectProgressMap}
@@ -948,11 +1017,18 @@ export function IssueWorkspace() {
                   setEditingProject(null);
                   setCreateProjectOpen(true);
                 }}
+                onQuickCreateProject={handleQuickCreateProject}
                 onEditProject={(project) => {
                   setEditingProject(project);
                   setCreateProjectOpen(true);
                 }}
                 onDeleteProject={handleDeleteProject}
+                onOpenViews={() => {
+                  setActiveSection(
+                    activeSection === "team_projects" ? "team_views" : "views",
+                  );
+                  handleCloseDetail();
+                }}
               />
             ) : activeSection === "automations" ? (
               <AutomationsView
@@ -1007,17 +1083,29 @@ export function IssueWorkspace() {
               />
             ) : activeSection === "analytics" ? (
               <AnalyticsView issues={activeProjectIssues} users={users} />
-            ) : activeSection === "views" ? (
+            ) : activeSection === "views" || activeSection === "team_views" ? (
               <ViewsWorkspaceView
+                key={activeSection}
+                scope={activeSection === "team_views" ? "team" : "workspace"}
+                teamName={authState?.user.name ?? "Mao Seavik"}
                 workspaceName={
                   authState?.workspaces[0]?.name ?? "Nexus Engineering"
                 }
                 currentUserName={authState?.user.name ?? null}
                 issues={issues}
+                projects={projects}
+                projectProgressMap={projectProgressMap}
                 users={users}
                 workspaceLabels={workspaceLabels}
                 currentUserId={currentUserId}
                 onSelectIssue={handleSelectIssue}
+                onSelectProject={(projectId) => {
+                  setActiveProjectId(projectId);
+                  setLabelFilter("");
+                  setStatusFilter("all");
+                  setActiveSection("work_items");
+                  handleCloseDetail();
+                }}
                 onCreateIssue={(defaults) => {
                   setNewStatus(defaults?.status ?? "todo");
                   setNewAssigneeId(

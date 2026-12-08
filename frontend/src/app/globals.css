@@ -344,6 +344,58 @@ body {
   }
 }
 
+@keyframes nexusCubeWave {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.7px, 0);
+  }
+}
+
+@keyframes nexusCubeDock {
+  0%,
+  16% {
+    transform: translate3d(0, 0, 0);
+  }
+  40%,
+  62% {
+    transform: translate3d(1.5px, -4.6px, 0);
+  }
+  82%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nexusCubeEdgePulse {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  38%,
+  62% {
+    opacity: 0.72;
+  }
+  82%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes nexusCubeShadow {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.18;
+    transform: scale(0.91);
+  }
+}
+
 .nexus-orbit-slow {
   transform-box: fill-box;
   transform-origin: center;
@@ -399,6 +451,24 @@ body {
   transform-box: fill-box;
   transform-origin: left center;
   animation: nexusDocLinePulse 3.6s ease-in-out 0.9s infinite;
+}
+
+.nexus-cube-wave {
+  animation: nexusCubeWave 4.8s ease-in-out infinite;
+}
+
+.nexus-cube-dock {
+  animation: nexusCubeDock 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.nexus-cube-edge-pulse {
+  animation: nexusCubeEdgePulse 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.nexus-cube-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexusCubeShadow 4.8s ease-in-out infinite;
 }
 
 .nexus-hero-beat {
@@ -584,7 +654,11 @@ body {
   .nexus-review-flow,
   .nexus-doc-line-1,
   .nexus-doc-line-2,
-  .nexus-doc-line-3 {
+  .nexus-doc-line-3,
+  .nexus-cube-wave,
+  .nexus-cube-dock,
+  .nexus-cube-edge-pulse,
+  .nexus-cube-shadow {
     animation: none !important;
   }
 
