@@ -331,6 +331,19 @@ body {
   }
 }
 
+@keyframes nexusDocLinePulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scaleX(0.76);
+  }
+  45%,
+  60% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+}
+
 .nexus-orbit-slow {
   transform-box: fill-box;
   transform-origin: center;
@@ -368,6 +381,24 @@ body {
 .nexus-review-flow {
   stroke-dasharray: 18 20;
   animation: nexusReviewFlow 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.nexus-doc-line-1 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: nexusDocLinePulse 3.6s ease-in-out infinite;
+}
+
+.nexus-doc-line-2 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: nexusDocLinePulse 3.6s ease-in-out 0.45s infinite;
+}
+
+.nexus-doc-line-3 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: nexusDocLinePulse 3.6s ease-in-out 0.9s infinite;
 }
 
 .nexus-hero-beat {
@@ -550,7 +581,10 @@ body {
   .nexus-reticle-breathe,
   .nexus-row-dot-1,
   .nexus-row-dot-2,
-  .nexus-review-flow {
+  .nexus-review-flow,
+  .nexus-doc-line-1,
+  .nexus-doc-line-2,
+  .nexus-doc-line-3 {
     animation: none !important;
   }
 

@@ -13,6 +13,7 @@ import {
   XIcon,
 } from "@/components/icons/IssueIcons";
 import { NexusLogo } from "@/components/icons/NexusLogo";
+import { DocumentsView } from "@/components/documents/DocumentsView";
 import { InboxView } from "@/components/inbox/InboxView";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
 import {
@@ -38,7 +39,6 @@ import { CyclesView, ModulesView } from "@/components/plane/CyclesModulesView";
 import { HomeDashboardView } from "@/components/plane/HomeDashboardView";
 import {
   AnalyticsView,
-  PagesView,
   SavedViewsView,
 } from "@/components/plane/IntakeAnalyticsPagesViews";
 import { KanbanBoardView } from "@/components/plane/KanbanBoardView";
@@ -959,7 +959,11 @@ export function IssueWorkspace() {
                 }}
               />
             ) : activeSection === "pages" ? (
-              <PagesView />
+              <DocumentsView
+                userName={authState?.user.name ?? null}
+                issues={issues}
+                onSelectIssue={handleSelectIssue}
+              />
             ) : activeSection === "settings" ? (
               <ProjectSettingsView
                 key="general-tab"
