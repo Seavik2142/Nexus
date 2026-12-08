@@ -1330,3 +1330,52 @@ export function MinimizeScreenIcon({ className = "h-4 w-4" }: IconProps) {
     </svg>
   );
 }
+
+export function LifebuoyIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle
+        cx="8"
+        cy="8"
+        r="5.75"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <circle
+        cx="8"
+        cy="8"
+        r="2.45"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="m3.93 3.93 2.34 2.34m3.46 3.46 2.34 2.34m0-8.14-2.34 2.34m-3.46 3.46-2.34 2.34"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function KeyboardIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="1.75"
+        y="3.5"
+        width="12.5"
+        height="9"
+        rx="1.75"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M4.25 6.5h1M7.5 6.5h1M10.75 6.5h1M4.25 9.5h7.5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

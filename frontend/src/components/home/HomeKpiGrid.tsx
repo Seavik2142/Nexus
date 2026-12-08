@@ -4,8 +4,8 @@ import {
   CheckCircleIcon,
   ChevronRightIcon,
   CycleIcon,
+  FocusTargetIcon,
   IntakeIcon,
-  LayersIcon,
 } from "@/components/icons/IssueIcons";
 import type { HomeSummaryMetrics } from "@/lib/home-metrics";
 import type { IssueStatus } from "@/types/issue";
@@ -23,112 +23,114 @@ export function HomeKpiGrid({
   onOpenMyTasks,
   onOpenInbox,
 }: HomeKpiGridProps) {
-  const activePct =
-    summary.total > 0 ? Math.round((summary.active / summary.total) * 100) : 0;
-  const myPct =
-    summary.total > 0 ? Math.round((summary.myOpen / summary.total) * 100) : 0;
-  const inboxPct =
-    summary.total > 0 ? Math.round((summary.inbox / summary.total) * 100) : 0;
-
-  const cards = [
+  const metrics = [
     {
       id: "completion",
-      label: "Completion Rate",
+      label: "Completion rate",
       value: `${summary.completionRate}%`,
-      caption: `${summary.completed} of ${summary.total} items shipped`,
-      barPct: summary.completionRate,
-      barColor: "bg-emerald-500",
-      icon: <CheckCircleIcon className="h-4 w-4 text-emerald-500" />,
-      iconBg: "bg-emerald-500/12",
+      badge: `${summary.completed}/${summary.total} shipped`,
+      badgeTone: "emerald" as const,
+      caption: "Click to inspect completed items",
+      icon: <CheckCircleIcon className="size-3.5" />,
       onClick: () => onJumpToStatus("done"),
     },
     {
       id: "active",
-      label: "Active Sprint Work",
+      label: "Active sprint",
       value: String(summary.active),
-      caption:
+      badge:
         summary.totalPoints > 0
-          ? `${summary.completedPoints}/${summary.totalPoints} pts delivered`
-          : "In progress & under review",
-      barPct: activePct,
-      barColor: "bg-[var(--plane-accent)]",
-      icon: <CycleIcon className="h-4 w-4 text-[var(--plane-accent-text)]" />,
-      iconBg: "bg-[var(--plane-accent-soft)]",
+          ? `${summary.completedPoints}/${summary.totalPoints} pts`
+          : "In flight",
+      badgeTone: "accent" as const,
+      caption: "In progress and under review",
+      icon: <CycleIcon className="size-3.5" />,
       onClick: () => onJumpToStatus("in_progress"),
     },
     {
-      id: "my-tasks",
-      label: "My Open Tasks",
+      id: "my-issues",
+      label: "My open issues",
       value: String(summary.myOpen),
+      badge:
+        summary.overdue > 0 ? `${summary.overdue} overdue` : "On schedule",
+      badgeTone:
+        summary.overdue > 0 ? ("rose" as const) : ("neutral" as const),
       caption:
         summary.overdue > 0
-          ? `${summary.overdue} past due date`
-          : "All due dates on track",
-      barPct: myPct,
-      barColor: "bg-sky-500",
-      icon: <LayersIcon className="h-4 w-4 text-sky-500" />,
-      iconBg: "bg-sky-500/12",
+          ? "Review past-due target dates"
+          : "Assigned to you across projects",
+      icon: <FocusTargetIcon className="size-3.5" />,
       onClick: onOpenMyTasks,
     },
     {
-      id: "inbox",
-      label: "Inbox & Triage",
+      id: "triage",
+      label: "Needs triage",
       value: String(summary.inbox),
+      badge: summary.inbox > 0 ? "Action needed" : "Clear",
+      badgeTone: summary.inbox > 0 ? ("neutral" as const) : ("emerald" as const),
       caption:
         summary.inbox > 0
-          ? "Needs owner or sprint triage"
-          : "Queue completely clear",
-      barPct: inboxPct,
-      barColor: "bg-amber-500",
-      icon: <IntakeIcon className="h-4 w-4 text-amber-500" />,
-      iconBg: "bg-amber-500/12",
+          ? "Backlog or unassigned work items"
+          : "All open issues triaged",
+      icon: <IntakeIcon className="size-3.5" />,
       onClick: onOpenInbox,
     },
   ];
 
+  const badgeClassMap = {
+    emerald:
+      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    accent:
+      "bg-[var(--plane-accent-soft)] text-[var(--plane-accent-text)] border-[var(--plane-accent)]/25",
+    rose: "bg-rose-500/10 text-rose-500 border-rose-500/20",
+    neutral:
+      "bg-[var(--plane-elevated)] text-[var(--plane-text-secondary)] border-[var(--plane-border)]",
+  };
+
   return (
     <section
       aria-label="Workspace key metrics"
-      className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+      className="overflow-hidden rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)]"
     >
-      {cards.map((card) => (
-        <button
-          key={card.id}
-          type="button"
-          onClick={card.onClick}
-          className="group flex flex-col justify-between rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] p-4 text-left transition duration-150 hover:border-[var(--plane-border-strong)] hover:shadow-sm"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-medium text-[var(--plane-text-secondary)]">
-              {card.label}
-            </span>
-            <span
-              className={`flex h-7 w-7 items-center justify-center rounded-lg ${card.iconBg}`}
-            >
-              {card.icon}
-            </span>
-          </div>
-
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <span className="font-mono text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--plane-text)]">
-              {card.value}
-            </span>
-            <ChevronRightIcon className="h-3.5 w-3.5 text-[var(--plane-text-muted)] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
-          </div>
-
-          <div className="mt-3 space-y-2">
-            <p className="truncate text-[11.5px] text-[var(--plane-text-muted)]">
-              {card.caption}
-            </p>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--plane-elevated)]">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${card.barColor}`}
-                style={{ width: `${Math.max(card.barPct > 0 ? 8 : 0, card.barPct)}%` }}
-              />
+      <div className="grid grid-cols-1 divide-y divide-[var(--plane-border)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {metrics.map((metric, idx) => (
+          <button
+            key={metric.id}
+            type="button"
+            onClick={metric.onClick}
+            className={`group flex min-w-0 flex-col justify-between p-4 text-left transition duration-150 hover:bg-[var(--plane-hover)] sm:p-5 ${
+              idx % 2 === 1 ? "sm:border-l sm:border-[var(--plane-border)] lg:border-l-0" : ""
+            } ${
+              idx >= 2 ? "sm:border-t sm:border-[var(--plane-border)] lg:border-t-0" : ""
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--plane-text-muted)]">
+                <span className="text-[var(--plane-text-secondary)] transition group-hover:text-[var(--plane-accent-text)]">
+                  {metric.icon}
+                </span>
+                <span>{metric.label}</span>
+              </span>
+              <ChevronRightIcon className="size-3.5 text-[var(--plane-text-muted)] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
             </div>
-          </div>
-        </button>
-      ))}
+
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+              <span className="font-mono text-[28px] font-semibold leading-none tabular-nums text-[var(--plane-text)]">
+                {metric.value}
+              </span>
+              <span
+                className={`rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] font-medium tabular-nums ${badgeClassMap[metric.badgeTone]}`}
+              >
+                {metric.badge}
+              </span>
+            </div>
+
+            <p className="mt-2.5 truncate text-xs text-[var(--plane-text-muted)]">
+              {metric.caption}
+            </p>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
