@@ -316,6 +316,21 @@ body {
   }
 }
 
+@keyframes nexusReviewFlow {
+  0% {
+    stroke-dashoffset: 38;
+    opacity: 0.25;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -38;
+    opacity: 0.25;
+  }
+}
+
 .nexus-orbit-slow {
   transform-box: fill-box;
   transform-origin: center;
@@ -348,6 +363,11 @@ body {
   transform-box: fill-box;
   transform-origin: center;
   animation: nexusRowDotCycle 4.2s ease-in-out 2.1s infinite;
+}
+
+.nexus-review-flow {
+  stroke-dasharray: 18 20;
+  animation: nexusReviewFlow 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .nexus-hero-beat {
@@ -529,7 +549,8 @@ body {
   .nexus-icon-float,
   .nexus-reticle-breathe,
   .nexus-row-dot-1,
-  .nexus-row-dot-2 {
+  .nexus-row-dot-2,
+  .nexus-review-flow {
     animation: none !important;
   }
 
