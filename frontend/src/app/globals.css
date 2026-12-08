@@ -396,6 +396,16 @@ body {
   }
 }
 
+@keyframes nexusInboxTray {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
 .nexus-orbit-slow {
   transform-box: fill-box;
   transform-origin: center;
@@ -469,6 +479,10 @@ body {
   transform-box: fill-box;
   transform-origin: center;
   animation: nexusCubeShadow 4.8s ease-in-out infinite;
+}
+
+.nexus-inbox-tray {
+  animation: nexusInboxTray 5.2s ease-in-out infinite;
 }
 
 .nexus-hero-beat {
@@ -658,7 +672,8 @@ body {
   .nexus-cube-wave,
   .nexus-cube-dock,
   .nexus-cube-edge-pulse,
-  .nexus-cube-shadow {
+  .nexus-cube-shadow,
+  .nexus-inbox-tray {
     animation: none !important;
   }
 

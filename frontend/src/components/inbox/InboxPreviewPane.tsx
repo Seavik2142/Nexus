@@ -10,7 +10,6 @@ import {
   ChevronRightIcon,
   ClockSnoozeIcon,
   CommentIcon,
-  IntakeIcon,
   PlusIcon,
   PriorityIcon,
   SpinnerIcon,
@@ -22,6 +21,7 @@ import {
   UserCheckIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
+import { LinearInboxTrayIllustration } from "@/components/inbox/InboxZeroState";
 import {
   buildSnoozePreset,
   formatSnoozeUntil,
@@ -211,19 +211,10 @@ export function InboxPreviewPane({
   if (!notification) {
     return (
       <div className="flex flex-1 items-center justify-center bg-[var(--plane-canvas)] p-8 text-center">
-        <div className="space-y-2">
-          <div className="mx-auto flex size-11 items-center justify-center rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] text-[var(--plane-text-muted)]">
-            <IntakeIcon className="h-5 w-5" />
-          </div>
-          <p className="text-[13.5px] font-medium text-[var(--plane-text)]">
-            Select a notification
-          </p>
-          <p className="max-w-xs text-pretty text-xs text-[var(--plane-text-muted)]">
-            Review mentions, reply to comments, update assignments, or press{" "}
-            <kbd className="rounded border border-[var(--plane-border)] bg-[var(--plane-surface)] px-1 font-mono text-[10px]">
-              E
-            </kbd>{" "}
-            to archive.
+        <div className="flex flex-col items-center">
+          <LinearInboxTrayIllustration />
+          <p className="mt-3 text-[13px] font-medium text-[var(--plane-text-muted)]">
+            No notification selected
           </p>
         </div>
       </div>
@@ -266,8 +257,8 @@ export function InboxPreviewPane({
       ref={containerRef}
       className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--plane-canvas)]"
     >
-      {/* Top Notification & Issue Action Toolbar */}
-      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--plane-border)] bg-[var(--plane-canvas)] px-4 sm:px-5">
+      {/* Top Notification & Issue Action Toolbar (h-11 aligns seamlessly with left Inbox header) */}
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[var(--plane-border)] bg-[var(--plane-canvas)] px-4 sm:px-5">
         {/* Left Identity Breadcrumb */}
         <div className="flex min-w-0 items-center gap-2 text-xs">
           <span
