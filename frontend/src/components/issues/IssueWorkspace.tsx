@@ -793,6 +793,7 @@ export function IssueWorkspace() {
                 workspaceName={
                   authState?.workspaces[0]?.name ?? "Nexus Engineering"
                 }
+                apiOnline={!issuesError}
                 issues={issues}
                 users={users}
                 projects={projects}
@@ -830,10 +831,19 @@ export function IssueWorkspace() {
                   setActiveSection("inbox");
                   handleCloseDetail();
                 }}
+                onOpenReviews={() => {
+                  setActiveSection("reviews");
+                  handleCloseDetail();
+                }}
+                onOpenAgent={() => {
+                  setActiveSection("agent");
+                  handleCloseDetail();
+                }}
                 onOpenMembers={() => {
                   setActiveSection("members");
                   handleCloseDetail();
                 }}
+                onMutated={() => loadIssues(undefined, true)}
               />
             ) : activeSection === "inbox" ? (
               <InboxView
