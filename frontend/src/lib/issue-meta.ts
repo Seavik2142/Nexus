@@ -163,7 +163,9 @@ export function formatRelativeTime(isoDate: string | null | undefined): string {
 
 export function formatShortDate(dateStr: string | null | undefined): string {
   if (!dateStr) return "No due date";
-  const parsed = new Date(`${dateStr}T00:00:00`);
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+    ? new Date(`${dateStr}T00:00:00`)
+    : new Date(dateStr);
   if (Number.isNaN(parsed.getTime())) return dateStr;
   return parsed.toLocaleDateString(undefined, {
     month: "short",

@@ -1379,3 +1379,101 @@ export function KeyboardIcon({ className = "h-4 w-4" }: IconProps) {
     </svg>
   );
 }
+
+export function BugIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="5"
+        y="5.25"
+        width="6"
+        height="7.5"
+        rx="3"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M6.25 5.25V4.5a1.75 1.75 0 0 1 3.5 0v.75M2.25 8.5H5m6 0h2.75M2.75 5.5 5 6.75m8.25-1.25L11 6.75M2.75 11.75 5 10.5m8.25 1.25L11 10.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function MegaphoneIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3.25 6.25h2.25l6.75-3v9.5l-6.75-3H3.25a1.25 1.25 0 0 1-1.25-1.25v-1a1.25 1.25 0 0 1 1.25-1.25Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5.5 9.75 6.4 13a.85.85 0 0 0 1.62-.1l.48-2.4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function PaperclipIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="m11.75 6.75-4.9 4.9a2.4 2.4 0 0 1-3.4-3.4l5.45-5.45a1.6 1.6 0 0 1 2.26 2.26L5.85 10.4a.8.8 0 0 1-1.13-1.13l4.6-4.6"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ArrowUpIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8 12.75V3.5m0 0L4.25 7.25M8 3.5l3.75 3.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function DisplaySlidersIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M2.5 5h4.25m2.5 0h4.25M2.5 11h7.25m2.5 0h1.25"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="8"
+        cy="5"
+        r="1.45"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <circle
+        cx="11"
+        cy="11"
+        r="1.45"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+    </svg>
+  );
+}
