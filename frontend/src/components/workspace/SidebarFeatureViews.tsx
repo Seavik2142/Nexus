@@ -7,16 +7,10 @@ import {
   CheckIcon,
   CubeIcon,
   CustomizeIcon,
-  PlusIcon,
-  ProjectProgressPie,
   SpinnerIcon,
   TeamSquareIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
-import {
-  ProjectIcon,
-  type WorkspaceProject,
-} from "@/components/plane/SidebarActionModals";
 import { ErrorBanner } from "@/components/ui/StateViews";
 import { getErrorMessage, issuesApi } from "@/lib/api";
 import { getInitials } from "@/lib/issue-meta";
@@ -42,110 +36,7 @@ export const DEFAULT_SIDEBAR_PREFS: SidebarPreferences = {
   showTeams: true,
 };
 
-/* ------------------------ 1. PROJECTS DIRECTORY VIEW ---------------------- */
-
-interface ProjectsDirectoryViewProps {
-  projects: WorkspaceProject[];
-  projectProgressMap: Record<string, number>;
-  projectCountsMap: Record<string, { total: number; open: number }>;
-  onSelectProject: (projectId: string) => void;
-  onOpenCreateProject: () => void;
-}
-
-export function ProjectsDirectoryView({
-  projects,
-  projectProgressMap,
-  projectCountsMap,
-  onSelectProject,
-  onOpenCreateProject,
-}: ProjectsDirectoryViewProps) {
-  return (
-    <div className="animate-fade-up mx-auto max-w-[1160px] space-y-5 p-5 sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--plane-text)]">
-            Projects
-          </h2>
-          <p className="mt-1 text-[13px] text-[var(--plane-text-secondary)]">
-            Track milestones, delivery velocity, and scope across all workspace
-            projects.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenCreateProject}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--plane-accent)] px-3.5 py-2 text-xs font-medium text-white shadow-[0_2px_10px_rgba(63,118,255,0.35)] transition hover:bg-[var(--plane-accent-hover)]"
-        >
-          <PlusIcon className="h-3.5 w-3.5" />
-          New project
-        </button>
-      </div>
-
-      <div className="overflow-hidden rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)]">
-        <div className="grid grid-cols-[1fr_96px_120px_140px] border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--plane-text-muted)]">
-          <span>Project</span>
-          <span>Key</span>
-          <span>Scope</span>
-          <span className="text-right">Progress</span>
-        </div>
-
-        <div className="divide-y divide-[var(--plane-border)]">
-          {projects.map((project) => {
-            const pct = projectProgressMap[project.id] ?? 0;
-            const counts = projectCountsMap[project.id] ?? {
-              total: 0,
-              open: 0,
-            };
-            return (
-              <button
-                key={project.id}
-                type="button"
-                onClick={() => onSelectProject(project.id)}
-                className="group grid w-full grid-cols-[1fr_96px_120px_140px] items-center px-5 py-3.5 text-left transition hover:bg-[var(--plane-hover)]"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] text-[var(--plane-text-secondary)] group-hover:text-[var(--plane-accent-text)]">
-                    <ProjectIcon icon={project.icon} className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-[13.5px] font-semibold text-[var(--plane-text)] group-hover:text-[var(--plane-accent-text)]">
-                      {project.name}
-                    </p>
-                    <p className="text-[11.5px] text-[var(--plane-text-muted)]">
-                      {project.labelName
-                        ? `Scoped to #${project.labelName}`
-                        : "All workspace items"}
-                    </p>
-                  </div>
-                </div>
-
-                <span className="font-mono text-xs text-[var(--plane-text-secondary)]">
-                  {project.key}
-                </span>
-
-                <span className="font-mono text-xs tabular-nums text-[var(--plane-text-secondary)]">
-                  {counts.open} open / {counts.total}
-                </span>
-
-                <div className="flex items-center justify-end gap-2">
-                  <ProjectProgressPie
-                    percent={pct}
-                    className="h-4 w-4 text-[var(--plane-text-secondary)]"
-                  />
-                  <span className="w-9 text-right font-mono text-xs font-medium tabular-nums text-[var(--plane-text)]">
-                    {pct}%
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------- 4. AUTOMATIONS VIEW --------------------------- */
+/* -------------------------- 1. AUTOMATIONS VIEW --------------------------- */
 
 interface AutomationRule {
   id: string;

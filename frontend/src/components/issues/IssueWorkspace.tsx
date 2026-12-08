@@ -51,12 +51,12 @@ import {
   type WorkspaceProject,
 } from "@/components/plane/SidebarActionModals";
 import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
+import { ProjectsView } from "@/components/projects/ProjectsView";
 import { ReviewsView } from "@/components/reviews/ReviewsView";
 import {
   AutomationsView,
   CustomizeSidebarModal,
   DEFAULT_SIDEBAR_PREFS,
-  ProjectsDirectoryView,
   type SidebarPreferences,
   TeamsView,
 } from "@/components/workspace/SidebarFeatureViews";
@@ -156,6 +156,9 @@ export function IssueWorkspace() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<WorkspaceProject | null>(
+    null,
+  );
   const [inviteOpen, setInviteOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [sidebarPrefs, setSidebarPrefs] =
@@ -407,7 +410,8 @@ export function IssueWorkspace() {
         if (customizeOpen) {
           setCustomizeOpen(false);
         } else if (createProjectOpen) {
-          setCreateProjectOpen(false);
+          // Handled inside CreateProjectModal so inner popovers dismiss first
+          return;
         } else if (inviteOpen) {
           setInviteOpen(false);
         } else if (createOpen) {
@@ -587,6 +591,35 @@ export function IssueWorkspace() {
     setLabelFilter("");
     setStatusFilter("all");
     handleCloseDetail();
+  }
+
+  function handleUpdateProject(updated: WorkspaceProject) {
+    setProjects((prev) => {
+      const next = prev.map((p) => (p.id === updated.id ? updated : p));
+      try {
+        window.localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
+
+  function handleDeleteProject(projectId: string) {
+    const remaining = projects.filter((p) => p.id !== projectId);
+    if (remaining.length === 0) return;
+    setProjects(remaining);
+    try {
+      window.localStorage.setItem(
+        PROJECTS_STORAGE_KEY,
+        JSON.stringify(remaining),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    if (activeProjectId === projectId) {
+      setActiveProjectId(remaining[0].id);
+    }
   }
 
   async function handleCreateIssue(e: React.FormEvent) {
@@ -899,8 +932,9 @@ export function IssueWorkspace() {
                 onMutated={() => loadIssues(undefined, true)}
               />
             ) : activeSection === "projects" ? (
-              <ProjectsDirectoryView
+              <ProjectsView
                 projects={projects}
+                users={users}
                 projectProgressMap={projectProgressMap}
                 projectCountsMap={projectCountsMap}
                 onSelectProject={(projectId) => {
@@ -910,7 +944,15 @@ export function IssueWorkspace() {
                   setActiveSection("work_items");
                   handleCloseDetail();
                 }}
-                onOpenCreateProject={() => setCreateProjectOpen(true)}
+                onOpenCreateProject={() => {
+                  setEditingProject(null);
+                  setCreateProjectOpen(true);
+                }}
+                onEditProject={(project) => {
+                  setEditingProject(project);
+                  setCreateProjectOpen(true);
+                }}
+                onDeleteProject={handleDeleteProject}
               />
             ) : activeSection === "automations" ? (
               <AutomationsView
@@ -1334,12 +1376,20 @@ export function IssueWorkspace() {
         </div>
       )}
 
-      {/* Create Project Modal */}
+      {/* Create / Edit Project Modal */}
       <CreateProjectModal
         open={createProjectOpen}
+        workspaceName={authState?.workspaces[0]?.name ?? "Nexus Engineering"}
         workspaceLabels={workspaceLabels}
-        onClose={() => setCreateProjectOpen(false)}
+        users={users}
+        existingKeys={projects.map((p) => p.key)}
+        initialProject={editingProject}
+        onClose={() => {
+          setCreateProjectOpen(false);
+          setEditingProject(null);
+        }}
         onCreateProject={handleCreateProject}
+        onUpdateProject={handleUpdateProject}
       />
 
       {/* Invite People Modal */}
