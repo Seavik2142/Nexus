@@ -2,13 +2,9 @@
 
 import {
   CheckCircleIcon,
-  CubeIcon,
   CustomizeIcon,
-  TeamSquareIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
-import { getInitials } from "@/lib/issue-meta";
-import type { IssueSummary, TeamMember } from "@/types/issue";
 
 /* ------------------------- SIDEBAR PREFERENCES TYPE ----------------------- */
 
@@ -30,110 +26,7 @@ export const DEFAULT_SIDEBAR_PREFS: SidebarPreferences = {
   showTeams: true,
 };
 
-/* ----------------------------- 1. TEAMS VIEW ------------------------------ */
-
-interface TeamsViewProps {
-  teamName: string;
-  users: TeamMember[];
-  issues: IssueSummary[];
-  onOpenIssues: () => void;
-  onOpenProjects: () => void;
-  onOpenMembers: () => void;
-}
-
-export function TeamsView({
-  teamName,
-  users,
-  issues,
-  onOpenIssues,
-  onOpenProjects,
-  onOpenMembers,
-}: TeamsViewProps) {
-  const openCount = issues.filter(
-    (i) => i.status !== "done" && i.status !== "canceled",
-  ).length;
-  const doneCount = issues.filter((i) => i.status === "done").length;
-
-  return (
-    <div className="animate-fade-up mx-auto max-w-[1060px] space-y-5 p-5 sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--plane-text)]">
-            Teams
-          </h2>
-          <p className="mt-1 text-[13px] text-[var(--plane-text-secondary)]">
-            Manage engineering teams, ownership, and team-level workflows.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenMembers}
-          className="rounded-lg border border-[var(--plane-border)] bg-[var(--plane-surface)] px-3 py-1.5 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-border-strong)]"
-        >
-          Manage members
-        </button>
-      </div>
-
-      <div className="rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/30">
-              <TeamSquareIcon className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-[15px] font-semibold text-[var(--plane-text)]">
-                  {teamName}
-                </h3>
-                <span className="rounded bg-[var(--plane-elevated)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--plane-text-muted)]">
-                  NEX
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs text-[var(--plane-text-secondary)]">
-                {users.length} members · {openCount} open issues · {doneCount}{" "}
-                completed
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenIssues}
-              className="rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--plane-text)] transition hover:border-[var(--plane-accent)]"
-            >
-              Open Issues
-            </button>
-            <button
-              type="button"
-              onClick={onOpenProjects}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--plane-accent)] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)]"
-            >
-              <CubeIcon className="h-3.5 w-3.5" />
-              Projects
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--plane-border)] pt-4">
-          {users.map((u) => (
-            <div
-              key={u.id}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--plane-border)] bg-[var(--plane-canvas)] py-1 pl-1.5 pr-3 text-xs text-[var(--plane-text)]"
-            >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--plane-accent-soft)] text-[9.5px] font-semibold text-[var(--plane-accent-text)]">
-                {getInitials(u.name)}
-              </span>
-              <span>{u.name}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ----------------------- 6. CUSTOMIZE SIDEBAR MODAL ----------------------- */
+/* ----------------------- 1. CUSTOMIZE SIDEBAR MODAL ----------------------- */
 
 interface CustomizeSidebarModalProps {
   open: boolean;
