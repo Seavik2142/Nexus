@@ -2,7 +2,6 @@
 
 import {
   AnalyticsIcon,
-  FilterSlidersIcon,
   PriorityIcon,
   StatusIcon,
 } from "@/components/icons/IssueIcons";
@@ -11,7 +10,7 @@ import {
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
 } from "@/lib/issue-meta";
-import type { IssueStatus, IssueSummary, TeamMember } from "@/types/issue";
+import type { IssueSummary, TeamMember } from "@/types/issue";
 
 /* ---------------------------- 1. ANALYTICS VIEW --------------------------- */
 
@@ -146,83 +145,6 @@ export function AnalyticsView({ issues, users }: AnalyticsViewProps) {
             );
           })}
         </div>
-      </div>
-    </div>
-  );
-}
-
-/* ----------------------------- 3. SAVED VIEWS ----------------------------- */
-
-interface SavedViewsProps {
-  issues: IssueSummary[];
-  onApplyPreset: (filter: {
-    status?: IssueStatus | "all";
-    search?: string;
-  }) => void;
-}
-
-export function SavedViewsView({ issues, onApplyPreset }: SavedViewsProps) {
-  const presets = [
-    {
-      title: "Active Sprint Work",
-      description:
-        "Work items currently in progress across the engineering team.",
-      count: issues.filter((i) => i.status === "in_progress").length,
-      action: () => onApplyPreset({ status: "in_progress" }),
-    },
-    {
-      title: "Ready for Review",
-      description: "Pull requests and deliverables awaiting peer review.",
-      count: issues.filter((i) => i.status === "in_review").length,
-      action: () => onApplyPreset({ status: "in_review" }),
-    },
-    {
-      title: "Upcoming Todo",
-      description: "Prioritized work items accepted and ready to start.",
-      count: issues.filter((i) => i.status === "todo").length,
-      action: () => onApplyPreset({ status: "todo" }),
-    },
-    {
-      title: "Completed Deliverables",
-      description: "All work items marked Done in this workspace.",
-      count: issues.filter((i) => i.status === "done").length,
-      action: () => onApplyPreset({ status: "done" }),
-    },
-  ];
-
-  return (
-    <div className="animate-fade-up mx-auto max-w-[1100px] space-y-5 p-5 sm:p-7">
-      <div>
-        <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--plane-text)]">
-          Saved Views
-        </h2>
-        <p className="mt-1 text-[13px] text-[var(--plane-text-secondary)]">
-          One-click filtered perspectives over your project work items.
-        </p>
-      </div>
-
-      <div className="grid gap-3.5 sm:grid-cols-2">
-        {presets.map((preset) => (
-          <button
-            key={preset.title}
-            type="button"
-            onClick={preset.action}
-            className="rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] p-5 text-left transition hover:border-[var(--plane-accent)]/50 hover:shadow-xs"
-          >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[var(--plane-text)]">
-                <FilterSlidersIcon className="h-4 w-4 text-[var(--plane-accent-text)]" />
-                {preset.title}
-              </span>
-              <span className="rounded-md bg-[var(--plane-accent-soft)] px-2 py-0.5 font-mono text-xs tabular-nums text-[var(--plane-accent-text)]">
-                {preset.count}
-              </span>
-            </div>
-            <p className="mt-2 text-xs leading-5 text-[var(--plane-text-secondary)]">
-              {preset.description}
-            </p>
-          </button>
-        ))}
       </div>
     </div>
   );

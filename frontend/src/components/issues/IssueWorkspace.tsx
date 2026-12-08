@@ -38,10 +38,7 @@ import {
 } from "@/components/plane/CalendarTimelineViews";
 import { CyclesView, ModulesView } from "@/components/plane/CyclesModulesView";
 import { HomeDashboardView } from "@/components/plane/HomeDashboardView";
-import {
-  AnalyticsView,
-  SavedViewsView,
-} from "@/components/plane/IntakeAnalyticsPagesViews";
+import { AnalyticsView } from "@/components/plane/IntakeAnalyticsPagesViews";
 import { KanbanBoardView } from "@/components/plane/KanbanBoardView";
 import { ProjectSettingsView } from "@/components/plane/ProjectSettingsView";
 import {
@@ -53,6 +50,7 @@ import {
 import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
 import { ProjectsView } from "@/components/projects/ProjectsView";
 import { ReviewsView } from "@/components/reviews/ReviewsView";
+import { ViewsWorkspaceView } from "@/components/views/ViewsWorkspaceView";
 import {
   AutomationsView,
   CustomizeSidebarModal,
@@ -1000,14 +998,33 @@ export function IssueWorkspace() {
             ) : activeSection === "analytics" ? (
               <AnalyticsView issues={activeProjectIssues} users={users} />
             ) : activeSection === "views" ? (
-              <SavedViewsView
-                issues={activeProjectIssues}
+              <ViewsWorkspaceView
+                workspaceName={
+                  authState?.workspaces[0]?.name ?? "Nexus Engineering"
+                }
+                currentUserName={authState?.user.name ?? null}
+                issues={issues}
+                users={users}
+                workspaceLabels={workspaceLabels}
+                currentUserId={currentUserId}
+                onSelectIssue={handleSelectIssue}
+                onCreateIssue={(defaults) => {
+                  setNewStatus(defaults?.status ?? "todo");
+                  setNewAssigneeId(
+                    defaults?.assignToMe && currentUserId !== null
+                      ? String(currentUserId)
+                      : "",
+                  );
+                  setCreateError(null);
+                  setCreateOpen(true);
+                }}
                 onApplyPreset={(preset) => {
                   setStatusFilter(preset.status ?? "all");
-                  if (preset.search !== undefined)
-                    setSearchQuery(preset.search);
+                  setLabelFilter(preset.labelId ?? "");
+                  setSearchQuery(preset.search ?? "");
                   setActiveSection("work_items");
-                  setLayoutMode("list");
+                  setLayoutMode(preset.layout ?? "list");
+                  handleCloseDetail();
                 }}
               />
             ) : activeSection === "pages" ? (
