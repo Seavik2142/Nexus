@@ -1,9 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckIcon, XIcon } from "@/components/icons/IssueIcons";
+import {
+  ArchiveBoxIcon,
+  CheckIcon,
+  PlusIcon,
+  XIcon,
+} from "@/components/icons/IssueIcons";
+import { NexusLogo } from "@/components/icons/NexusLogo";
 import { InboxPreviewPane } from "@/components/inbox/InboxPreviewPane";
-import { InboxQueuePane } from "@/components/inbox/InboxQueuePane";
+import {
+  InboxQueuePane,
+  WELCOME_NOTIFICATION_ID,
+} from "@/components/inbox/InboxQueuePane";
 import { InboxZeroState } from "@/components/inbox/InboxZeroState";
 import { ErrorBanner } from "@/components/ui/StateViews";
 import { getErrorMessage, inboxApi, issuesApi } from "@/lib/api";
@@ -33,6 +42,12 @@ import type {
 export { isInboxItem };
 
 const INBOX_DISPLAY_STORAGE_KEY = "nexus-inbox-display-v1";
+const INBOX_WELCOME_STORAGE_KEY = "nexus-inbox-welcome-v1";
+
+interface WelcomeState {
+  dismissed: boolean;
+  read: boolean;
+}
 
 interface InboxViewProps {
   users: TeamMember[];
@@ -86,6 +101,10 @@ export function InboxView({
   const [commentSubmitting, setCommentSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [welcomeState, setWelcomeState] = useState<WelcomeState>({
+    dismissed: false,
+    read: true,
+  });
 
   const onCountsChangeRef = useRef(onCountsChange);
   useEffect(() => {
@@ -95,7 +114,7 @@ export function InboxView({
   const queryKey = `${filter}|${sortBy}|${search.trim()}|${inboxRevision}`;
   const inboxLoading = loadedQueryKey !== queryKey;
 
-  // Hydrate persisted display options safely
+  // Hydrate persisted display options & welcome card state safely
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -103,6 +122,16 @@ export function InboxView({
         if (saved) {
           const parsed = JSON.parse(saved) as Partial<InboxDisplayOptions>;
           setDisplayOptions({ ...DEFAULT_INBOX_DISPLAY, ...parsed });
+        }
+        const savedWelcome = window.localStorage.getItem(
+          INBOX_WELCOME_STORAGE_KEY,
+        );
+        if (savedWelcome) {
+          const parsedWelcome = JSON.parse(savedWelcome) as Partial<WelcomeState>;
+          setWelcomeState({
+            dismissed: Boolean(parsedWelcome.dismissed),
+            read: parsedWelcome.read !== false,
+          });
         }
       } catch {
         // Ignore storage errors
@@ -156,11 +185,36 @@ export function InboxView({
     [],
   );
 
+  const updateWelcomeState = useCallback((next: WelcomeState) => {
+    setWelcomeState(next);
+    try {
+      window.localStorage.setItem(
+        INBOX_WELCOME_STORAGE_KEY,
+        JSON.stringify(next),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleSelectWelcome = useCallback(() => {
+    setSelectedId(WELCOME_NOTIFICATION_ID);
+    if (!welcomeState.read) {
+      updateWelcomeState({ ...welcomeState, read: true });
+    }
+  }, [welcomeState, updateWelcomeState]);
+
+  const handleDismissWelcome = useCallback(() => {
+    updateWelcomeState({ dismissed: true, read: true });
+    setSelectedId((prev) => (prev === WELCOME_NOTIFICATION_ID ? null : prev));
+    setFeedback("Welcome notification archived.");
+  }, [updateWelcomeState]);
+
   const activeNotification = useMemo(
     () =>
-      notifications.find((n) => n.id === selectedId) ??
-      notifications[0] ??
-      null,
+      selectedId !== null && selectedId !== WELCOME_NOTIFICATION_ID
+        ? (notifications.find((n) => n.id === selectedId) ?? null)
+        : null,
     [notifications, selectedId],
   );
 
@@ -459,11 +513,18 @@ export function InboxView({
     [currentUserId, currentUserName, onMutated],
   );
 
-  // Keyboard shortcuts: J/K navigate, I star, H snooze, U read, E archive
+  // Keyboard shortcuts: J/K navigate, I star, H snooze, U read, E archive, Esc clear selection
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableElement(e.target)) return;
+
+      if (e.key === "Escape" && selectedId !== null) {
+        e.preventDefault();
+        setSelectedId(null);
+        return;
+      }
+
       if (notifications.length === 0) return;
 
       const key = e.key.toLowerCase();
@@ -510,6 +571,7 @@ export function InboxView({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     notifications,
+    selectedId,
     activeNotification,
     busyAction,
     handleSelectNotification,
@@ -519,31 +581,15 @@ export function InboxView({
     handleToggleArchive,
   ]);
 
-  const isTrueInboxZero =
-    !inboxLoading &&
-    counts.all === 0 &&
+  const showWelcomeItem =
+    !welcomeState.dismissed &&
     filter === "all" &&
     search.trim().length === 0;
 
-  if (isTrueInboxZero) {
-    return (
-      <InboxZeroState
-        filter={filter}
-        hasSearch={false}
-        archivedCount={counts.archived}
-        onResetFilters={() => {
-          setFilter("all");
-          setSearch("");
-        }}
-        onOpenArchived={() => setFilter("archived")}
-        onOpenWorkItems={onOpenWorkItems}
-        onOpenCreate={onOpenCreate}
-      />
-    );
-  }
+  const isWelcomeOpen = selectedId === WELCOME_NOTIFICATION_ID && showWelcomeItem;
 
   return (
-    <div className="animate-fade-up relative flex h-full flex-col overflow-hidden">
+    <div className="relative flex h-full flex-col overflow-hidden bg-[var(--plane-canvas)]">
       {error && (
         <div className="shrink-0 border-b border-[var(--plane-border)] bg-[var(--plane-sidebar)] px-4 py-2">
           <ErrorBanner
@@ -554,7 +600,7 @@ export function InboxView({
         </div>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[380px_1fr] xl:grid-cols-[400px_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[336px_1fr] xl:grid-cols-[364px_1fr]">
         <InboxQueuePane
           notifications={notifications}
           counts={counts}
@@ -563,9 +609,16 @@ export function InboxView({
           sortBy={sortBy}
           search={search}
           displayOptions={displayOptions}
-          activeId={activeNotification?.id ?? null}
+          activeId={selectedId}
           busyId={busyId}
-          onFilterChange={setFilter}
+          showWelcomeItem={showWelcomeItem}
+          welcomeUnread={!welcomeState.read}
+          onSelectWelcome={handleSelectWelcome}
+          onDismissWelcome={handleDismissWelcome}
+          onFilterChange={(nextFilter) => {
+            setFilter(nextFilter);
+            setSelectedId(null);
+          }}
           onSortChange={setSortBy}
           onSearchChange={setSearch}
           onDisplayOptionsChange={handleDisplayOptionsChange}
@@ -579,10 +632,106 @@ export function InboxView({
           onResetFilters={() => {
             setFilter("all");
             setSearch("");
+            setSelectedId(null);
           }}
         />
 
-        {notifications.length === 0 && !inboxLoading ? (
+        {isWelcomeOpen ? (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--plane-canvas)]">
+            <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[var(--plane-border)] px-4 sm:px-5">
+              <div className="flex items-center gap-2 text-xs text-[var(--plane-text-secondary)]">
+                <span className="flex size-5 items-center justify-center rounded-full bg-[var(--plane-text)] text-[var(--plane-canvas)]">
+                  <NexusLogo className="size-3" />
+                </span>
+                <span className="font-medium text-[var(--plane-text)]">
+                  Welcome to Nexus
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleDismissWelcome}
+                className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-[var(--plane-text-secondary)] transition hover:bg-[var(--plane-hover)] hover:text-[var(--plane-text)]"
+              >
+                <ArchiveBoxIcon className="size-3.5" />
+                <span>Archive</span>
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-10 sm:px-10">
+              <div className="mx-auto max-w-xl space-y-6">
+                <div className="flex items-center gap-3.5">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--plane-text)] text-[var(--plane-canvas)]">
+                    <NexusLogo className="size-6" />
+                  </span>
+                  <div>
+                    <h2 className="text-balance text-lg font-semibold text-[var(--plane-text)]">
+                      Welcome to Nexus
+                    </h2>
+                    <p className="text-xs text-[var(--plane-text-muted)]">
+                      Your central stream for mentions, comments, assignments,
+                      and issue updates
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-pretty text-[13.5px] leading-relaxed text-[var(--plane-text-secondary)]">
+                  Every time a teammate mentions you, assigns an issue, or
+                  replies on a thread you follow, it lands cleanly in your
+                  Inbox. Triage directly from the preview pane without losing
+                  context.
+                </p>
+
+                <div className="rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)] p-4">
+                  <p className="text-[11px] font-semibold uppercase text-[var(--plane-text-muted)]">
+                    Fast keyboard triage
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
+                    {[
+                      { keys: "J / K", label: "Next / previous" },
+                      { keys: "I", label: "Star important" },
+                      { keys: "H", label: "Snooze 1 hour" },
+                      { keys: "U", label: "Mark read / unread" },
+                      { keys: "E", label: "Archive item" },
+                      { keys: "Esc", label: "Clear selection" },
+                    ].map((sc) => (
+                      <div
+                        key={sc.keys}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-2.5 py-2"
+                      >
+                        <span className="text-[var(--plane-text-secondary)]">
+                          {sc.label}
+                        </span>
+                        <kbd className="rounded border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--plane-text)]">
+                          {sc.keys}
+                        </kbd>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={onOpenCreate}
+                    className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[var(--plane-accent)] px-4 text-xs font-medium text-white transition hover:bg-[var(--plane-accent-hover)]"
+                  >
+                    <PlusIcon className="size-3.5" />
+                    <span>Create issue</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenWorkItems}
+                    className="inline-flex h-8.5 items-center rounded-full border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] px-4 text-xs font-medium text-[var(--plane-text)] transition hover:bg-[var(--plane-elevated)]"
+                  >
+                    Browse issues
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : notifications.length === 0 &&
+          !inboxLoading &&
+          (filter !== "all" || search.trim().length > 0) ? (
           <InboxZeroState
             filter={filter}
             hasSearch={search.trim().length > 0}
@@ -590,8 +739,12 @@ export function InboxView({
             onResetFilters={() => {
               setFilter("all");
               setSearch("");
+              setSelectedId(null);
             }}
-            onOpenArchived={() => setFilter("archived")}
+            onOpenArchived={() => {
+              setFilter("archived");
+              setSelectedId(null);
+            }}
             onOpenWorkItems={onOpenWorkItems}
             onOpenCreate={onOpenCreate}
           />
