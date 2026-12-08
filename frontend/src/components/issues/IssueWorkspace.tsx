@@ -626,7 +626,8 @@ export function IssueWorkspace() {
   }
 
   const showWorkItemControls =
-    activeSection === "work_items" || activeSection === "my_tasks";
+    !selectedKey &&
+    (activeSection === "work_items" || activeSection === "my_tasks");
   const hasActiveFilters =
     statusFilter !== "all" || labelFilter !== "" || searchQuery.trim() !== "";
 
@@ -671,16 +672,7 @@ export function IssueWorkspace() {
           if (section !== "work_items") {
             setStatusFilter("all");
           }
-          if (
-            section === "settings" ||
-            section === "members" ||
-            section === "teams" ||
-            section === "projects" ||
-            section === "automations" ||
-            section === "agent"
-          ) {
-            handleCloseDetail();
-          }
+          handleCloseDetail();
           setMobileRailOpen(false);
         }}
         onOpenCreateWorkItem={() => {
@@ -748,15 +740,34 @@ export function IssueWorkspace() {
           }}
         />
 
-        {/* Main Content + Optional Right Work Item Detail Drawer */}
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          <section
-            className={`min-h-0 flex-1 overflow-y-auto bg-[var(--plane-canvas)] ${
-              selectedKey
-                ? "hidden border-r border-[var(--plane-border)] xl:block xl:max-w-[460px] 2xl:max-w-[520px]"
-                : "block"
-            }`}
-          >
+        {/* Main Content or Full-Viewport Issue Detail */}
+        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+          {selectedKey ? (
+            <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[var(--plane-canvas)]">
+              <IssueDetailPanel
+                issueKey={selectedKey}
+                backLabel={SECTION_TITLES[activeSection]}
+                allIssues={issues}
+                users={users}
+                workspaceLabels={workspaceLabels}
+                workspaceLabelsLoading={labelsLoading}
+                workspaceLabelsError={labelsError}
+                onRetryWorkspaceLabels={() => void loadWorkspaceLabels()}
+                onWorkspaceLabelCreated={(created) =>
+                  setWorkspaceLabels((prev) =>
+                    [...prev, created].sort((a, b) =>
+                      a.name.localeCompare(b.name),
+                    ),
+                  )
+                }
+                onSelectIssue={handleSelectIssue}
+                onCloseDetail={handleCloseDetail}
+                onIssueMutated={() => void loadIssues(undefined, true)}
+                onIssueDeleted={handleIssueDeleted}
+              />
+            </main>
+          ) : (
+            <section className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--plane-canvas)]">
             {issuesLoading ? (
               <IssueListSkeleton rows={7} />
             ) : issuesError ? (
@@ -1146,32 +1157,7 @@ export function IssueWorkspace() {
                 })}
               </div>
             )}
-          </section>
-
-          {/* Right Work Item Detail Drawer */}
-          {selectedKey && (
-            <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--plane-canvas)]">
-              <IssueDetailPanel
-                issueKey={selectedKey}
-                allIssues={issues}
-                users={users}
-                workspaceLabels={workspaceLabels}
-                workspaceLabelsLoading={labelsLoading}
-                workspaceLabelsError={labelsError}
-                onRetryWorkspaceLabels={() => void loadWorkspaceLabels()}
-                onWorkspaceLabelCreated={(created) =>
-                  setWorkspaceLabels((prev) =>
-                    [...prev, created].sort((a, b) =>
-                      a.name.localeCompare(b.name),
-                    ),
-                  )
-                }
-                onSelectIssue={handleSelectIssue}
-                onCloseDetail={handleCloseDetail}
-                onIssueMutated={() => void loadIssues(undefined, true)}
-                onIssueDeleted={handleIssueDeleted}
-              />
-            </main>
+            </section>
           )}
         </div>
       </div>
