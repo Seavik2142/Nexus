@@ -87,6 +87,7 @@ export interface IssueSummary {
   parent: ParentIssueRef | null;
   assignee_id: number | null;
   assignee: TeamMember | null;
+  reporter_id?: number | null;
   due_date: string | null;
   estimate: number | null;
   labels: IssueLabel[];
@@ -118,6 +119,7 @@ export interface CreateIssuePayload {
   priority?: IssuePriority;
   parent_id?: number | null;
   assignee_id?: number | null;
+  reporter_id?: number | null;
   due_date?: string | null;
   estimate?: number | null;
   label_ids?: number[];
@@ -130,6 +132,7 @@ export interface UpdateIssuePayload {
   priority?: IssuePriority;
   parent_id?: number | null;
   assignee_id?: number | null;
+  reporter_id?: number | null;
   due_date?: string | null;
   estimate?: number | null;
 }
