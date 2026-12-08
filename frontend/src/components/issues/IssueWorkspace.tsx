@@ -52,12 +52,12 @@ import {
 import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
 import { ProjectsView } from "@/components/projects/ProjectsView";
 import { ReviewsView } from "@/components/reviews/ReviewsView";
+import { TeamsView } from "@/components/teams/TeamsView";
 import { ViewsWorkspaceView } from "@/components/views/ViewsWorkspaceView";
 import {
   CustomizeSidebarModal,
   DEFAULT_SIDEBAR_PREFS,
   type SidebarPreferences,
-  TeamsView,
 } from "@/components/workspace/SidebarFeatureViews";
 import {
   EmptyState,
@@ -967,9 +967,16 @@ export function IssueWorkspace() {
               />
             ) : activeSection === "teams" ? (
               <TeamsView
+                workspaceName={
+                  authState?.workspaces[0]?.name ?? "Nexus Engineering"
+                }
                 teamName={authState?.user.name ?? "Mao Seavik"}
                 users={users}
+                currentUserId={currentUserId}
                 issues={issues}
+                projects={projects}
+                workspaceLabels={workspaceLabels}
+                onSelectIssue={handleSelectIssue}
                 onOpenIssues={() => setActiveSection("work_items")}
                 onOpenProjects={() => setActiveSection("projects")}
                 onOpenMembers={() => setActiveSection("members")}
