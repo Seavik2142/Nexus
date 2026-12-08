@@ -271,6 +271,85 @@ body {
   }
 }
 
+/* Precision Empty-State Icon Motion (transform + opacity only) */
+@keyframes nexusOrbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nexusIconFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+@keyframes nexusReticleBreathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes nexusRowDotCycle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  40%,
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.nexus-orbit-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexusOrbitSlow 28s linear infinite;
+}
+
+.nexus-orbit-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexusOrbitSlow 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.nexus-icon-float {
+  animation: nexusIconFloat 4.2s ease-in-out infinite;
+}
+
+.nexus-reticle-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexusReticleBreathe 4.8s ease-in-out infinite;
+}
+
+.nexus-row-dot-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexusRowDotCycle 4.2s ease-in-out infinite;
+}
+
+.nexus-row-dot-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexusRowDotCycle 4.2s ease-in-out 2.1s infinite;
+}
+
 .nexus-hero-beat {
   animation: nexusHeroRise var(--motion-hero) var(--ease-out-expo) both;
 }
@@ -444,7 +523,13 @@ body {
   .nexus-beam-sweep,
   .nexus-marquee-track,
   .nexus-line-draw,
-  .nexus-beacon {
+  .nexus-beacon,
+  .nexus-orbit-slow,
+  .nexus-orbit-arc,
+  .nexus-icon-float,
+  .nexus-reticle-breathe,
+  .nexus-row-dot-1,
+  .nexus-row-dot-2 {
     animation: none !important;
   }
 

@@ -20,6 +20,7 @@ import {
   type CommandViewMode,
 } from "@/components/issues/CommandPalette";
 import { IssueDetailPanel } from "@/components/issues/IssueDetailPanel";
+import { MyIssuesView } from "@/components/issues/MyIssuesView";
 import {
   PROJECT_SECTION_SET,
   SECTION_TITLES,
@@ -394,6 +395,9 @@ export function IssueWorkspace() {
         !e.altKey
       ) {
         e.preventDefault();
+        if (activeSection === "my_tasks" && authState?.user.id) {
+          setNewAssigneeId(String(authState.user.id));
+        }
         setCreateOpen(true);
         setCreateError(null);
       } else if (e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -421,6 +425,8 @@ export function IssueWorkspace() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
+    activeSection,
+    authState?.user.id,
     customizeOpen,
     createProjectOpen,
     inviteOpen,
@@ -600,6 +606,7 @@ export function IssueWorkspace() {
         status: newStatus,
         priority: newPriority,
         assignee_id: newAssigneeId ? Number(newAssigneeId) : null,
+        reporter_id: currentUserId ?? undefined,
       });
       setNewTitle("");
       setNewDescription("");
@@ -608,8 +615,10 @@ export function IssueWorkspace() {
       setNewAssigneeId("");
       setCreateOpen(false);
       await loadIssues(undefined, true);
-      setActiveSection("work_items");
-      handleSelectIssue(created.key);
+      if (activeSection !== "my_tasks") {
+        setActiveSection("work_items");
+        handleSelectIssue(created.key);
+      }
     } catch (err) {
       setCreateError({
         message: getErrorMessage(err),
@@ -626,8 +635,7 @@ export function IssueWorkspace() {
   }
 
   const showWorkItemControls =
-    !selectedKey &&
-    (activeSection === "work_items" || activeSection === "my_tasks");
+    !selectedKey && activeSection === "work_items";
   const hasActiveFilters =
     statusFilter !== "all" || labelFilter !== "" || searchQuery.trim() !== "";
 
@@ -841,6 +849,27 @@ export function IssueWorkspace() {
                 onOpenWorkItems={() => setActiveSection("work_items")}
                 onMutated={() => loadIssues(undefined, true)}
                 onCountsChange={handleInboxCountsChange}
+              />
+            ) : activeSection === "my_tasks" ? (
+              <MyIssuesView
+                issues={issues}
+                currentUserId={currentUserId}
+                onSelectIssue={handleSelectIssue}
+                onCreateIssue={(defaults) => {
+                  setNewStatus(defaults?.status ?? "todo");
+                  setNewAssigneeId(
+                    defaults?.assignToMe && currentUserId !== null
+                      ? String(currentUserId)
+                      : "",
+                  );
+                  setCreateError(null);
+                  setCreateOpen(true);
+                }}
+                onOpenAllIssues={() => {
+                  setActiveSection("work_items");
+                  setStatusFilter("all");
+                }}
+                onMutated={() => loadIssues(undefined, true)}
               />
             ) : activeSection === "reviews" ? (
               <ReviewsView
