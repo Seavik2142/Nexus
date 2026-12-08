@@ -201,7 +201,17 @@ export function HomeAnalyticsRow({
           </div>
 
           <div className="space-y-2">
-            {projects.map((project) => {
+            {projects.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-[var(--plane-border)] bg-[var(--plane-canvas)] px-3 py-5 text-center">
+                <p className="text-xs font-medium text-[var(--plane-text-secondary)]">
+                  No active projects yet
+                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--plane-text-muted)]">
+                  Create a project to track milestones and progress here.
+                </p>
+              </div>
+            ) : (
+              projects.map((project) => {
               const pct = projectProgressMap[project.id] ?? 0;
               return (
                 <button
@@ -240,7 +250,8 @@ export function HomeAnalyticsRow({
                   </div>
                 </button>
               );
-            })}
+            })
+            )}
           </div>
         </div>
 

@@ -84,21 +84,24 @@ export const PROJECT_SUB_TABS: Array<{
 ];
 
 export const PROJECT_SECTION_SET = new Set<PlaneSection>(
-  PROJECT_SUB_TABS.map((t) => t.id),
+  PROJECT_SUB_TABS.map((t) => t.id).filter((id) => id !== "views"),
 );
 
 export const SECTION_TITLES: Record<PlaneSection, string> = {
   home: "Home",
+  team_home: "Team Home",
   inbox: "Inbox",
   my_tasks: "My issues",
   reviews: "Reviews",
   pages: "Documents",
   agent: "Agent",
   projects: "Projects",
+  team_projects: "Projects",
   work_items: "Issues",
   cycles: "Cycles",
   modules: "Modules",
   views: "Views",
+  team_views: "Views",
   automations: "Automations",
   analytics: "Analytics",
   members: "Members",
@@ -139,6 +142,8 @@ function renderSectionIcon(section: PlaneSection) {
   switch (section) {
     case "home":
       return <HomeIcon className={cls} />;
+    case "team_home":
+      return <TeamSquareIcon className={cls} />;
     case "inbox":
       return <IntakeIcon className={cls} />;
     case "my_tasks":
@@ -148,7 +153,11 @@ function renderSectionIcon(section: PlaneSection) {
     case "agent":
       return <AgentPlaneIcon className={cls} />;
     case "projects":
+    case "team_projects":
       return <CubeIcon className={cls} />;
+    case "views":
+    case "team_views":
+      return <LayersIcon className={cls} />;
     case "automations":
       return <AutomationsIcon className={cls} />;
     case "members":

@@ -27,23 +27,30 @@ import {
   UsersGroupIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
-import type { SidebarPreferences } from "@/components/workspace/SidebarFeatureViews";
+import type {
+  PersonalSidebarItemId,
+  SidebarPreferences,
+  WorkspaceSidebarItemId,
+} from "@/components/workspace/SidebarFeatureViews";
 import { getInitials } from "@/lib/issue-meta";
 import type { PlaneTheme } from "@/lib/use-plane-theme";
 import type { AuthMeResponse } from "@/types/auth";
 
 export type PlaneSection =
   | "home"
+  | "team_home"
   | "inbox"
   | "my_tasks"
   | "reviews"
   | "pages"
   | "agent"
   | "projects"
+  | "team_projects"
   | "work_items"
   | "cycles"
   | "modules"
   | "views"
+  | "team_views"
   | "automations"
   | "analytics"
   | "members"
@@ -157,69 +164,97 @@ export function WorkspaceSidebar({
     visible: boolean;
   };
 
-  const allPersonalItems: SidebarNavItem[] = [
-    {
+  const personalMetaMap: Record<
+    PersonalSidebarItemId,
+    Omit<SidebarNavItem, "visible">
+  > = {
+    inbox: {
       id: "inbox",
       label: "Inbox",
       icon: <IntakeIcon className="h-[16px] w-[16px] shrink-0" />,
       badge: counts.inbox,
-      visible: true,
     },
-    {
+    my_tasks: {
       id: "my_tasks",
       label: "My issues",
       icon: <FocusTargetIcon className="h-[16px] w-[16px] shrink-0" />,
-      visible: true,
+      badge: counts.myTasks,
     },
-    {
+    reviews: {
       id: "reviews",
       label: "Reviews",
       icon: <PullRequestIcon className="h-[16px] w-[16px] shrink-0" />,
       badge: counts.reviews,
-      visible: prefs.showReviews,
     },
-    {
+    pages: {
       id: "pages",
       label: "Documents",
       icon: <PageDocIcon className="h-[16px] w-[16px] shrink-0" />,
-      visible: prefs.showDocuments,
     },
-    {
+    agent: {
       id: "agent",
       label: "Agent",
       icon: <AgentPlaneIcon className="h-[16px] w-[16px] shrink-0" />,
-      visible: prefs.showAgent,
     },
-  ];
-  const personalItems = allPersonalItems.filter((item) => item.visible);
+  };
 
-  const allWorkspaceItems: SidebarNavItem[] = [
-    {
+  const personalItems: SidebarNavItem[] = prefs.personalOrder
+    .map((id) => {
+      const base = personalMetaMap[id];
+      const rule = prefs.visibility[id];
+      const hasBadge = typeof base.badge === "number" && base.badge > 0;
+      const visible =
+        rule === "always" || (rule === "badged" && hasBadge);
+      return { ...base, visible };
+    })
+    .filter((item) => item.visible);
+
+  const workspaceMetaMap: Record<
+    WorkspaceSidebarItemId,
+    Omit<SidebarNavItem, "visible">
+  > = {
+    home: {
       id: "home",
       label: "Home",
       icon: <HomeIcon className="h-[16px] w-[16px] shrink-0" />,
-      visible: true,
     },
-    {
+    projects: {
       id: "projects",
       label: "Projects",
       icon: <CubeIcon className="h-[16px] w-[16px] shrink-0" />,
-      visible: true,
     },
-    {
+    views: {
       id: "views",
       label: "Views",
       icon: <LayersIcon className="h-[16px] w-[16px] shrink-0" />,
-      visible: prefs.showViews,
     },
-    {
+    automations: {
       id: "automations",
       label: "Automations",
       icon: <AutomationsIcon className="h-[16px] w-[16px] shrink-0" />,
-      visible: prefs.showAutomations,
     },
-  ];
-  const workspaceItems = allWorkspaceItems.filter((item) => item.visible);
+    members: {
+      id: "members",
+      label: "Members",
+      icon: <UsersGroupIcon className="h-[16px] w-[16px] shrink-0" />,
+    },
+    teams: {
+      id: "teams",
+      label: "Teams",
+      icon: <TeamSquareIcon className="h-[16px] w-[16px] shrink-0" />,
+    },
+  };
+
+  const allWorkspaceOrdered: SidebarNavItem[] = prefs.workspaceOrder.map(
+    (id) => ({
+      ...workspaceMetaMap[id],
+      visible: prefs.visibility[id] !== "hidden",
+    }),
+  );
+  const workspaceItems = allWorkspaceOrdered.filter((item) => item.visible);
+  const overflowWorkspaceItems = allWorkspaceOrdered.filter(
+    (item) => !item.visible,
+  );
 
   const teamItems: Array<{
     id: PlaneSection;
@@ -227,7 +262,7 @@ export function WorkspaceSidebar({
     icon: React.ReactNode;
   }> = [
     {
-      id: "home",
+      id: "team_home",
       label: "Home",
       icon: <HomeIcon className="h-[15px] w-[15px] shrink-0" />,
     },
@@ -237,19 +272,20 @@ export function WorkspaceSidebar({
       icon: <IssuesStackIcon className="h-[15px] w-[15px] shrink-0" />,
     },
     {
-      id: "projects",
+      id: "team_projects",
       label: "Projects",
       icon: <CubeIcon className="h-[15px] w-[15px] shrink-0" />,
     },
     {
-      id: "views",
+      id: "team_views",
       label: "Views",
       icon: <LayersIcon className="h-[15px] w-[15px] shrink-0" />,
     },
   ];
 
   const isMoreActive =
-    moreMenuOpen || activeSection === "members" || activeSection === "teams";
+    moreMenuOpen ||
+    overflowWorkspaceItems.some((item) => activeSection === item.id);
 
   return (
     <>
@@ -545,15 +581,24 @@ export function WorkspaceSidebar({
                       <span className="min-w-0 flex-1 truncate text-[13.5px] leading-5 tracking-[-0.008em]">
                         {item.label}
                       </span>
-                      {typeof item.badge === "number" && item.badge > 0 && (
-                        <span className="pr-0.5 font-mono text-[12px] font-normal tabular-nums text-[var(--plane-text-muted)]">
-                          {item.badge}
-                        </span>
-                      )}
+                      {prefs.badgeStyle !== "none" &&
+                        typeof item.badge === "number" &&
+                        item.badge > 0 &&
+                        (prefs.badgeStyle === "dot" ? (
+                          <span
+                            aria-label={`${item.badge} unread`}
+                            className="mr-1 size-1.5 shrink-0 rounded-full bg-[var(--plane-accent)]"
+                          />
+                        ) : (
+                          <span className="pr-0.5 font-mono text-[12px] font-normal tabular-nums text-[var(--plane-text-muted)]">
+                            {item.badge}
+                          </span>
+                        ))}
                     </>
                   )}
 
                   {collapsed &&
+                    prefs.badgeStyle !== "none" &&
                     typeof item.badge === "number" &&
                     item.badge > 0 && (
                       <span
@@ -648,43 +693,34 @@ export function WorkspaceSidebar({
                         role="menu"
                         className="animate-modal-in absolute top-[38px] left-0 z-50 w-[212px] overflow-hidden rounded-xl border border-[var(--plane-border-strong)] bg-[var(--plane-surface)] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
                       >
-                        <div className="space-y-0.5">
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setMoreMenuOpen(false);
-                              onSelectSection("members");
-                            }}
-                            className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
-                              activeSection === "members"
-                                ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
-                                : "text-[var(--plane-text)] hover:bg-[var(--plane-hover)]"
-                            }`}
-                          >
-                            <UsersGroupIcon className="h-4 w-4 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
-                            <span>Members</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setMoreMenuOpen(false);
-                              onSelectSection("teams");
-                            }}
-                            className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
-                              activeSection === "teams"
-                                ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
-                                : "text-[var(--plane-text)] hover:bg-[var(--plane-hover)]"
-                            }`}
-                          >
-                            <TeamSquareIcon className="h-4 w-4 text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]" />
-                            <span>Teams</span>
-                          </button>
-                        </div>
-
-                        <div className="my-1.5 border-t border-[var(--plane-border)]" />
+                        {overflowWorkspaceItems.length > 0 && (
+                          <>
+                            <div className="space-y-0.5">
+                              {overflowWorkspaceItems.map((item) => (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setMoreMenuOpen(false);
+                                    onSelectSection(item.id);
+                                  }}
+                                  className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
+                                    activeSection === item.id
+                                      ? "bg-[var(--plane-elevated)] text-[var(--plane-text)]"
+                                      : "text-[var(--plane-text)] hover:bg-[var(--plane-hover)]"
+                                  }`}
+                                >
+                                  <span className="text-[var(--plane-text-muted)] group-hover:text-[var(--plane-text)]">
+                                    {item.icon}
+                                  </span>
+                                  <span>{item.label}</span>
+                                </button>
+                              ))}
+                            </div>
+                            <div className="my-1.5 border-t border-[var(--plane-border)]" />
+                          </>
+                        )}
 
                         <button
                           type="button"
@@ -729,7 +765,7 @@ export function WorkspaceSidebar({
           )}
 
           {/* Section 3: Your teams Tree */}
-          {prefs.showTeams && !collapsed && (
+          {prefs.showTeamsTree && !collapsed && (
             <div className="space-y-1">
               <button
                 type="button"
@@ -768,8 +804,11 @@ export function WorkspaceSidebar({
                     <div className="collapsible-inner space-y-0.5 pl-4 pt-0.5">
                       {teamItems.map((item) => {
                         const active =
-                          item.id === "work_items"
-                            ? activeSection === "work_items"
+                          item.id === "work_items" ||
+                          item.id === "team_home" ||
+                          item.id === "team_projects" ||
+                          item.id === "team_views"
+                            ? activeSection === item.id
                             : activeSection === item.id &&
                               activeNavScope === "team";
                         return (
