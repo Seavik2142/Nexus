@@ -21,6 +21,11 @@
   --background: var(--plane-canvas);
   --foreground: var(--plane-text);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --motion-fast: 160ms;
+  --motion-base: 260ms;
+  --motion-enter: 560ms;
+  --motion-hero: 720ms;
 }
 
 html.light {
@@ -185,6 +190,185 @@ body {
   }
 }
 
+/* Landing Motion System (Compositor-Only: transform, opacity, stroke-dashoffset) */
+@keyframes nexusHeroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nexusHeroStageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nexusInspectorSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nexusBeamSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(220%, 0, 0);
+  }
+}
+
+@keyframes nexusMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes nexusDrawLine {
+  from {
+    stroke-dashoffset: 520;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nexusBeaconPulse {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.35);
+  }
+}
+
+.nexus-hero-beat {
+  animation: nexusHeroRise var(--motion-hero) var(--ease-out-expo) both;
+}
+
+.nexus-hero-stage {
+  animation: nexusHeroStageIn 820ms var(--ease-out-expo) 220ms both;
+}
+
+.nexus-inspector-swap {
+  animation: nexusInspectorSwap 220ms var(--ease-out-expo) both;
+}
+
+.nexus-beam-sweep {
+  animation: nexusBeamSweep 5.5s var(--ease-out-quart) infinite;
+}
+
+.nexus-beam-sweep[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+.nexus-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+}
+
+.nexus-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: nexusMarquee 32s linear infinite;
+}
+
+.nexus-marquee-track[data-paused="true"],
+.nexus-marquee-mask:hover .nexus-marquee-track {
+  animation-play-state: paused;
+}
+
+.nexus-line-draw {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 0;
+  animation: nexusDrawLine 820ms var(--ease-out-expo) both;
+}
+
+.nexus-line-draw[data-visible="false"] {
+  opacity: 0;
+  animation: none;
+}
+
+.nexus-beacon {
+  animation: nexusBeaconPulse 2.4s ease-in-out infinite;
+}
+
+.nexus-beacon[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+.nexus-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity var(--motion-enter) var(--ease-out-expo),
+    transform var(--motion-enter) var(--ease-out-expo);
+}
+
+.nexus-reveal[data-variant="scale"] {
+  transform: translate3d(0, 16px, 0) scale(0.985);
+}
+
+.nexus-reveal[data-variant="slide-right"] {
+  transform: translate3d(-18px, 0, 0);
+}
+
+.nexus-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.nexus-scale-x-fill {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 760ms var(--ease-out-expo) 180ms;
+}
+
+.nexus-scale-x-fill[data-visible="true"] {
+  transform: scaleX(1);
+}
+
 .animate-fade-up {
   animation: nexusFadeUp 420ms var(--ease-out-expo) both;
 }
@@ -253,8 +437,27 @@ body {
   .animate-modal-in,
   .animate-backdrop-in,
   .animate-panel-in,
-  .linear-shimmer {
+  .linear-shimmer,
+  .nexus-hero-beat,
+  .nexus-hero-stage,
+  .nexus-inspector-swap,
+  .nexus-beam-sweep,
+  .nexus-marquee-track,
+  .nexus-line-draw,
+  .nexus-beacon {
     animation: none !important;
+  }
+
+  .nexus-reveal,
+  .nexus-reveal[data-variant="scale"],
+  .nexus-reveal[data-variant="slide-right"],
+  .nexus-scale-x-fill,
+  .nexus-line-draw,
+  .nexus-line-draw[data-visible="false"] {
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
   }
 
   .linear-card-hover,

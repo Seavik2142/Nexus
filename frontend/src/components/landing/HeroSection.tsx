@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronRightIcon,
   CommentIcon,
@@ -11,6 +11,7 @@ import {
   SubIssueIcon,
 } from "@/components/icons/IssueIcons";
 import { NexusLogo } from "@/components/icons/NexusLogo";
+import { useInViewport } from "@/components/landing/MotionPrimitives";
 import type { IssuePriority, IssueStatus } from "@/types/issue";
 
 interface PreviewIssue {
@@ -36,12 +37,12 @@ const PREVIEW_ISSUES: PreviewIssue[] = [
     assignee: { name: "Mao Seavik", initials: "MS" },
     labels: [
       { name: "Frontend", color: "#6366f1" },
-      { name: "Backend", color: "#ef4444" },
+      { name: "Core", color: "#ef4444" },
     ],
     subProgress: "1/3",
     comments: 3,
     summary:
-      "Inline editable title, description, labels picker, bidirectional relations, and threaded comments with loading, empty, and retryable error states.",
+      "Inline editable title, description, labels picker, bidirectional relations, and threaded comments with crisp loading, empty, and error recovery states.",
     relation: "Blocked by NEX-5",
     updated: "45m ago",
   },
@@ -54,7 +55,7 @@ const PREVIEW_ISSUES: PreviewIssue[] = [
     labels: [{ name: "UX Polish", color: "#ec4899" }],
     comments: 2,
     summary:
-      "Ensure every collaboration panel gracefully handles slow networks, empty lists, and server validation errors without losing user input.",
+      "Ensure every collaboration panel gracefully handles slow networks, empty lists, and validation errors without losing user input.",
     updated: "2h ago",
   },
   {
@@ -66,39 +67,42 @@ const PREVIEW_ISSUES: PreviewIssue[] = [
     labels: [{ name: "Frontend", color: "#6366f1" }],
     comments: 1,
     summary:
-      "Bind Meta+Enter on macOS and Ctrl+Enter on Windows/Linux inside the comment textarea with optimistic feedback.",
+      "Bind Meta+Enter on macOS and Ctrl+Enter on Windows/Linux inside the comment textarea with instant optimistic feedback.",
     updated: "3h ago",
   },
   {
     key: "NEX-6",
-    title: "Audit eager loading queries on issue detail endpoint",
+    title: "Optimize issue detail loading latency across linked sub-issues",
     status: "todo",
     priority: "medium",
     assignee: { name: "Marcus Chen", initials: "MC" },
     labels: [{ name: "Performance", color: "#10b981" }],
     comments: 0,
     summary:
-      "Confirm zero N+1 queries when eager-loading labels, comments, sub-issues, and normalized bidirectional relations.",
+      "Streamline relation, comment, and sub-issue queries so switching workspace views stays consistently under 50ms.",
     relation: "Relates to NEX-1",
     updated: "5h ago",
   },
   {
     key: "NEX-2",
-    title: "Build versioned /api/v1 REST endpoints for comments and relations",
+    title: "Unify workspace permissions and session revocation flows",
     status: "done",
     priority: "high",
     assignee: { name: "Marcus Chen", initials: "MC" },
-    labels: [{ name: "API", color: "#06b6d4" }],
+    labels: [{ name: "Security", color: "#06b6d4" }],
     comments: 2,
     summary:
-      "Consistent JSON resources with cycle prevention on parent/sub-issue hierarchy and full PHPUnit integration test coverage.",
+      "Role-based workspace isolation with cycle prevention on parent/sub-issue hierarchies and instant active-session management.",
     updated: "Yesterday",
   },
 ];
 
 export function HeroSection() {
+  const { ref: heroRef, inViewport } = useInViewport("120px 0px");
   const [selectedKey, setSelectedKey] = useState<string>(PREVIEW_ISSUES[0].key);
   const [activeNav, setActiveNav] = useState<"all" | "active" | "done">("all");
+  const [userInteracted, setUserInteracted] = useState(false);
+  const [isHoveringStage, setIsHoveringStage] = useState(false);
 
   const visibleIssues = PREVIEW_ISSUES.filter((item) => {
     if (activeNav === "active") return item.status !== "done";
@@ -107,71 +111,127 @@ export function HeroSection() {
   });
 
   const activeIssue =
-    PREVIEW_ISSUES.find((item) => item.key === selectedKey) ?? PREVIEW_ISSUES[0];
+    visibleIssues.find((item) => item.key === selectedKey) ??
+    visibleIssues[0] ??
+    PREVIEW_ISSUES[0];
+
+  // Gentle auto-tour across hero preview rows; pauses off-screen, on hover, or once user clicks
+  useEffect(() => {
+    if (!inViewport || userInteracted || isHoveringStage) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setSelectedKey((prev) => {
+        const idx = PREVIEW_ISSUES.findIndex((item) => item.key === prev);
+        const next = PREVIEW_ISSUES[(idx + 1) % PREVIEW_ISSUES.length];
+        return next ? next.key : PREVIEW_ISSUES[0].key;
+      });
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, [inViewport, userInteracted, isHoveringStage]);
 
   return (
-    <section className="linear-hero-glow relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
+    <section
+      ref={heroRef}
+      className="linear-hero-glow relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28"
+    >
       <div className="mx-auto max-w-[1120px] px-5 sm:px-6">
-        {/* Top Announcement Pill */}
-        <div className="animate-fade-up mb-7 flex justify-start">
+        {/* Beat 1: Announcement Pill */}
+        <div
+          className="nexus-hero-beat mb-7 flex justify-start"
+          style={{ animationDelay: "0ms" }}
+        >
           <Link
             href="/issues"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#D0D6E0] transition hover:border-white/[0.18] hover:bg-white/[0.07]"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#D0D6E0] transition duration-150 hover:border-white/[0.2] hover:bg-white/[0.07]"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3F76FF] shadow-[0_0_8px_#3F76FF]" />
-            <span>Nexus 1.0 · Auth, Workspaces &amp; Issue Collaboration</span>
-            <ChevronRightIcon className="h-3.5 w-3.5 text-[#8A8F98] transition-transform group-hover:translate-x-0.5" />
+            <span className="relative flex size-2 items-center justify-center">
+              <span
+                aria-hidden="true"
+                data-paused={!inViewport}
+                className="nexus-beacon absolute inline-flex size-full rounded-full bg-[#3F76FF]/60"
+              />
+              <span className="relative inline-flex size-1.5 rounded-full bg-[#3F76FF]" />
+            </span>
+            <span>Nexus 1.0 · Workspaces, Inbox &amp; Issue Collaboration</span>
+            <ChevronRightIcon className="h-3.5 w-3.5 text-[#8A8F98] transition-transform duration-150 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
-        {/* Hero Copy (Linear's signature left-aligned editorial layout) */}
+        {/* Beat 2 & 3: Editorial Copy + Primary Actions */}
         <div className="max-w-[780px]">
-          <h1 className="animate-fade-up-delay-1 linear-text-gradient text-4xl font-medium tracking-[-0.035em] leading-[1.06] sm:text-6xl lg:text-[64px]">
+          <h1
+            className="nexus-hero-beat linear-text-gradient text-balance text-4xl font-medium tracking-[-0.035em] leading-[1.06] sm:text-6xl lg:text-[64px]"
+            style={{ animationDelay: "70ms" }}
+          >
             Nexus is a purpose-built tool for planning and building products
           </h1>
 
-          <p className="animate-fade-up-delay-2 mt-6 max-w-[560px] text-base leading-7 text-[#9BA1AE] sm:text-[18px] sm:leading-[1.6]">
+          <p
+            className="nexus-hero-beat mt-6 max-w-[560px] text-pretty text-base leading-7 text-[#9BA1AE] sm:text-[18px] sm:leading-[1.6]"
+            style={{ animationDelay: "140ms" }}
+          >
             Meet the system for modern software development. Streamline issues,
-            sub-issues, relations, and product cycles — powered by Next.js,
-            TypeScript, and Laravel.
+            sub-issues, triage inbox, and sprint cycles with keyboard-first
+            clarity.
           </p>
 
-          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center gap-3.5">
+          <div
+            className="nexus-hero-beat mt-8 flex flex-wrap items-center gap-3.5"
+            style={{ animationDelay: "190ms" }}
+          >
             <Link
               href="/issues"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#3F76FF] px-5 text-sm font-medium text-white shadow-[0_2px_16px_rgba(63,118,255,0.4)] transition duration-150 hover:bg-[#3264E8] active:scale-[0.98]"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#3F76FF] px-5 text-sm font-medium text-white shadow-[0_2px_16px_rgba(63,118,255,0.4)] transition duration-150 hover:-translate-y-px hover:bg-[#3264E8] active:translate-y-0 active:scale-[0.98]"
             >
               Start building
             </Link>
             <Link
               href="/issues?section=home"
-              className="group inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm font-medium text-[#D0D6E0] transition duration-150 hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-white active:scale-[0.98]"
+              className="group inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm font-medium text-[#D0D6E0] transition duration-150 hover:-translate-y-px hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-white active:translate-y-0 active:scale-[0.98]"
             >
               <span>Open Workspace Home</span>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-[#8A8F98] transition-transform group-hover:translate-x-0.5" />
+              <ChevronRightIcon className="h-3.5 w-3.5 text-[#8A8F98] transition-transform duration-150 group-hover:translate-x-0.5" />
             </Link>
           </div>
         </div>
 
-        {/* Interactive Linear-Style App Showcase Frame */}
-        <div className="animate-fade-up-delay-3 relative mt-14 sm:mt-18">
-          {/* Top Rim Spotlight */}
+        {/* Beat 4: Interactive App Showcase Frame */}
+        <div
+          className="nexus-hero-stage relative mt-14 sm:mt-18"
+          onMouseEnter={() => setIsHoveringStage(true)}
+          onMouseLeave={() => setIsHoveringStage(false)}
+        >
+          {/* Animated Top Rim Beam (compositor translate3d only, pauses off-screen) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-px left-1/2 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#3F76FF]/80 to-transparent"
-          />
+            className="pointer-events-none absolute -top-px right-6 left-6 h-px overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#3F76FF]/45 to-transparent" />
+            <div
+              data-paused={!inViewport}
+              className="nexus-beam-sweep h-full w-1/3 bg-gradient-to-r from-transparent via-[#7CA4FF] to-transparent"
+            />
+          </div>
+
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-2/3 -translate-x-1/2 rounded-full bg-[#3F76FF]/15 blur-3xl"
+            className="pointer-events-none absolute -top-24 left-1/2 h-44 w-2/3 -translate-x-1/2 rounded-full bg-[#3F76FF]/12 blur-3xl"
           />
 
           <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#0B0C0E] shadow-[0_36px_120px_-24px_rgba(0,0,0,0.95)]">
             {/* Window Chrome */}
             <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0E0F12] px-4 py-2.5">
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
+                <span className="size-2.5 rounded-full bg-white/[0.12]" />
+                <span className="size-2.5 rounded-full bg-white/[0.12]" />
+                <span className="size-2.5 rounded-full bg-white/[0.12]" />
                 <span className="ml-2 font-mono text-[11px] text-[#62666D]">
                   nexus.app / engineering / issues
                 </span>
@@ -182,24 +242,24 @@ export function HeroSection() {
                 </span>
                 <Link
                   href={`/issues?issue=${activeIssue.key}`}
-                  className="rounded-md bg-[#5E6AD2]/20 px-2.5 py-1 text-[11px] font-medium text-[#A5B0FF] transition hover:bg-[#5E6AD2]/30 hover:text-white"
+                  className="rounded-md bg-[#3F76FF]/20 px-2.5 py-1 text-[11px] font-medium text-[#A5B8FF] transition duration-150 hover:bg-[#3F76FF]/30 hover:text-white"
                 >
                   Launch full app ↗
                 </Link>
               </div>
             </div>
 
-            {/* Interactive 3-Column Linear Shell Preview */}
+            {/* Interactive 3-Column Workspace Preview */}
             <div className="grid min-h-[440px] grid-cols-1 divide-y divide-white/[0.06] lg:grid-cols-[210px_1fr_310px] lg:divide-x lg:divide-y-0">
               {/* Left App Rail */}
               <div className="hidden flex-col justify-between bg-[#0E0F12]/70 p-3 lg:flex">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between px-1.5">
                     <div className="flex items-center gap-2 text-xs font-medium text-[#F7F8F8]">
-                      <NexusLogo className="h-4 w-4 text-[#5E6AD2]" />
+                      <NexusLogo className="size-4 text-[#3F76FF]" />
                       <span>Nexus Eng</span>
                     </div>
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#5E6AD2]/25 text-[10px] font-semibold text-[#B4BDFF]">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-[#3F76FF]/25 text-[10px] font-semibold text-[#B4C8FF]">
                       MS
                     </span>
                   </div>
@@ -222,15 +282,18 @@ export function HeroSection() {
                       <button
                         key={tab.id}
                         type="button"
-                        onClick={() => setActiveNav(tab.id)}
-                        className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs transition ${
+                        onClick={() => {
+                          setUserInteracted(true);
+                          setActiveNav(tab.id);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs transition duration-150 ${
                           activeNav === tab.id
-                            ? "bg-white/[0.08] font-medium text-[#F7F8F8]"
+                            ? "bg-white/[0.09] font-medium text-[#F7F8F8]"
                             : "text-[#8A8F98] hover:bg-white/[0.04] hover:text-[#D0D6E0]"
                         }`}
                       >
                         <span>{tab.label}</span>
-                        <span className="font-mono text-[11px] text-[#62666D]">
+                        <span className="font-mono text-[11px] tabular-nums text-[#62666D]">
                           {tab.count}
                         </span>
                       </button>
@@ -242,20 +305,27 @@ export function HeroSection() {
                       Teams
                     </p>
                     <div className="rounded-md px-2 py-1.5 text-xs text-[#D0D6E0]">
-                      <span className="mr-2 inline-block h-2 w-2 rounded-sm bg-[#5E6AD2]" />
+                      <span className="mr-2 inline-block size-2 rounded-sm bg-[#3F76FF]" />
                       NEX · Core Product
                     </div>
                     <div className="space-y-0.5 pl-5 text-xs text-[#8A8F98]">
                       <div className="py-1 text-[#F7F8F8]">Issues</div>
                       <div className="py-1">Cycle 14 · 72%</div>
-                      <div className="py-1">Projects &amp; Roadmap</div>
+                      <div className="py-1">Projects &amp; Views</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-2 text-[11px] text-[#8A8F98]">
-                  <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  Laravel `/api/v1` ready
+                <div className="flex items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-2 text-[11px] text-[#8A8F98]">
+                  <span className="relative flex size-2 items-center justify-center">
+                    <span
+                      aria-hidden="true"
+                      data-paused={!inViewport}
+                      className="nexus-beacon absolute inline-flex size-full rounded-full bg-emerald-400/50"
+                    />
+                    <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+                  </span>
+                  <span>Workspace synced</span>
                 </div>
               </div>
 
@@ -264,12 +334,14 @@ export function HeroSection() {
                 <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
                   <div className="flex items-center gap-2 text-xs font-medium text-[#F7F8F8]">
                     <span>NEX · Active Issues</span>
-                    <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#8A8F98]">
+                    <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#8A8F98]">
                       {visibleIssues.length}
                     </span>
                   </div>
                   <span className="text-[11px] text-[#62666D]">
-                    Click any row to inspect
+                    {userInteracted
+                      ? "Interactive preview"
+                      : "Live preview · Click any row"}
                   </span>
                 </div>
 
@@ -280,13 +352,22 @@ export function HeroSection() {
                       <button
                         key={item.key}
                         type="button"
-                        onClick={() => setSelectedKey(item.key)}
-                        className={`flex w-full items-center gap-3 px-4 py-3 text-left transition ${
+                        onClick={() => {
+                          setUserInteracted(true);
+                          setSelectedKey(item.key);
+                        }}
+                        className={`group relative flex w-full items-center gap-3 px-4 py-3 text-left transition duration-150 ${
                           isSelected
-                            ? "bg-[#5E6AD2]/[0.11]"
+                            ? "bg-[#3F76FF]/[0.11]"
                             : "hover:bg-white/[0.03]"
                         }`}
                       >
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-y-2 left-0 w-[2.5px] rounded-r-full bg-[#3F76FF] transition-transform duration-200 ${
+                            isSelected ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0"
+                          }`}
+                        />
                         <PriorityIcon
                           priority={item.priority}
                           className="h-3.5 w-3.5 shrink-0"
@@ -298,7 +379,13 @@ export function HeroSection() {
                           status={item.status}
                           className="h-3.5 w-3.5 shrink-0"
                         />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#E5E7EB]">
+                        <span
+                          className={`min-w-0 flex-1 truncate text-[13px] font-medium transition-colors duration-150 ${
+                            isSelected
+                              ? "text-white"
+                              : "text-[#D4D8E0] group-hover:text-white"
+                          }`}
+                        >
                           {item.title}
                         </span>
                         <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
@@ -308,19 +395,19 @@ export function HeroSection() {
                               className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] text-[#9BA1A6]"
                             >
                               <span
-                                className="h-1.5 w-1.5 rounded-full"
+                                className="size-1.5 rounded-full"
                                 style={{ backgroundColor: label.color }}
                               />
                               {label.name}
                             </span>
                           ))}
                           {item.subProgress && (
-                            <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-[#62666D]">
+                            <span className="inline-flex items-center gap-0.5 font-mono text-[10px] tabular-nums text-[#62666D]">
                               <SubIssueIcon className="h-3 w-3" />
                               {item.subProgress}
                             </span>
                           )}
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-[9px] font-semibold text-[#D0D6E0]">
+                          <span className="flex size-5 items-center justify-center rounded-full bg-white/[0.08] text-[9px] font-semibold text-[#D0D6E0]">
                             {item.assignee.initials}
                           </span>
                         </div>
@@ -330,9 +417,12 @@ export function HeroSection() {
                 </div>
               </div>
 
-              {/* Right Live Preview Inspector */}
+              {/* Right Live Preview Inspector (smooth crossfade on selection) */}
               <div className="flex flex-col justify-between bg-[#0E0F12]/90 p-4">
-                <div className="space-y-4">
+                <div
+                  key={activeIssue.key}
+                  className="nexus-inspector-swap space-y-4"
+                >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-medium text-[#8A8F98]">
                       {activeIssue.key}
@@ -346,7 +436,7 @@ export function HeroSection() {
                     <h3 className="text-sm font-medium leading-snug text-[#F7F8F8]">
                       {activeIssue.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-5 text-[#8A8F98]">
+                    <p className="mt-2 text-pretty text-xs leading-5 text-[#8A8F98]">
                       {activeIssue.summary}
                     </p>
                   </div>
@@ -355,14 +445,20 @@ export function HeroSection() {
                     <div className="flex items-center justify-between">
                       <span className="text-[#62666D]">Status</span>
                       <span className="inline-flex items-center gap-1.5 capitalize text-[#D0D6E0]">
-                        <StatusIcon status={activeIssue.status} className="h-3.5 w-3.5" />
+                        <StatusIcon
+                          status={activeIssue.status}
+                          className="h-3.5 w-3.5"
+                        />
                         {activeIssue.status.replace("_", " ")}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[#62666D]">Priority</span>
                       <span className="inline-flex items-center gap-1.5 capitalize text-[#D0D6E0]">
-                        <PriorityIcon priority={activeIssue.priority} className="h-3.5 w-3.5" />
+                        <PriorityIcon
+                          priority={activeIssue.priority}
+                          className="h-3.5 w-3.5"
+                        />
                         {activeIssue.priority}
                       </span>
                     </div>
@@ -382,7 +478,7 @@ export function HeroSection() {
                     )}
                     <div className="flex items-center justify-between">
                       <span className="text-[#62666D]">Activity</span>
-                      <span className="inline-flex items-center gap-1 text-[#9BA1A6]">
+                      <span className="inline-flex items-center gap-1 tabular-nums text-[#9BA1A6]">
                         <CommentIcon className="h-3.5 w-3.5" />
                         {activeIssue.comments} comments
                       </span>
@@ -392,10 +488,10 @@ export function HeroSection() {
 
                 <Link
                   href={`/issues?issue=${activeIssue.key}`}
-                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F7F8F8] transition hover:border-[#5E6AD2]/60 hover:bg-[#5E6AD2]/15"
+                  className="group mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F7F8F8] transition duration-150 hover:border-[#3F76FF]/60 hover:bg-[#3F76FF]/15 active:scale-[0.99]"
                 >
-                  Open {activeIssue.key} in live workspace
-                  <ChevronRightIcon className="h-3.5 w-3.5" />
+                  <span>Open {activeIssue.key} in workspace</span>
+                  <ChevronRightIcon className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </Link>
               </div>
             </div>
