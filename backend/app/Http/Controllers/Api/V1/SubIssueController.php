@@ -7,6 +7,7 @@ use App\Enums\IssueStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\LabelResource;
 use App\Models\Issue;
+use App\Services\InboxNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -61,6 +62,10 @@ class SubIssueController extends Controller
 
         $subIssue->load(['assignee', 'labels']);
         $issue->touch();
+
+        $inbox = app(InboxNotificationService::class);
+        $actor = $inbox->resolveActor($request);
+        $inbox->recordSubIssueCreated($issue, $subIssue, $actor);
 
         return response()->json([
             'data' => $this->formatSubIssue($subIssue),

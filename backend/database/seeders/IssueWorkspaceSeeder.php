@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\InboxNotificationType;
 use App\Enums\IssuePriority;
 use App\Enums\IssueRelationType;
 use App\Enums\IssueStatus;
 use App\Enums\WorkspaceRole;
+use App\Models\InboxNotification;
 use App\Models\Issue;
 use App\Models\IssueComment;
 use App\Models\IssueRelation;
@@ -173,7 +175,7 @@ class IssueWorkspaceSeeder extends Seeder
         $perfIssue->labels()->syncWithoutDetaching([$labels['Backend']->id, $labels['Performance']->id]);
 
         // Intentionally clean issue with no comments, labels, relations, or sub-issues to showcase empty states.
-        Issue::query()->firstOrCreate(
+        $backlogIssue = Issue::query()->firstOrCreate(
             ['key' => 'NEX-7'],
             [
                 'title' => 'Explore realtime WebSocket updates for collaborative comments',
@@ -240,5 +242,105 @@ class IssueWorkspaceSeeder extends Seeder
         }
 
         Issue::query()->whereNull('workspace_id')->update(['workspace_id' => $workspace->id]);
+
+        if (InboxNotification::query()->where('user_id', $mao->id)->count() === 0) {
+            $seededNotifications = [
+                [
+                    'user_id' => $mao->id,
+                    'actor_id' => $elena->id,
+                    'actor_name' => $elena->name,
+                    'issue_id' => $epicIssue->id,
+                    'type' => InboxNotificationType::Mention,
+                    'title' => 'mentioned you in NEX-1',
+                    'body' => '@Mao Seavik Wireframes and interaction states are locked in — can you double-check the right properties rail spacing before release?',
+                    'is_important' => true,
+                    'read_at' => null,
+                    'created_at' => now()->subMinutes(18),
+                    'updated_at' => now()->subMinutes(18),
+                ],
+                [
+                    'user_id' => $mao->id,
+                    'actor_id' => $marcus->id,
+                    'actor_name' => $marcus->name,
+                    'issue_id' => $epicIssue->id,
+                    'type' => InboxNotificationType::Comment,
+                    'title' => 'commented on NEX-1',
+                    'body' => 'Eager-loading labels, comments, sub-issues, and normalized bidirectional relations in one round-trip is verified with cycle protection.',
+                    'is_important' => false,
+                    'read_at' => null,
+                    'created_at' => now()->subHours(1),
+                    'updated_at' => now()->subHours(1),
+                ],
+                [
+                    'user_id' => $mao->id,
+                    'actor_id' => $elena->id,
+                    'actor_name' => $elena->name,
+                    'issue_id' => $epicIssue->id,
+                    'type' => InboxNotificationType::Assignment,
+                    'title' => 'assigned NEX-1 to you',
+                    'body' => 'Ship interactive Issue Detail Panel and collaboration controls',
+                    'is_important' => true,
+                    'read_at' => null,
+                    'created_at' => now()->subHours(2),
+                    'updated_at' => now()->subHours(2),
+                ],
+                [
+                    'user_id' => $mao->id,
+                    'actor_id' => $elena->id,
+                    'actor_name' => $elena->name,
+                    'issue_id' => $sub2->id,
+                    'type' => InboxNotificationType::Activity,
+                    'title' => 'moved NEX-3 to In Review',
+                    'body' => 'Add loading skeletons, empty states, and retryable error banners — ready for review.',
+                    'is_important' => true,
+                    'read_at' => null,
+                    'created_at' => now()->subHours(3),
+                    'updated_at' => now()->subHours(3),
+                ],
+                [
+                    'user_id' => $mao->id,
+                    'actor_id' => $priya->id,
+                    'actor_name' => $priya->name,
+                    'issue_id' => $sub3->id,
+                    'type' => InboxNotificationType::Comment,
+                    'title' => 'commented on NEX-4',
+                    'body' => 'I bound Meta+Enter on macOS and Ctrl+Enter on Windows/Linux inside the comment composer.',
+                    'is_important' => false,
+                    'read_at' => now()->subHours(4),
+                    'updated_at' => now()->subHours(4),
+                    'created_at' => now()->subHours(5),
+                ],
+                [
+                    'user_id' => $mao->id,
+                    'actor_id' => $marcus->id,
+                    'actor_name' => $marcus->name,
+                    'issue_id' => $sub1->id,
+                    'type' => InboxNotificationType::Activity,
+                    'title' => 'completed NEX-2',
+                    'body' => 'REST endpoints for comments, labels, and relations shipped and verified.',
+                    'is_important' => false,
+                    'read_at' => now()->subHours(6),
+                    'updated_at' => now()->subHours(6),
+                    'created_at' => now()->subHours(7),
+                ],
+                [
+                    'user_id' => $mao->id,
+                    'actor_id' => $priya->id,
+                    'actor_name' => $priya->name,
+                    'issue_id' => $backlogIssue->id,
+                    'type' => InboxNotificationType::Activity,
+                    'title' => 'queued NEX-7 for project triage',
+                    'body' => 'Explore realtime WebSocket updates for collaborative comments (Unassigned · Backlog).',
+                    'is_important' => false,
+                    'read_at' => null,
+                    'created_at' => now()->subHours(9),
+                    'updated_at' => now()->subHours(9),
+                ],
+            ];
+
+            foreach ($seededNotifications as $row) {
+                InboxNotification::query()->create($row);
+            }
+        }
     }
 }

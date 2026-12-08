@@ -1,139 +1,106 @@
 import { formatShortDate } from "@/lib/issue-meta";
-import type { IssuePriority, IssueSummary } from "@/types/issue";
-
-export type InboxFilter = "all" | "unread" | "unassigned" | "priority";
-export type InboxSort = "recent" | "priority" | "due_date";
+import type {
+  InboxCounts,
+  InboxFilter,
+  InboxNotification,
+  InboxNotificationType,
+  InboxSort,
+} from "@/types/inbox";
+import type { IssueSummary } from "@/types/issue";
 
 export interface InboxDisplayOptions {
   showIds: boolean;
   showStatusIcon: boolean;
-  showNeedsOwnerPill: boolean;
+  showSnippets: boolean;
 }
 
 export const DEFAULT_INBOX_DISPLAY: InboxDisplayOptions = {
   showIds: true,
   showStatusIcon: true,
-  showNeedsOwnerPill: true,
+  showSnippets: true,
 };
 
-const PRIORITY_RANK: Record<IssuePriority, number> = {
-  urgent: 0,
-  high: 1,
-  medium: 2,
-  low: 3,
-  none: 4,
+export const EMPTY_INBOX_COUNTS: InboxCounts = {
+  all: 0,
+  unread: 0,
+  important: 0,
+  mention: 0,
+  comment: 0,
+  assignment: 0,
+  activity: 0,
+  snoozed: 0,
+  archived: 0,
 };
 
-export function isInboxItem(item: IssueSummary): boolean {
-  if (item.status === "done" || item.status === "canceled") return false;
-  return item.status === "backlog" || item.assignee_id === null;
-}
-
-export function getInboxCounts(
-  queue: IssueSummary[],
-  readIds: ReadonlySet<number>,
-) {
-  return {
-    all: queue.length,
-    unread: queue.filter((i) => !readIds.has(i.id)).length,
-    unassigned: queue.filter((i) => i.assignee_id === null).length,
-    priority: queue.filter(
-      (i) => i.priority === "urgent" || i.priority === "high",
-    ).length,
-  };
-}
-
-export function filterAndSortInbox(
-  queue: IssueSummary[],
-  options: {
-    filter: InboxFilter;
-    sortBy: InboxSort;
-    search: string;
-    readIds: ReadonlySet<number>;
+export const INBOX_TYPE_META: Record<
+  InboxNotificationType,
+  {
+    label: string;
+    badgeClass: string;
+    dotClass: string;
+  }
+> = {
+  mention: {
+    label: "Mention",
+    badgeClass:
+      "border-indigo-500/30 bg-indigo-500/12 text-indigo-500 dark:text-indigo-300",
+    dotClass: "bg-indigo-500 text-white",
   },
-): IssueSummary[] {
-  const { filter, sortBy, search, readIds } = options;
-  const query = search.trim().toLowerCase();
+  comment: {
+    label: "Comment",
+    badgeClass:
+      "border-sky-500/30 bg-sky-500/12 text-sky-600 dark:text-sky-300",
+    dotClass: "bg-sky-500 text-white",
+  },
+  assignment: {
+    label: "Assigned",
+    badgeClass:
+      "border-emerald-500/30 bg-emerald-500/12 text-emerald-600 dark:text-emerald-300",
+    dotClass: "bg-emerald-500 text-white",
+  },
+  activity: {
+    label: "Activity",
+    badgeClass:
+      "border-amber-500/30 bg-amber-500/12 text-amber-600 dark:text-amber-300",
+    dotClass: "bg-amber-500 text-white",
+  },
+};
 
-  const filtered = queue.filter((item) => {
-    if (filter === "unread" && readIds.has(item.id)) return false;
-    if (filter === "unassigned" && item.assignee_id !== null) return false;
-    if (
-      filter === "priority" &&
-      item.priority !== "urgent" &&
-      item.priority !== "high"
-    ) {
-      return false;
-    }
-    if (query) {
-      const matchKey = item.key.toLowerCase().includes(query);
-      const matchTitle = item.title.toLowerCase().includes(query);
-      const matchLabel = item.labels.some((lbl) =>
-        lbl.name.toLowerCase().includes(query),
-      );
-      const matchAssignee =
-        item.assignee?.name.toLowerCase().includes(query) ?? false;
-      if (!matchKey && !matchTitle && !matchLabel && !matchAssignee) {
-        return false;
-      }
-    }
-    return true;
-  });
+export type SnoozePreset = "1h" | "later_today" | "tomorrow" | "next_week";
 
-  return [...filtered].sort((a, b) => {
-    if (sortBy === "priority") {
-      const diff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-      return diff !== 0 ? diff : b.updated_at.localeCompare(a.updated_at);
-    }
-    if (sortBy === "due_date") {
-      if (!a.due_date && !b.due_date) {
-        return b.updated_at.localeCompare(a.updated_at);
-      }
-      if (!a.due_date) return 1;
-      if (!b.due_date) return -1;
-      return a.due_date.localeCompare(b.due_date);
-    }
-    return b.updated_at.localeCompare(a.updated_at);
-  });
+export function buildSnoozePreset(preset: SnoozePreset): {
+  iso: string;
+  label: string;
+} {
+  const target = new Date();
+  if (preset === "1h") {
+    target.setHours(target.getHours() + 1);
+    return { iso: target.toISOString(), label: "in 1 hour" };
+  }
+  if (preset === "later_today") {
+    target.setHours(target.getHours() + 4);
+    return { iso: target.toISOString(), label: "later today" };
+  }
+  if (preset === "tomorrow") {
+    target.setDate(target.getDate() + 1);
+    target.setHours(9, 0, 0, 0);
+    return { iso: target.toISOString(), label: "tomorrow morning" };
+  }
+  target.setDate(target.getDate() + 7);
+  target.setHours(9, 0, 0, 0);
+  return { iso: target.toISOString(), label: "next week" };
 }
 
-export function getInboxReason(item: IssueSummary): {
-  text: string;
-  tone: "rose" | "amber" | "neutral";
-} {
-  if (item.priority === "urgent" && item.assignee_id === null) {
-    return { text: "Urgent · Unassigned", tone: "rose" };
-  }
-  if (item.priority === "urgent") {
-    return {
-      text: item.due_date
-        ? `Urgent · Due ${formatShortDate(item.due_date)}`
-        : "Urgent priority triage",
-      tone: "rose",
-    };
-  }
-  if (item.assignee_id === null) {
-    const extra =
-      item.comments_count > 0
-        ? ` · ${item.comments_count} ${item.comments_count === 1 ? "comment" : "comments"}`
-        : item.due_date
-          ? ` · Due ${formatShortDate(item.due_date)}`
-          : "";
-    return { text: `Unassigned${extra}`, tone: "amber" };
-  }
-  if (item.comments_count > 0) {
-    return {
-      text: `Backlog · ${item.comments_count} ${item.comments_count === 1 ? "comment" : "comments"}`,
-      tone: "neutral",
-    };
-  }
-  if (item.due_date) {
-    return {
-      text: `Backlog · Due ${formatShortDate(item.due_date)}`,
-      tone: "neutral",
-    };
-  }
-  return { text: "Awaiting sprint triage", tone: "neutral" };
+export function formatSnoozeUntil(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
 }
 
 export function formatCompactRelative(iso: string): string {
@@ -151,3 +118,22 @@ export function formatCompactRelative(iso: string): string {
   if (weeks < 5) return `${weeks}w`;
   return formatShortDate(iso) ?? "";
 }
+
+export function getNotificationSubtitle(
+  notification: InboxNotification,
+): string {
+  if (notification.body && notification.body.trim().length > 0) {
+    return notification.body.trim();
+  }
+  if (notification.issue) {
+    return notification.issue.title;
+  }
+  return "Workspace update";
+}
+
+export function isInboxItem(item: IssueSummary): boolean {
+  if (item.status === "done" || item.status === "canceled") return false;
+  return item.status === "backlog" || item.assignee_id === null;
+}
+
+export type { InboxFilter, InboxSort };

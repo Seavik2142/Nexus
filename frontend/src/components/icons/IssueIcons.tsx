@@ -1201,3 +1201,104 @@ export function CustomizeIcon({ className = "h-4 w-4" }: IconProps) {
     </svg>
   );
 }
+
+export function AtSignIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle
+        cx="8"
+        cy="8"
+        r="2.5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M10.5 8v.75a1.75 1.75 0 0 0 3.5 0V8a6 6 0 1 0-2.6 4.95"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function StarIcon({
+  className = "h-4 w-4",
+  filled = false,
+}: IconProps & { filled?: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="m8 2.25 1.78 3.6 3.97.58-2.88 2.8.68 3.96L8 11.32l-3.55 1.87.68-3.96-2.88-2.8 3.97-.58L8 2.25Z"
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ClockSnoozeIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <circle
+        cx="8"
+        cy="8"
+        r="5.75"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M8 4.75V8l2.25 1.5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ArchiveBoxIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2"
+        y="2.5"
+        width="12"
+        height="3"
+        rx="1"
+        stroke="currentColor"
+        strokeWidth="1.35"
+      />
+      <path
+        d="M3.25 5.5v6.75a1.25 1.25 0 0 0 1.25 1.25h7a1.25 1.25 0 0 0 1.25-1.25V5.5M6.5 8.5h3"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function BellActivityIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8 2.25a3.75 3.75 0 0 0-3.75 3.75c0 2.75-1.25 4-1.5 4.5h10.5c-.25-.5-1.5-1.75-1.5-4.5A3.75 3.75 0 0 0 8 2.25Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6.5 12.5a1.5 1.5 0 0 0 3 0"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

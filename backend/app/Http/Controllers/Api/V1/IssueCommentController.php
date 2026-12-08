@@ -7,6 +7,7 @@ use App\Http\Resources\IssueCommentResource;
 use App\Models\Issue;
 use App\Models\IssueComment;
 use App\Models\User;
+use App\Services\InboxNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -50,6 +51,10 @@ class IssueCommentController extends Controller
 
         $comment->load('author');
         $issue->touch();
+
+        $inbox = app(InboxNotificationService::class);
+        $actor = $inbox->resolveActor($request, $author?->id);
+        $inbox->recordComment($issue, $comment, $actor);
 
         return (new IssueCommentResource($comment))
             ->response()
