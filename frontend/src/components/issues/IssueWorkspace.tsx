@@ -50,13 +50,13 @@ import {
   type WorkspaceProject,
 } from "@/components/plane/SidebarActionModals";
 import { SpreadsheetView } from "@/components/plane/SpreadsheetView";
+import { ReviewsView } from "@/components/reviews/ReviewsView";
 import {
   AgentView,
   AutomationsView,
   CustomizeSidebarModal,
   DEFAULT_SIDEBAR_PREFS,
   ProjectsDirectoryView,
-  ReviewsView,
   type SidebarPreferences,
   TeamsView,
 } from "@/components/workspace/SidebarFeatureViews";
@@ -874,6 +874,9 @@ export function IssueWorkspace() {
             ) : activeSection === "reviews" ? (
               <ReviewsView
                 issues={issues}
+                users={users}
+                currentUserId={currentUserId}
+                currentUserName={authState?.user.name ?? null}
                 onSelectIssue={handleSelectIssue}
                 onMutated={() => loadIssues(undefined, true)}
               />

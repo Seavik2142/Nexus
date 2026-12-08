@@ -1,21 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   AgentPlaneIcon,
   AutomationsIcon,
   CheckCircleIcon,
   CheckIcon,
-  ChevronRightIcon,
   CubeIcon,
   CustomizeIcon,
   PlusIcon,
-  PriorityIcon,
   ProjectProgressPie,
-  PullRequestIcon,
   SpinnerIcon,
   StatusIcon,
-  SubIssueIcon,
   TeamSquareIcon,
   XIcon,
 } from "@/components/icons/IssueIcons";
@@ -23,13 +19,9 @@ import {
   ProjectIcon,
   type WorkspaceProject,
 } from "@/components/plane/SidebarActionModals";
-import { EmptyState, ErrorBanner } from "@/components/ui/StateViews";
+import { ErrorBanner } from "@/components/ui/StateViews";
 import { getErrorMessage, issuesApi } from "@/lib/api";
-import {
-  formatRelativeTime,
-  getInitials,
-  STATUS_MAP,
-} from "@/lib/issue-meta";
+import { getInitials, STATUS_MAP } from "@/lib/issue-meta";
 import type { IssueSummary, TeamMember } from "@/types/issue";
 
 /* ------------------------- SIDEBAR PREFERENCES TYPE ----------------------- */
@@ -52,222 +44,7 @@ export const DEFAULT_SIDEBAR_PREFS: SidebarPreferences = {
   showTeams: true,
 };
 
-/* ---------------------------- 1. REVIEWS VIEW ----------------------------- */
-
-interface ReviewsViewProps {
-  issues: IssueSummary[];
-  onSelectIssue: (key: string) => void;
-  onMutated: () => Promise<void>;
-}
-
-export function ReviewsView({
-  issues,
-  onSelectIssue,
-  onMutated,
-}: ReviewsViewProps) {
-  const [tab, setTab] = useState<"pending" | "approved">("pending");
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-
-  const pending = useMemo(
-    () => issues.filter((i) => i.status === "in_review"),
-    [issues],
-  );
-  const approved = useMemo(
-    () => issues.filter((i) => i.status === "done"),
-    [issues],
-  );
-
-  const visible = tab === "pending" ? pending : approved;
-
-  async function decide(
-    item: IssueSummary,
-    nextStatus: "done" | "in_progress",
-    msg: string,
-  ) {
-    setError(null);
-    setFeedback(null);
-    setBusyId(item.id);
-    try {
-      await issuesApi.update(item.id, { status: nextStatus });
-      setFeedback(`${item.key} ${msg}`);
-      await onMutated();
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  return (
-    <div className="animate-fade-up mx-auto max-w-[1120px] space-y-5 p-5 sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--plane-text)]">
-            Reviews
-          </h2>
-          <p className="mt-1 text-[13px] text-[var(--plane-text-secondary)]">
-            Inspect work items awaiting peer sign-off and approve deliverables
-            into Done.
-          </p>
-        </div>
-
-        <div
-          role="tablist"
-          className="inline-flex rounded-lg border border-[var(--plane-border)] bg-[var(--plane-sidebar)] p-0.5 text-xs"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "pending"}
-            onClick={() => setTab("pending")}
-            className={`rounded-md px-3 py-1.5 font-medium transition ${
-              tab === "pending"
-                ? "bg-[var(--plane-surface)] text-[var(--plane-text)] shadow-xs ring-1 ring-[var(--plane-border)]"
-                : "text-[var(--plane-text-secondary)] hover:text-[var(--plane-text)]"
-            }`}
-          >
-            In Review ({pending.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "approved"}
-            onClick={() => setTab("approved")}
-            className={`rounded-md px-3 py-1.5 font-medium transition ${
-              tab === "approved"
-                ? "bg-[var(--plane-surface)] text-[var(--plane-text)] shadow-xs ring-1 ring-[var(--plane-border)]"
-                : "text-[var(--plane-text-secondary)] hover:text-[var(--plane-text)]"
-            }`}
-          >
-            Approved ({approved.length})
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <ErrorBanner compact message={error} onDismiss={() => setError(null)} />
-      )}
-      {feedback && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
-          <CheckIcon className="h-3.5 w-3.5" />
-          {feedback}
-        </div>
-      )}
-
-      {visible.length === 0 ? (
-        <EmptyState
-          icon={<PullRequestIcon className="h-5 w-5" />}
-          title={
-            tab === "pending"
-              ? "No items awaiting review"
-              : "No approved items yet"
-          }
-          description={
-            tab === "pending"
-              ? "Move work items to In Review to inspect and approve them here."
-              : "Items approved from Reviews will appear here."
-          }
-        />
-      ) : (
-        <div className="divide-y divide-[var(--plane-border)] overflow-hidden rounded-xl border border-[var(--plane-border)] bg-[var(--plane-surface)]">
-          {visible.map((item) => {
-            const isBusy = busyId === item.id;
-            return (
-              <div
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 transition hover:bg-[var(--plane-hover)]"
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelectIssue(item.key)}
-                  className="min-w-0 flex-1 text-left"
-                >
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--plane-text-muted)]">
-                    <PullRequestIcon className="h-3.5 w-3.5 text-[var(--plane-accent-text)]" />
-                    <span className="font-mono font-medium">{item.key}</span>
-                    <PriorityIcon
-                      priority={item.priority}
-                      className="h-3.5 w-3.5"
-                    />
-                    <span>Updated {formatRelativeTime(item.updated_at)}</span>
-                    {item.sub_issues_count > 0 && (
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px]">
-                        <SubIssueIcon className="h-3.5 w-3.5" />
-                        {item.completed_sub_issues_count}/
-                        {item.sub_issues_count}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-[14px] font-medium text-[var(--plane-text)] hover:text-[var(--plane-accent-text)]">
-                    {item.title}
-                  </p>
-                </button>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  {item.assignee && (
-                    <span
-                      title={item.assignee.name}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--plane-accent-soft)] text-[10.5px] font-semibold text-[var(--plane-accent-text)]"
-                    >
-                      {getInitials(item.assignee.name)}
-                    </span>
-                  )}
-
-                  {tab === "pending" ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void decide(item, "done", "approved and marked Done.")
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
-                      >
-                        {isBusy ? (
-                          <SpinnerIcon className="h-3 w-3" />
-                        ) : (
-                          <CheckIcon className="h-3.5 w-3.5" />
-                        )}
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void decide(
-                            item,
-                            "in_progress",
-                            "sent back to In Progress.",
-                          )
-                        }
-                        className="rounded-lg border border-[var(--plane-border)] bg-[var(--plane-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--plane-text-secondary)] transition hover:border-[var(--plane-border-strong)] hover:text-[var(--plane-text)] disabled:opacity-50"
-                      >
-                        Request changes
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onSelectIssue(item.key)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--plane-border)] px-2.5 py-1.5 text-xs text-[var(--plane-text-secondary)] hover:text-[var(--plane-text)]"
-                    >
-                      Inspect
-                      <ChevronRightIcon className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ----------------------------- 2. AGENT VIEW ------------------------------ */
+/* ----------------------------- 1. AGENT VIEW ------------------------------ */
 
 interface AgentMessage {
   id: string;
