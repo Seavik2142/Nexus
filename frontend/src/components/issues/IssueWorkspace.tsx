@@ -14,6 +14,7 @@ import {
 } from "@/components/icons/IssueIcons";
 import { NexusLogo } from "@/components/icons/NexusLogo";
 import { AgentView } from "@/components/agent/AgentView";
+import { AutomationsView } from "@/components/automations/AutomationsView";
 import { DocumentsView } from "@/components/documents/DocumentsView";
 import { InboxView } from "@/components/inbox/InboxView";
 import { AuthSessionModal } from "@/components/issues/AuthSessionModal";
@@ -23,6 +24,7 @@ import {
 } from "@/components/issues/CommandPalette";
 import { IssueDetailPanel } from "@/components/issues/IssueDetailPanel";
 import { MyIssuesView } from "@/components/issues/MyIssuesView";
+import { MembersView } from "@/components/members/MembersView";
 import {
   PROJECT_SECTION_SET,
   SECTION_TITLES,
@@ -52,7 +54,6 @@ import { ProjectsView } from "@/components/projects/ProjectsView";
 import { ReviewsView } from "@/components/reviews/ReviewsView";
 import { ViewsWorkspaceView } from "@/components/views/ViewsWorkspaceView";
 import {
-  AutomationsView,
   CustomizeSidebarModal,
   DEFAULT_SIDEBAR_PREFS,
   type SidebarPreferences,
@@ -158,6 +159,7 @@ export function IssueWorkspace() {
     null,
   );
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [membersRefreshToken, setMembersRefreshToken] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [sidebarPrefs, setSidebarPrefs] =
     useState<SidebarPreferences>(DEFAULT_SIDEBAR_PREFS);
@@ -954,8 +956,13 @@ export function IssueWorkspace() {
               />
             ) : activeSection === "automations" ? (
               <AutomationsView
+                workspaceName={
+                  authState?.workspaces[0]?.name ?? "Nexus Engineering"
+                }
                 issues={issues}
+                workspaceLabels={workspaceLabels}
                 currentUserId={currentUserId}
+                onSelectIssue={handleSelectIssue}
                 onMutated={() => loadIssues(undefined, true)}
               />
             ) : activeSection === "teams" ? (
@@ -968,16 +975,12 @@ export function IssueWorkspace() {
                 onOpenMembers={() => setActiveSection("members")}
               />
             ) : activeSection === "members" ? (
-              <ProjectSettingsView
-                key="members-tab"
-                defaultTab="members"
-                theme={theme}
-                onSetTheme={setTheme}
+              <MembersView
                 authState={authState}
                 users={users}
-                workspaceLabels={workspaceLabels}
-                onLabelsChanged={() => loadWorkspaceLabels()}
-                onAuthChanged={handleAuthChanged}
+                issues={issues}
+                refreshToken={membersRefreshToken}
+                onOpenInvitePeople={() => setInviteOpen(true)}
                 onOpenAuth={() => setAuthModalOpen(true)}
               />
             ) : activeSection === "cycles" ? (
@@ -1413,7 +1416,10 @@ export function IssueWorkspace() {
       <InvitePeopleModal
         open={inviteOpen}
         authState={authState}
-        onClose={() => setInviteOpen(false)}
+        onClose={() => {
+          setInviteOpen(false);
+          setMembersRefreshToken((prev) => prev + 1);
+        }}
         onOpenAuth={() => setAuthModalOpen(true)}
       />
 
